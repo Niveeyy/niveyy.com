@@ -7,6 +7,7 @@ const LOGO = {
     galaxy: ["#f083ff", "#c321ff", "#5f1cff", "#2f0c96"],
     morning: ["#ffd8b8", "#f28a76", "#5a7f9c", "#1f4a5e"],
     vaultify: ["#ffc2e2", "#ff3fae", "#b10f7c", "#3b2bd0"],
+    vitrea: ["#7bebff", "#2d8cff", "#a04dff", "#f2478f"],
   },
   offset: [135, -102], // back layer relative to the front one
   alpha: [.3, .8, .92, 1],

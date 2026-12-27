@@ -81,12 +81,14 @@ document.addEventListener("click", async (event) => {
   copyText(b, url, "Link copied");
 });
 
-// Landscape: the one you picked stays while you move between pages, otherwise the time of day decides
+// Landscape: the one you picked stays while you move between pages, otherwise the time of day decides.
+// A page with data-own on the body always shows its own
 let scene = Scene.now();
 const memory = { get: () => { try { return sessionStorage.getItem("scene"); } catch { return null; } }, set: (v) => { try { sessionStorage.setItem("scene", v); } catch {} } };
-for (const wish of [memory.get(), location.hash.slice(1)]) if (Scene.NAMES.includes(wish)) scene = Scene.NAMES.indexOf(wish); // to try one out: index.html#galaxy
+const linked = location.hash.slice(1); // a section of the page wins over a landscape of the same name
+for (const wish of [memory.get(), document.getElementById(linked) ? "" : linked, document.body.dataset.own]) if (Scene.NAMES.includes(wish)) scene = Scene.NAMES.indexOf(wish); // to try one out: index.html#galaxy
 function setScene(k, instant) {
-  scene = (k + 5) % 5;
+  scene = (k + 6) % 6;
   document.body.dataset.scene = Scene.NAMES[scene]; logoColors(Scene.NAMES[scene]); Scene.show(scene, instant);
 }
 setScene(scene, true); Scene.start(scene);

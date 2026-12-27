@@ -1,13 +1,13 @@
-// Five landscapes, drawn live on the graphics card. Evening and aurora come from Vitrea.
+// Six landscapes, drawn live on the graphics card. Evening and aurora come from Vitrea.
 // The name stands between the mountain ranges, so the water reflects it by itself.
 const Scene = (() => {
-  const NAMES = ["evening", "aurora", "galaxy", "morning", "vaultify"];
+  const NAMES = ["evening", "aurora", "galaxy", "morning", "vaultify", "vitrea"];
   const canvas = document.getElementById("scene");
-  const WORD = document.querySelector("h1")?.textContent || "";
+  const WORD = document.querySelector("#start > h1")?.textContent || "";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const now = () => { const h = new Date().getHours(); return h >= 5 && h < 13 ? 3 : h >= 13 && h < 21 ? 0 : h >= 21 || h < 1 ? 1 : 2; }; // morning, evening, aurora, galaxy
   const none = { NAMES, now, start() {}, show() {}, middle: () => { return document.getElementById("end").offsetTop / 2; } };
-  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
+  const gl = canvas.getContext("webgl2", { antialias: false });
   if (!gl) return none;
 
   const HEAD = `#version 300 es
@@ -18,14 +18,15 @@ float N(float x,float y){float a=floor(x),b=floor(y);int i=int(a),j=int(b);float
 float F(float x,float y,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*N(x,y);x=x*2.03+17.1;y=y*2.03+9.7;a*=.5;}return s;}
 `;
   // Pass 1: sky, mountains and name
-  const LAND = HEAD + `
-uniform vec2 G; uniform float x0,t,px,ab,egg; uniform int kind,logo; uniform sampler2D ridge,word; uniform vec2 gr;
+  const LAND = (k) => HEAD + `#define kind ${k}
+uniform vec2 G; uniform float x0,t,px,ab,egg,vee; uniform int logo; uniform sampler2D ridge,word; uniform vec2 gr;
 #define C(h) vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.
 #define R(t,a,ca,b,cb) mix(ca,cb,S(((t)-(a))/((b)-(a))))
 float stars(float x,float y,float d){float s=0.;for(int l=0;l<2;l++){float g=l==0?90.:170.,u=x*g,v=y*g;int i=int(floor(u)),j=int(floor(v));if(H(i+99*l,j)>d){float a=fract(u)-.2-.6*H(i,j+7),b=fract(v)-.2-.6*H(i+5,j);s+=exp(-(a*a+b*b)*(l==0?700.:260.))*(.4+H(i+3,j+3));}}return s;}
 float top(int k,float x){float u=(x-gr.x)*gr.y*4096.-.5;int i=int(floor(u));return mix(texelFetch(ridge,ivec2(clamp(i,0,4095),k),0).r,texelFetch(ridge,ivec2(clamp(i+1,0,4095),k),0).r,fract(u));}
 // Shooting stars for the hidden show
 vec3 meteors(float x,float y){vec3 s=vec3(0.);vec2 dir=vec2(.86,.51);for(int i=0;i<16;i++){float h=H(i,31),a=egg-1.1-4.2*H(i,17);if(a<0.||a>1.1)continue;vec2 q=vec2(x,y)-vec2(x0-.25+(G.x/G.y+.1)*h,-.12+.3*H(i,23))-dir*a*(.75+.5*H(i,5));float u=dot(q,-dir),w=dot(q,vec2(-dir.y,dir.x)),l=.16+.14*H(i,9);if(u>-.01&&u<l)s+=mix(vec3(1.,.96,.9),vec3(.75,.85,1.),h)*exp(-w*w*380000.*(1.+u*4.))*(1.-max(u,0.)/l)*S(a*8.)*S((1.1-a)*3.)*1.5;}return s;}
+vec3 side(float s,vec3 l,vec3 m,vec3 r){return s<.5?mix(l,m,S(s*2.)):mix(m,r,S(s*2.-1.));}
 // The name lives with its landscape: sunlight sweeps over it, the aurora flows through it, stars glitter in it, mist drifts past
 vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
   if(egg>0.)c+=meteors(uv.x*G.x/G.y+x0,y);
@@ -52,6 +53,9 @@ vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
   }else if(kind==3){
     float f=F(x*1.9+t*.055,y*6.+t*.012,4),m=S((f-.34)*4.2)*S((y-.2)/.27);
     n=mix(n,C(0xF4DDD0),m*.8*amt);c+=vec3(1.,.93,.85)*(halo*.07);
+  }else if(kind==5){
+    float k=(x-x0)*G.y/G.x,b=k+(.5-y)*.5-(fract(t/9.)*2.4-.7),l=exp(-b*b*60.);vec3 a=side(S((k-.5)*1.5+.5),C(0x22E0F5),C(0xC58CFF),C(0xFFB057));
+    n=mix(n,a*1.15,S((y-.38)/.17)*.6*amt);n+=a*(l*.5*amt);c+=a*(halo*(.1+.3*l)*amt);
   }else{
     float i=floor(x*30.),l=S((y-.44+.2*(.5+.5*sin(t*(.9+.6*H(int(i)+200,3))+H(int(i)+200,9)*6.28)))*7.);
     n=mix(n,mix(C(0xFF9AD6),C(0xFF3FAE),S((y-.36)/.2)),l*.55*amt);c+=vec3(1.,.36,.72)*(halo*.2*amt);
@@ -119,9 +123,70 @@ vec3 vault(float x,float y,vec2 uv){
     float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.25?R(q,0.,C(0xC94A9C),.25,C(0x95308C)):q<.55?R(q,.25,C(0x95308C),.55,C(0x54176A)):R(q,.55,C(0x54176A),1.,C(0x14061F));
       c=mix(m,C(0xFF8FC4),S((y-o)/.12)*(1.-q)*.7*exp(-abs(ax)*.8));c+=C(0xFF3FA0)*(.16*(1.-q)*exp(-d*3.));c=mix(before,c,edge);}}
   return c;}
+// Vitrea: the V from the app icon, made of glass, stands over the lake. Ribbons of light run out of it, glass panes float beside it
+vec3 sky(float a,float y){
+  float s=S(a*.62+.5);vec3 m=side(s,C(0x1B4FB4),C(0x5B2BB0),C(0xA8307C)),h=side(s,C(0x4FD8EE),C(0xC98BFF),C(0xFFAE78));
+  return y<.24?R(y,0.,C(0x070A22),.24,mix(C(0x15124A),m,.22)):y<.44?R(y,.24,mix(C(0x15124A),m,.22),.44,m):R(y,.44,m,.62,h);}
+// One side of the ribbons: silk between a few bright threads
+vec3 ribbons(float a,float y){
+  float u=abs(a),g=a<0.?0.:1.,open=S((u-.02)*2.6);vec3 s=vec3(0.);
+  for(int i=0;i<6;i++){float f=float(i),
+    c=.462-.02*f*open+open*((.05+.012*f)*sin(u*(3.1+.22*f)-t*.32+f*.42+g*2.1)+.022*sin(u*7.3-t*.51+f*.8+g))-.05*u,d=y-c,q=f/5.;
+    vec3 k=g<.5?mix(C(0x22E0F5),C(0x4A6BFF),q):mix(C(0xFFB057),C(0xF2478F),q);k=mix(C(0xE05CFF),k,S(u*4.));
+    float w=.75+.25*sin(u*9.-t*1.3+f*1.7);s+=k*(w*(exp(-d*d*620000.)*.85+.2*exp(-abs(d)*190.))+(d>0.?.17*exp(-d*21.):.17*exp(d*90.)))*(.35+.65*open);}
+  return s*(1.-.5*S((u-.7)*1.3));}
+// A floating window: position, half size, tilt. Shows a small landscape
+vec3 pane(vec3 c,float a,float y,vec4 b,float tilt,float id){
+  vec2 p=vec2(a-b.x,y-b.y-.008*sin(t*.45+id*2.3));p.y-=p.x*tilt;p.y/=1.+p.x*tilt*1.5;
+  vec2 q=abs(p)-b.zw+.012;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.012;if(d>.05)return c;
+  float s=step(0.,b.x),in_=1.-smoothstep(-.0012,.0012,d);vec3 e=s<.5?C(0x7BEBFF):C(0xFFC58A);
+  c+=e*(.1*exp(-max(d,0.)*70.)*(1.-in_));
+  vec2 v=p/b.zw;float hill=.25+.28*sin(v.x*2.6+id*1.9)+.1*sin(v.x*6.1+id*4.),f=S((v.y+1.)*.5);
+  vec3 i=mix(sky(b.x*1.6+v.x*.3,.2+.36*f),c,.42);i=mix(i,mix(c,s<.5?C(0x123A7C):C(0x5C1B63),.62),S((v.y-hill)*22.));
+  float so=length(vec2((v.x-.35+.7*fract(id*.37))*b.z/b.w,v.y+.28));i+=e*(.55*(1.-S((so-.15)*18.))+.16*exp(-so*3.));
+  float sh=v.x+v.y*.5-(fract(t/11.+id*.31)*5.-2.5);i+=vec3(1.)*(.13*exp(-sh*sh*9.)+.07*S((-v.y-.2)*1.4));
+  i+=e*(.85*exp(-abs(d+.0014)*900.)+.12*exp(d*60.));return mix(c,i,in_);}
+// Distance to one arm of the V, and where along it (0 top, 1 bottom)
+vec2 arm(vec2 p,float g){vec2 a=vec2(.163*g,-.149),b=vec2(0.,.149),e=b-a;float h=clamp(dot(p-a,e)/dot(e,e),0.,1.);vec2 q=p-a-e*h;return vec2(length(q),h);}
+const float VR=.0665;
+// Tints what is behind one arm. a and y are already bent, see vitrea()
+vec3 glass(vec3 back,vec2 q,float along,float g){
+  float k=min(length(q),1.),z=sqrt(max(0.,1.-k*k)),fr=pow(1.-z,2.4),h=S(along*2.),h2=S(along*2.-1.);
+  vec3 tint=g<0.?mix(mix(C(0x25E4F7),C(0x2D92FF),h),C(0x5A45FF),h2):mix(mix(C(0xFFB95C),C(0xFF7358),h),C(0xF2478F),h2);
+  vec3 v=mix(back*(.45+tint*.75),tint,.6+.2*k);v*=.86+.32*S(.5-q.y*.5);
+  float l=dot(vec3(q,z),normalize(vec3(-.45,-.62,.62)));v+=vec3(.75*pow(max(l,0.),42.)+.13*S((l-.55)*3.));
+  float across=g<0.?dot(q,vec2(.877,-.48)):dot(q,vec2(.877,.48));
+  float sw=along-(fract(t/7.+(g>0.?.12:0.))*3.-1.);
+  v+=mix(tint,vec3(1.),.6)*(.5*exp(-pow((across+.66)*13.,2.))*S(along*6.)*S((1.-along)*5.))+vec3(1.,.97,1.)*(.28*exp(-sw*sw*50.)*z);
+  return v+mix(tint,vec3(1.),.45)*(fr*.75);}
+vec3 vitrea(float x,float y,vec2 uv){
+  float mx=x0+G.x/G.y*.5,a=x-mx,s=S(a*.62+.5),bob=.012*sin(t*.5)+(1.-vee)*.5;
+  // The V hangs at .318. Where its glass is, everything behind it is seen bent. On narrow screens it is smaller
+  float size=min(1.,G.x/G.y*1.9);vec2 p=vec2(a,y-.318-(1.-size)*.12-bob)/size;
+  vec2 L=arm(p,-1.),M=arm(p,1.);float l=L.x-VR,m0=M.x-VR,aa=.0013/size,cover=1.-smoothstep(-aa,aa,min(l,m0));
+  float g=l>aa||m0<-aa?1.:-1.;vec2 e=g>0.?M:L,q0=(p-vec2(.163*g*(1.-e.y),-.149+.298*e.y))/VR;
+  bool in_=vee>0.&&cover>0.;vec2 o=in_?q0*dot(q0,q0)*.075*size:vec2(0.);
+  float ba=a-o.x,by=y-o.y;vec3 c=sky(ba,by);
+  float cl=F(x*1.4+t*.011+70.,y*8.+t*.005,6);c=mix(c,side(s,C(0x3AA8E8),C(0x9A62F0),C(0xFF7C8E)),S((cl-.5)*3.2)*.45*S((y-.06)*4.));
+  c+=stars(x,y,.89)*S((.36-y)*4.5)*side(s,vec3(.8,.95,1.),vec3(.95,.9,1.),vec3(1.,.9,.85));
+  float d=length(vec2(a,(y-.36)*1.1));
+  c+=C(0xB46BFF)*(.42*exp(-d*5.2))+C(0xF0C8FF)*(.3*exp(-length(vec2(a*.8,(y-.5)*1.7))*9.));
+  c+=ribbons(ba,by);
+  float left=step(a,0.),far=step(.667,abs(a));
+  c=pane(c,a,y,far>0.?(left>0.?vec4(-.80,.205,.105,.066):vec4(.79,.185,.098,.062)):(left>0.?vec4(-.505,.300,.120,.075):vec4(.515,.315,.125,.078)),(left*2.-1.)*(far>0.?.13:.09),far>0.?2.-left:4.-left);
+  if(vee>0.){
+    c+=(C(0x38C8FF)*(.34*exp(-max(l,0.)*26.))+C(0xFF8A62)*(.3*exp(-max(m0,0.)*26.)))*(1.-cover);
+    if(in_){vec3 v=glass(c,q0,e.y,g);float both=1.-smoothstep(-aa,aa,max(l,m0));
+      vec3 w=mix(v,mix(C(0xEAB0FF),C(0xDB52FF),S((p.y-.02)/.13)),.72)+vec3(1.,.9,1.)*(.35*exp(max(l,m0)*260.));
+      c=mix(c,mix(v,w,both),cover);}}
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0xFBF8FF)*1.35,C(0xF1E4FF)*1.25);
+    float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;
+      vec3 m1=side(s,C(0x3C86CC),C(0x7A52C8),C(0xC2568E)),m2=side(s,C(0x1C3F8C),C(0x43247F),C(0x6C2360)),m=q<.45?R(q,0.,m1,.45,m2):R(q,.45,m2,1.,C(0x0A0A24));
+      c=mix(m,side(s,C(0x7FE9F7),C(0xD9A6FF),C(0xFFBE94)),S((y-o)/.13)*(1.-q)*.6);c+=side(s,C(0x22C0F5),C(0xB45CFF),C(0xFF8060))*(.16*(1.-q)*exp(-d*3.));c=mix(before,c,edge);}}
+  return c;}
 void main(){float y=1.-gl_FragCoord.y/G.y,x=gl_FragCoord.x/G.y+x0;vec2 uv=vec2(gl_FragCoord.x/G.x,y);
   if(y>.68){o=vec4(0,0,0,1);return;}
-  vec3 c=kind==0?dusk(x,y,uv):kind==1?aurora(x,y,uv):kind==2?galaxy(x,y,uv):kind==3?morning(x,y,uv):vault(x,y,uv);
+  vec3 c=${["dusk", "aurora", "galaxy", "morning", "vault", "vitrea"][k]}(x,y,uv);
   c=mix(c,.8+.2*(1.-exp(-(c-.8)/.2)),step(.8,c));o=vec4(c+(H(int(gl_FragCoord.x),int(gl_FragCoord.y))-.5)/160.,1);}`;
   // Pass 2: water, darker edges, crossfade
   const WATER = HEAD + `
@@ -131,24 +196,28 @@ vec3 frame(sampler2D s,int k){float y=1.-gl_FragCoord.y/G.y,X=gl_FragCoord.x/G.x
   float z=(y-sh)/(1.-sh),p=1./(.06+z),am=.012+.075*z,w=(F(x*2.5*p+t*.05,p*26.+t*.22,4)-.47)*am;
   for(int i=0;i<4;i++){float al=t-rings[i].z;if(al<0.||al>4.)continue;vec2 e=vec2(x-rings[i].x,(y-rings[i].y)*(2.6-1.2*z));float d=length(e),fr=al*.16;w+=sin((d-fr)*95.)*exp(-pow((d-fr)*13.,2.))*.022*(1.-al/4.);}
   vec3 c=texture(s,vec2(X+w*.35*G.y/G.x,1.-clamp(sh-(y-sh)*1.55+w,0.,.664))).rgb;
-  c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.05,.03,.15):k==3?vec3(.42,.56,.63):vec3(.085,.02,.13),.18+.42*z);return c+(k==0?vec3(1,.784,.565):k==1?vec3(.612,1,.878):k==2?vec3(.95,.65,1):k==3?vec3(1,.93,.86):vec3(1,.6,.84))*(.1*S((w/am-.12)*5.)*(1.-z));}
+  c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.05,.03,.15):k==3?vec3(.42,.56,.63):k==4?vec3(.085,.02,.13):vec3(.035,.035,.14),.18+.42*z);return c+(k==0?vec3(1,.784,.565):k==1?vec3(.612,1,.878):k==2?vec3(.95,.65,1):k==3?vec3(1,.93,.86):k==4?vec3(1,.6,.84):vec3(.82,.8,1))*(.1*S((w/am-.12)*5.)*(1.-z));}
 void main(){vec3 c=frame(a,kind);if(blend<1.)c=mix(frame(b,prev),c,S(blend));float v=abs(2.*gl_FragCoord.x/G.x-1.);o=vec4(c*(1.-.16*v*v*v),1);}`;
 
-  const program = (fs) => {
+  // Every landscape is a program of its own. They compile in the background, meanwhile the still picture shows
+  const parallel = gl.getExtension("KHR_parallel_shader_compile");
+  const compile = (fs) => {
     const p = gl.createProgram();
     for (const [type, text] of [[gl.VERTEX_SHADER, `#version 300 es
 void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}`], [gl.FRAGMENT_SHADER, fs]]) {
       const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
     }
-    gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
-    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-    for (let i = 0; i < n; i++) { const { name } = gl.getActiveUniform(p, i); u[name] = gl.getUniformLocation(p, name); }
-    return { p, u };
+    gl.linkProgram(p); return { p, u: null };
   };
-  const land = program(LAND), water = program(WATER);
-  if (!land || !water) return none;
+  const compiled = async (x) => {
+    while (parallel && !gl.isContextLost() && !gl.getProgramParameter(x.p, parallel.COMPLETION_STATUS_KHR)) await new Promise((r) => setTimeout(r, 30));
+    if (x.u) return true;
+    if (!gl.getProgramParameter(x.p, gl.LINK_STATUS)) { console.warn(...gl.getAttachedShaders(x.p).map((s) => gl.getShaderInfoLog(s))); return false; }
+    const u = {}, n = gl.getProgramParameter(x.p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const { name } = gl.getActiveUniform(x.p, i); u[name] = gl.getUniformLocation(x.p, name); }
+    x.u = u; return true;
+  };
+  const lands = [], land = (k) => compiled(lands[k] ??= compile(LAND(k))), water = compile(WATER);
 
   const makeTexture = (filter) => {
     const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -177,9 +246,10 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     (x, k) => { const q = k / 4; return .6 + .016 * k - (.23 - .15 * q) * crest(x * (1.1 + .4 * k) + 6.7 * k + 11.4, k + 41) - (k < 2 ? .05 * Math.exp(-((x - .5) ** 2) * 16) : 0); },
     (x, k) => { const q = k / 5; return .565 + .021 * k - (.2 - .13 * q) * crest(x * (.9 + .3 * k) + 4.3 * k + 23.2, k + 61) - trees(x, k); },
     (x, k) => { const q = k / 5, m = Math.abs(x - 1.166); return .612 + .011 * k - (.19 - .1 * q) * crest(x * (1.05 + .36 * k) + 7.7 * k + 33.1, k + 81) * (.42 + .58 * Math.min(1, m * 1.5)) - (k === 1 ? .03 * Math.exp(-((x - .3) ** 2) * 30) : 0); },
+    (x, k) => { const q = k / 5, m = Math.abs(x - 1.166); return .613 + .011 * k - (.21 - .12 * q) * crest(x * (1.1 + .34 * k) + 6.1 * k + 52.7, k + 103) * (.34 + .66 * Math.min(1, m * 1.35)); },
   ];
 
-  let B = 0, Hh = 0, x0 = 0, span = [0, 1], aspect = 0, quality = 1, shrink = false, built = [];
+  let wanted = 0, B = 0, Hh = 0, x0 = 0, span = [0, 1], aspect = 0, quality = 1, shrink = false, built = [];
   let logo = false, rings = new Float32Array(12).fill(-99), ringIndex = 0, kind = 0, prev = 0, blend = 1, time = 40, last = 0, began = 0, mouse = 0, px = 0, slow = 0, running = false, logoBox = [0, 0], egg = 0, turns = 0;
 
   function ridge(k) {
@@ -208,10 +278,10 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     gl.viewport(0, 0, B, Hh); name();
   }
   function paint(k, target, ab) {
-    ridge(k); gl.useProgram(land.p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
+    ridge(k); gl.useProgram(lands[k].p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ridges[k]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, word); gl.activeTexture(gl.TEXTURE0);
-    const u = land.u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.kind, k); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
-    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.egg, egg); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    const u = lands[k].u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
+    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.egg, egg); gl.uniform1f(u.vee, logo ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // The landscape is only visible at the very top and the very bottom.
   // Positions are measured only when the layout changes. While scrolling, scrollY is enough.
@@ -230,7 +300,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   const splash = (x, y) => rings.set([x0 + B / Hh * x, y, time], ringIndex++ % 4 * 3);
   function play(dt) {
     const from = egg; egg += dt; const at = (s) => from < s && egg >= s;
-    for (const s of [1.3, 2.2, 3.1, 4, 4.9]) if (at(s)) { turns++; api.turn(); }
+    for (const s of [1.3, 2, 2.7, 3.4, 4.1, 4.8]) if (at(s)) { turns++; api.turn(); }
     if (at(.55)) splash(.5, .76); if (at(6.05)) { splash(.5, .74); splash(.42, .86); splash(.6, .82); }
     if (egg > 8) { egg = 0; return 0; }
     if (egg < .5) return .05 * Math.sin(egg / .5 * Math.PI / 2);
@@ -243,7 +313,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     if (running) requestAnimationFrame(frame);
     const step = (now - prevT) / 1000; prevT = now;
     if (covered()) {
-      if (egg) { while (turns < 5) { turns++; api.turn(); } egg = 0; }
+      if (egg) { while (turns < 6) { turns++; api.turn(); } egg = 0; }
       last = now; sy = scrollY;
       if (step > .004 && step < .1) { samples.push(step); if (samples.length > 30) { beat = samples.sort((a, b) => a - b)[15]; samples.length = 0; } }
       return;
@@ -275,13 +345,16 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     // Middle of the stretch where the landscape is covered
     middle: () => (yStart + yEnd - viewH) / 2,
     async start(k) {
-      kind = prev = k;
+      kind = prev = wanted = k; measure();
+      const ready = land(k);
       try { await Promise.race([document.fonts.load("700 100px Jost"), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+      if (!(await ready) || !(await compiled(water))) return;
+      while (wanted !== kind) { const n = wanted; if (!(await land(n))) break; kind = prev = n; } // another one may have been picked meanwhile
       measure(); resize(); new ResizeObserver(() => { measure(); single(); }).observe(document.body); began = performance.now(); frame(began); document.documentElement.classList.add("live"); run(true);
       addEventListener("resize", () => { measure(); resize(); single(); });
       // Prepare the other landscapes in quiet moments, so switching does not stutter
-      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2].concat(4).map((n) => (k + n) % 5);
-      const prepare = () => { if (rest.length) { ridge(rest.shift()); idle(prepare); } }; setTimeout(() => idle(prepare), 1800);
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2, 4, 5].map((n) => (k + n) % 6);
+      const prepare = async () => { if (rest.length) { const n = rest.shift(); ridge(n); await land(n); idle(prepare); } }; setTimeout(() => idle(prepare), 1800);
       if (still) addEventListener("scroll", single, { passive: true });
       if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) => { mouse = e.clientX / innerWidth * 2 - 1; }, { passive: true });
       // A click on the logo at the very bottom starts the hidden show
@@ -299,7 +372,11 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
       document.addEventListener("visibilitychange", () => run(!document.hidden));
       canvas.addEventListener("webglcontextlost", () => { running = false; document.documentElement.classList.remove("live"); });
     },
-    show(k, instant) { if (k === kind) return; prev = kind; kind = k; blend = instant ? 1 : 0; if (B) { if (logo) name(); single(); } },
+    async show(k, instant) {
+      wanted = k; if (!B || k === kind) return;
+      if (!lands[k]?.u && !(await land(k)) || wanted !== k || k === kind) return;
+      prev = kind; kind = k; blend = instant ? 1 : 0; if (logo) name(); single();
+    },
   };
   return api;
 })();
