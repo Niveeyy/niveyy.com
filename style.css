@@ -25,7 +25,13 @@ a{color:inherit}
 [data-szene=morgen] h1{color:#17394d}
 .live .start h1{color:transparent;pointer-events:none;user-select:none}
 
-/* Schwebende Leisten */
+/* Schwebende Leisten. Farben wechseln mit der Landschaft, aber weich */
+@property --l0{syntax:"<color>";inherits:true;initial-value:#ffe3a8}
+@property --l1{syntax:"<color>";inherits:true;initial-value:#ff7d6a}
+@property --l2{syntax:"<color>";inherits:true;initial-value:#a93a92}
+@property --l3{syntax:"<color>";inherits:true;initial-value:#4a1a66}
+.weich [data-logo]{transition:--l0 1.4s,--l1 1.4s,--l2 1.4s,--l3 1.4s}
+.weich .leiste{transition:background-color 1.2s,border-color 1.2s,color 1.2s}
 .leiste{position:absolute;display:flex;align-items:center;gap:2px;padding:5px;background:var(--leiste);color:var(--schrift);border:1px solid var(--rand);border-radius:12px;box-shadow:0 10px 30px rgba(10,4,20,.28)}
 .leiste button,.leiste a,.leiste .offen{display:flex;align-items:center;justify-content:center;gap:10px;min-width:44px;height:44px;padding:0 11px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:500;font-size:17px;text-decoration:none;cursor:pointer}
 .leiste button:hover,.leiste a:hover{background:var(--hover)}
@@ -118,9 +124,9 @@ main{position:relative}
 .fuss{margin-top:auto;padding:14px 16px;border-radius:10px;font-weight:500;text-underline-offset:5px;text-decoration-thickness:1px}
 
 /* Einblenden */
-.auf{transition:opacity .7s,translate .8s cubic-bezier(.2,.8,.2,1)}
-.auf.wartet:not(.da){opacity:0;translate:0 34px}
-.f2.auf{transition-delay:.12s}.f3.auf{transition-delay:.24s}
+.auf{transition:opacity .5s,translate .6s cubic-bezier(.2,.8,.2,1)}
+.auf.wartet:not(.da){opacity:0;translate:0 18px}
+.f2.auf{transition-delay:.06s}.f3.auf{transition-delay:.12s}
 
 /* Vitrea-Seite */
 .kino{background:#1b1147;padding:112px var(--seite) clamp(56px,7vw,100px)}
@@ -222,8 +228,10 @@ div.vorschau:has(.leer),a.vorschau:has(.leer){border:1.5px dashed rgba(255,255,2
   .leiste.kanaele{gap:0;width:max-content;max-width:calc(100vw - 20px)}
   .kanaele a,.kanaele .offen{padding:0 9px;min-width:42px}
   .kanaele .erster{padding:0 11px}
-  .leiste.oben a{padding:0 10px}.leiste.oben .marke{padding:0 5px}.oben .logo{width:36px}
+  .oben{left:10px}.motiv{right:10px}
+  .leiste.oben{gap:0}.leiste.oben a{min-width:0;padding:0 7px;font-size:16px}.leiste.oben .marke{padding:0 5px}.oben .logo{width:34px}
   .motiv span{display:none}
 }
+@media(max-width:359px){.motiv{top:76px}}
 @view-transition{navigation:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}@view-transition{navigation:none}}

@@ -6,8 +6,8 @@ const Szene = (() => {
   const WORT = document.querySelector("h1")?.textContent || "";
   const ruhig = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const jetzt = () => { const h = new Date().getHours(); return h >= 5 && h < 13 ? 3 : h >= 13 && h < 21 ? 0 : h >= 21 || h < 1 ? 1 : 2; }; // Morgen, Abend, Nordlicht, Galaxie
-  const leer = { NAMEN, jetzt, start() {}, zeige() {} };
-  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, powerPreference: "low-power" });
+  const leer = { NAMEN, jetzt, start() {}, zeige() {}, grenze: () => { const l = document.getElementById("links"); return l ? (l.offsetTop + l.offsetParent.offsetTop) / 2 : Infinity; } };
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
   if (!gl) return leer;
 
   const KOPF = `#version 300 es
@@ -124,7 +124,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     (x, k) => { const q = k / 5; return .565 + .021 * k - (.2 - .13 * q) * kamm(x * (.9 + .3 * k) + 4.3 * k + 23.2, k + 61) - baeume(x, k); },
   ];
 
-  let B = 0, Hh = 0, x0 = 0, spanne = [0, 1], guete = 1, gebaut = [];
+  let B = 0, Hh = 0, x0 = 0, spanne = [0, 1], form = 0, guete = 1, kleiner = false, gebaut = [];
   let logo = false, ringe = new Float32Array(12).fill(-99), ringNr = 0, art = 0, alt = 0, misch = 1, zeit = 40, letzte = 0, anfang = 0, maus = 0, px = 0, langsam = 0, laeuft = false;
 
   function grat(k) {
@@ -144,10 +144,11 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, wort); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
   function groesse() {
-    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 1.75, 2200 / r.width) * guete, b = Math.round(r.width * d), h = Math.round(r.height * d);
+    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, grob ? 1.5 : 1.75, Math.sqrt(2.4e6 / (r.width * r.height))) * guete, b = Math.round(r.width * d), h = Math.round(r.height * d);
     if (b === B && h === Hh) return;
     B = canvas.width = b; Hh = canvas.height = h;
-    const a = B / Hh; x0 = 1.06 - a * .6; spanne = [x0 - .1, 1 / (a + .8)]; gebaut = [];
+    const a = r.width / r.height;
+    if (a !== form) { form = a; x0 = 1.06 - a * .6; spanne = [x0 - .1, 1 / (a + .8)]; gebaut = []; } // nur die Schärfe geändert: Kämme bleiben gültig
     for (const f of flaechen) { gl.bindTexture(gl.TEXTURE_2D, f.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, B, Hh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.tex, 0); }
     gl.viewport(0, 0, B, Hh); name();
   }
@@ -158,37 +159,59 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, zeit); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // Sichtbar ist die Landschaft nur ganz oben und ganz unten
-const kopf = () => document.getElementById("start").getBoundingClientRect().bottom, unten = () => document.getElementById("links")?.getBoundingClientRect().top ?? Infinity;
-  const tafel = document.querySelector("#links .panel"); // schiebt das Logo beim Scrollen nach oben
-  const verdeckt = () => kopf() <= 0 && unten() >= innerHeight;
+  // Die Lagen werden nur gemessen, wenn sich das Layout ändert. Beim Scrollen reicht dann scrollY.
+  const eStart = document.getElementById("start"), eLinks = document.getElementById("links"), tafel = document.querySelector("#links .panel"); // die Tafel schiebt das Logo beim Scrollen nach oben
+  let yStart = 0, yLinks = Infinity, yTafel = Infinity, hoehe = innerHeight;
+  function vermessen() {
+    const y = (e) => e.getBoundingClientRect().top + scrollY;
+    hoehe = innerHeight; yStart = eStart.getBoundingClientRect().bottom + scrollY; if (eLinks) { yLinks = y(eLinks); yTafel = y(tafel); }
+  }
+  const verdeckt = () => scrollY >= yStart && scrollY + hoehe <= yLinks;
+  // Bildrate ohne Zeichnen, als Vergleich: Ist der Browser selbst gedrosselt, hilft weniger Auflösung nicht
+  let takt = 1 / 60, vor = 0; const proben = [];
+  const grob = matchMedia("(pointer: coarse)").matches;
+  let sy = scrollY; // folgt scrollY ganz leicht verzögert, damit Mausrad-Stufen nicht zu sehen sind
   function bild(jetzt) {
     if (laeuft) requestAnimationFrame(bild);
-    if (verdeckt()) { letzte = jetzt; return; }
-    const l = unten() < innerHeight && kopf() <= 0; if (l !== logo) { logo = l; name(); }
+    const schritt = (jetzt - vor) / 1000; vor = jetzt;
+    if (verdeckt()) {
+      letzte = jetzt; sy = scrollY;
+      if (schritt > .004 && schritt < .1) { proben.push(schritt); if (proben.length > 30) { takt = proben.sort((a, b) => a - b)[15]; proben.length = 0; } }
+      return;
+    }
+    if (laeuft && jetzt - letzte < 8.6) return; // über 100 Hz reicht jedes zweite Bild
+    if (kleiner) { kleiner = false; groesse(); }
+    const l = scrollY + hoehe > yLinks && scrollY >= yStart; if (l !== logo) { logo = l; name(); }
     const dt = Math.min(.1, (jetzt - letzte) / 1000 || 0); letzte = jetzt;
     if (!ruhig) { zeit += dt; px += (maus * .05 - px) * Math.min(1, dt * 3); }
+    sy = ruhig || Math.abs(scrollY - sy) > hoehe ? scrollY : sy + (scrollY - sy) * (1 - Math.exp(-dt * 16));
     misch = ruhig ? 1 : Math.min(1, misch + dt / 1.1);
     // Name steigt beim Laden auf und versinkt beim Scrollen wieder hinter den Bergen
-    const e = ruhig ? 1 : Math.min(1, (jetzt - anfang) / 1700), ab = logo ? Math.min(0, tafel.getBoundingClientRect().top / innerHeight - .575) + .5 * (1 - Math.min(1, Math.max(0, 1 - unten() / innerHeight) * 1.5)) ** 2 : .42 * (1 - e) ** 4 + Math.max(0, scrollY / innerHeight) * .62;
+    const e = ruhig ? 1 : Math.min(1, (jetzt - anfang) / 1700), ab = logo ? Math.min(0, (yTafel - sy) / hoehe - .575) + .5 * (1 - Math.min(1, Math.max(0, 1 - (yLinks - sy) / hoehe) * 1.5)) ** 2 : .42 * (1 - e) ** 4 + Math.max(0, sy / hoehe) * .62;
     male(art, flaechen[0], ab); if (misch < 1) male(alt, flaechen[1], ab);
     gl.useProgram(wasser.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, flaechen[0].tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, flaechen[1].tex); gl.activeTexture(gl.TEXTURE0);
     const u = wasser.u; gl.uniform1i(u.a, 0); gl.uniform1i(u.b, 1); gl.uniform1i(u.art, art); gl.uniform1i(u.alt, alt); gl.uniform1f(u.misch, misch); gl.uniform3fv(u["ringe[0]"], ringe); gl.uniform2f(u.G, B, Hh); gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, zeit);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // Auf langsamen Geräten die Auflösung senken
-    langsam = dt > .028 ? langsam + 1 : Math.max(0, langsam - 1);
-    if (langsam > 40 && guete > .5) { guete *= .75; langsam = 0; groesse(); }
+    langsam = dt > Math.max(.024, takt * 1.5) ? langsam + 1 : Math.max(0, langsam - 1);
+    if (langsam > 40 && guete > .6) { guete *= .8; langsam = 0; kleiner = true; } // greift vor dem nächsten Bild, sonst blitzt die Fläche leer auf
   }
   const einzeln = () => { if (!laeuft) bild(performance.now()); };
-  function lauf(an) { if (ruhig) return einzeln(); if (an && !laeuft) { laeuft = true; letzte = performance.now(); requestAnimationFrame(bild); } else if (!an) laeuft = false; }
+  function lauf(an) { if (ruhig) return einzeln(); if (an && !laeuft) { laeuft = true; letzte = vor = performance.now(); requestAnimationFrame(bild); } else if (!an) laeuft = false; }
 
   return {
     NAMEN, jetzt,
+    // Mitte des Stücks, in dem die Landschaft verdeckt ist
+    grenze: () => (yStart + yLinks - hoehe) / 2,
     async start(k) {
       art = alt = k;
       try { await Promise.race([document.fonts.load("700 100px Jost"), new Promise((r) => setTimeout(r, 2500))]); } catch {}
-      groesse(); anfang = performance.now(); bild(anfang); document.documentElement.classList.add("live"); lauf(true);
-      addEventListener("resize", () => { groesse(); einzeln(); });
+      vermessen(); groesse(); new ResizeObserver(() => { vermessen(); einzeln(); }).observe(document.body); anfang = performance.now(); bild(anfang); document.documentElement.classList.add("live"); lauf(true);
+      addEventListener("resize", () => { vermessen(); groesse(); einzeln(); });
+      // Die übrigen Landschaften in ruhigen Momenten vorbereiten, damit der Wechsel nicht hakt
+      const ruhe = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2].map((n) => (k + n) % 4);
+      const vorab = () => { if (rest.length) { grat(rest.shift()); ruhe(vorab); } }; setTimeout(() => ruhe(vorab), 1800);
       if (ruhig) addEventListener("scroll", einzeln, { passive: true });
       if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) => { maus = e.clientX / innerWidth * 2 - 1; }, { passive: true });
       // Klick ins Wasser zieht Kreise
