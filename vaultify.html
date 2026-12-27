@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=d53eeb1">
+<link rel="stylesheet" href="style.css?v=2a65057">
 <script src="device.js?v=e742b86"></script>
 </head>
 <body data-scene="evening" class="mpage">
@@ -40,7 +40,11 @@
       <a class="button desktop" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
       <button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button>
     </div>
-    <img class="window" src="images/vaultify.webp" alt="Vaultify with a playlist and the floating player" width="1679" height="1048">
+    <div class="player" id="trailer">
+      <!-- The video file is in the public repository Vitrea-Releases, branch gh-pages, folder "trailers" -->
+      <video id="film" playsinline preload="none" poster="trailers/vaultify-trailer.jpg" src="https://niveeyy.github.io/Vitrea-Releases/trailers/vaultify-trailer.mp4"></video>
+      <button type="button" class="play" id="play" aria-label="Watch the trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.500 1.800 1l11.700-7.400c.7-.5.7-1.500 0-2L8.800 3.600C8 3.100 7 3.700 7 4.600Z"/></svg><span>Watch the trailer</span></button>
+    </div>
   </section>
 
   <section class="between ridge r4">
@@ -63,6 +67,7 @@
   <!-- Features, filled from vaultify-data.js -->
   <section class="features pink ridge r5">
     <h2>What Vaultify can do</h2>
+    <img class="window reveal" src="images/vaultify.webp" alt="Vaultify with a playlist and the floating player" loading="lazy" width="1679" height="1048">
     <div class="grid" id="grid"></div>
   </section>
 
@@ -93,7 +98,7 @@
 <script src="scene.js?v=c590035"></script>
 <script src="history-data.js?v=d745609"></script>
 <script src="vaultify-data.js?v=149b767"></script>
-<script src="site.js?v=84d60d7"></script>
+<script src="site.js?v=c44aa79"></script>
 <script src="playlist.js?v=5f9415e"></script>
 <script src="vaultify.js?v=15c6784"></script>
 </body>
