@@ -344,5 +344,258 @@
    ]
   }
  ],
+ "vaultify": [
+  {
+   "tag": "v1.1.0",
+   "version": "1.1.0",
+   "test": false,
+   "date": "2026-12-27",
+   "url": "https://github.com/Niveeyy/Vaultify/releases/tag/v1.1.0",
+   "notes": [
+    "Your own lyrics. Open the lyrics, then the three dots, and choose Add lyrics from a file. It works for local files and for songs from Spotify. An .lrc file follows the song, a .txt file shows plain text. Vaultify keeps a copy, and Remove your lyrics brings the others back (#23).",
+    "A Stream Deck plugin. One key plays, pauses, skips and starts over, and shows the cover. Others set the volume, shuffle, repeat, likes and a sleep timer, or start an artist or playlist, your own artist profile included. Download the plugin above and double-click it. All keys (#22).",
+    "Lyrics and credits follow the song when a local file plays after a Spotify song. The Spotify song's lyrics used to stay on screen (#23).",
+    "Large covers of local files use far less memory. They are now scaled down to the size they are shown at, as covers from Spotify already were (#24).",
+    "Lyrics files from older Windows editors keep their umlauts (#23)."
+   ],
+   "files": [
+    {
+     "platform": "linux",
+     "kind": 0,
+     "label": "AppImage, experimental",
+     "name": "spotifast-1.1.0-x86_64.AppImage",
+     "size": 23689720,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.1.0/spotifast-1.1.0-x86_64.AppImage"
+    },
+    {
+     "platform": "mac",
+     "kind": 0,
+     "label": "Disk image, experimental",
+     "name": "spotifast-v1.1.0-macos-universal.dmg",
+     "size": 46142935,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.1.0/spotifast-v1.1.0-macos-universal.dmg"
+    },
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "spotifast-v1.1.0-x86_64-pc-windows-msvc.msi",
+     "size": 16846848,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.1.0/spotifast-v1.1.0-x86_64-pc-windows-msvc.msi"
+    },
+    {
+     "platform": "windows",
+     "kind": 1,
+     "label": "Portable version, ZIP",
+     "name": "spotifast-v1.1.0-x86_64-pc-windows-msvc.zip",
+     "size": 20255845,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.1.0/spotifast-v1.1.0-x86_64-pc-windows-msvc.zip"
+    },
+    {
+     "platform": "linux",
+     "kind": 1,
+     "label": "Archive, experimental",
+     "name": "spotifast-v1.1.0-x86_64-unknown-linux-gnu.tar.gz",
+     "size": 24806946,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.1.0/spotifast-v1.1.0-x86_64-unknown-linux-gnu.tar.gz"
+    },
+    {
+     "platform": "windows",
+     "kind": 2,
+     "label": "Stream Deck plugin",
+     "name": "vaultify.streamDeckPlugin",
+     "size": 378429,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.1.0/vaultify.streamDeckPlugin"
+    }
+   ]
+  },
+  {
+   "tag": "v1.0.0",
+   "version": "1.0.0",
+   "test": false,
+   "date": "2026-12-26",
+   "url": "https://github.com/Niveeyy/Vaultify/releases/tag/v1.0.0",
+   "notes": [
+    "A new layout. Home, Playlists, Albums, Artists and Podcasts are tabs at the top, and each is a full page with search, sorting, and a list or grid. Ctrl+B still shows the old sidebar. The colours from the album cover stay (#6).",
+    "A floating player, as a rounded bar over the foot of the window (#6).",
+    "Made for upright monitors, too. The seek bar gets a row of its own, and the queue and lyrics open under the page (#6).",
+    "A new Home, with new releases, recently played songs and the playlist you played last (#6).",
+    "New album and search pages. The cover stays in view beside an album's songs, other albums from your library stand below them, and search shows its top result on a large card (#12).",
+    "An artist page for your own music. Choose New artist profile on the Artists page and give it a name, a picture and your music folder. Albums come from your tags or subfolders, and new songs appear on their own. The profile exists only on your computer, and your files are never changed (#17).",
+    "WAV files appear among your local music (#17).",
+    "A panel for the playing song, with a large cover, the lyrics and the credits. Open it with the button at the right of the player (#13).",
+    "Shuffle is remembered for each playlist and album (#9).",
+    "Install updates from inside the app on Windows copies that could only link to GitHub before, such as one you built yourself (#16).",
+    "A new logo, a V made of music bars (#8).",
+    "From the original app: a sleep timer, Ctrl+K to jump to any page or playlist, word-by-word lyrics, albums you can drag into playlists, Indonesian and Vietnamese, and many playback fixes. The release notes of Spotifast 0.18.1 beta 3 list them all (#10).",
+    "The visualizer in the player bar can always be turned off for local files. With Soloist on, the option was missing until you had streamed a song (#15).",
+    "Songs you like in quick succession stay in order (#14).",
+    "Help and download links lead to Vaultify, not to the original app (#4).",
+    "The credit to the original app is translated into every language Vaultify supports (#3)."
+   ],
+   "files": [
+    {
+     "platform": "linux",
+     "kind": 0,
+     "label": "AppImage, experimental",
+     "name": "spotifast-1.0.0-x86_64.AppImage",
+     "size": 23685624,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.0.0/spotifast-1.0.0-x86_64.AppImage"
+    },
+    {
+     "platform": "mac",
+     "kind": 0,
+     "label": "Disk image, experimental",
+     "name": "spotifast-v1.0.0-macos-universal.dmg",
+     "size": 46033833,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.0.0/spotifast-v1.0.0-macos-universal.dmg"
+    },
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "spotifast-v1.0.0-x86_64-pc-windows-msvc.msi",
+     "size": 16834560,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.0.0/spotifast-v1.0.0-x86_64-pc-windows-msvc.msi"
+    },
+    {
+     "platform": "windows",
+     "kind": 1,
+     "label": "Portable version, ZIP",
+     "name": "spotifast-v1.0.0-x86_64-pc-windows-msvc.zip",
+     "size": 20218628,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.0.0/spotifast-v1.0.0-x86_64-pc-windows-msvc.zip"
+    },
+    {
+     "platform": "linux",
+     "kind": 1,
+     "label": "Archive, experimental",
+     "name": "spotifast-v1.0.0-x86_64-unknown-linux-gnu.tar.gz",
+     "size": 24771433,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v1.0.0/spotifast-v1.0.0-x86_64-unknown-linux-gnu.tar.gz"
+    }
+   ]
+  },
+  {
+   "tag": "v0.18.102",
+   "version": "0.18.102",
+   "test": false,
+   "date": "2026-12-24",
+   "url": "https://github.com/Niveeyy/Vaultify/releases/tag/v0.18.102",
+   "notes": [
+    "Renamed to Vaultify, magenta login screen, and a first Linux build (experimental, untested)."
+   ],
+   "files": [
+    {
+     "platform": "linux",
+     "kind": 0,
+     "label": "AppImage, experimental",
+     "name": "spotifast-0.18.102-x86_64.AppImage",
+     "size": 23501304,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.102/spotifast-0.18.102-x86_64.AppImage"
+    },
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "spotifast-v0.18.102-x86_64-pc-windows-msvc.msi",
+     "size": 16220160,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.102/spotifast-v0.18.102-x86_64-pc-windows-msvc.msi"
+    },
+    {
+     "platform": "windows",
+     "kind": 1,
+     "label": "Portable version, ZIP",
+     "name": "spotifast-v0.18.102-x86_64-pc-windows-msvc.zip",
+     "size": 19549882,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.102/spotifast-v0.18.102-x86_64-pc-windows-msvc.zip"
+    },
+    {
+     "platform": "linux",
+     "kind": 1,
+     "label": "Archive, experimental",
+     "name": "spotifast-v0.18.102-x86_64-unknown-linux-gnu.tar.gz",
+     "size": 24559610,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.102/spotifast-v0.18.102-x86_64-unknown-linux-gnu.tar.gz"
+    }
+   ]
+  },
+  {
+   "tag": "v0.18.101",
+   "version": "0.18.101",
+   "test": false,
+   "date": "2026-12-24",
+   "url": "https://github.com/Niveeyy/Vaultify/releases/tag/v0.18.101",
+   "notes": [
+    "Fork label in Settings. Shows \"Niveeyy Fork\" under the version number in Settings > About to verify automatic updates from Niveeyy/spotifast."
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "spotifast-v0.18.101-x86_64-pc-windows-msvc.msi",
+     "size": 16220160,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.101/spotifast-v0.18.101-x86_64-pc-windows-msvc.msi"
+    },
+    {
+     "platform": "windows",
+     "kind": 1,
+     "label": "Portable version, ZIP",
+     "name": "spotifast-v0.18.101-x86_64-pc-windows-msvc.zip",
+     "size": 19556030,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.101/spotifast-v0.18.101-x86_64-pc-windows-msvc.zip"
+    }
+   ]
+  },
+  {
+   "tag": "v0.18.100",
+   "version": "0.18.100",
+   "test": false,
+   "date": "2026-12-24",
+   "url": "https://github.com/Niveeyy/Vaultify/releases/tag/v0.18.100",
+   "notes": [
+    "Full Changelog: https://github.com/Niveeyy/spotifast/compare/fork-v0.1...v0.18.100"
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "spotifast-v0.18.100-x86_64-pc-windows-msvc.msi",
+     "size": 16220160,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.100/spotifast-v0.18.100-x86_64-pc-windows-msvc.msi"
+    },
+    {
+     "platform": "windows",
+     "kind": 1,
+     "label": "Portable version, ZIP",
+     "name": "spotifast-v0.18.100-x86_64-pc-windows-msvc.zip",
+     "size": 19554164,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/v0.18.100/spotifast-v0.18.100-x86_64-pc-windows-msvc.zip"
+    }
+   ]
+  },
+  {
+   "tag": "fork-v0.1",
+   "version": "0.1",
+   "test": false,
+   "date": "2026-12-22",
+   "url": "https://github.com/Niveeyy/Vaultify/releases/tag/fork-v0.1",
+   "notes": [
+    "Experimental Windows build of a personal Spotifast fork. Adds local file playback inside your playlists alongside Spotify Soloist. Requires Spotify Premium."
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 3,
+     "label": "First test build, ZIP",
+     "name": "spotifast-localfiles-windows.zip",
+     "size": 19026138,
+     "url": "https://github.com/Niveeyy/Vaultify/releases/download/fork-v0.1/spotifast-localfiles-windows.zip"
+    }
+   ]
+  }
+ ],
  "vaultify-ipad": []
 }

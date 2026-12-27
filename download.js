@@ -14,7 +14,7 @@
   let picked = store.get("platform");
   // An app for one system only, such as an iPad app, shows that one to everybody
   const system = (product) => Object.keys(product.platforms).length === 1 ? Object.keys(product.platforms)[0] : [picked, found].find((s) => s && product.platforms[s]) || "";
-  const size = (bytes) => `${Math.round(bytes / 1048576)} MB`;
+  const size = (bytes) => bytes < 1048576 ? `${Math.round(bytes / 1024)} KB` : `${Math.round(bytes / 1048576)} MB`;
   const forName = (s) => s === "mac" ? "Mac" : Releases.NAMES[s];
   const link = (className, text, href) => { const a = make("a", className, text); a.href = href; return a; };
   const badge = (test) => make("span", test ? "badge test" : "badge", test ? "Test version" : "Stable");
