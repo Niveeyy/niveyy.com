@@ -88,6 +88,7 @@ function setScene(k, instant) {
   document.body.dataset.scene = Scene.NAMES[scene]; logoColors(Scene.NAMES[scene]); Scene.show(scene, instant);
 }
 setScene(scene, true); Scene.start(scene);
+Scene.turn = () => setScene(scene + 1); // one time of day later, used by the hidden show
 
 // Phones: the menu steps aside while scrolling down and returns when scrolling up
 let lastY = scrollY;

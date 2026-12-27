@@ -2,6 +2,7 @@
 const SCENE_TITLES = ["Evening lake", "Northern lights", "Galaxy", "Morning mist"];
 const label = () => { $("scenename").textContent = SCENE_TITLES[scene]; };
 label();
+Scene.turn = () => { setScene(scene + 1); label(); };
 [["back", -1], ["next", 1]].forEach(([id, d]) => $(id).addEventListener("click", () => { setScene(scene + d); label(); memory.set(Scene.NAMES[scene]); }));
 
 // Further down it is one time of day later. The switch happens while the landscape is covered.

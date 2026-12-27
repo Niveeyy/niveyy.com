@@ -19,12 +19,41 @@ float F(float x,float y,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*N(x,y);
 `;
   // Pass 1: sky, mountains and name
   const LAND = HEAD + `
-uniform vec2 G; uniform float x0,t,px,ab; uniform int kind,logo; uniform sampler2D ridge,word; uniform vec2 gr;
+uniform vec2 G; uniform float x0,t,px,ab,egg; uniform int kind,logo; uniform sampler2D ridge,word; uniform vec2 gr;
 #define C(h) vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.
 #define R(t,a,ca,b,cb) mix(ca,cb,S(((t)-(a))/((b)-(a))))
 float stars(float x,float y,float d){float s=0.;for(int l=0;l<2;l++){float g=l==0?90.:170.,u=x*g,v=y*g;int i=int(floor(u)),j=int(floor(v));if(H(i+99*l,j)>d){float a=fract(u)-.2-.6*H(i,j+7),b=fract(v)-.2-.6*H(i+5,j);s+=exp(-(a*a+b*b)*(l==0?700.:260.))*(.4+H(i+3,j+3));}}return s;}
 float top(int k,float x){float u=(x-gr.x)*gr.y*4096.-.5;int i=int(floor(u));return mix(texelFetch(ridge,ivec2(clamp(i,0,4095),k),0).r,texelFetch(ridge,ivec2(clamp(i+1,0,4095),k),0).r,fract(u));}
-vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){if(uv.y<ab)return c;vec4 w=texture(word,vec2(uv.x,(uv.y-ab)/.75));return logo==1?c*(1.-w.a)+w.rgb*1.12:mix(c,mix(upper,lower,S((y-.34)/.26)),w.a);}
+// Shooting stars for the hidden show
+vec3 meteors(float x,float y){vec3 s=vec3(0.);vec2 dir=vec2(.86,.51);for(int i=0;i<16;i++){float h=H(i,31),a=egg-1.1-4.2*H(i,17);if(a<0.||a>1.1)continue;vec2 q=vec2(x,y)-vec2(x0-.25+(G.x/G.y+.1)*h,-.12+.3*H(i,23))-dir*a*(.75+.5*H(i,5));float u=dot(q,-dir),w=dot(q,vec2(-dir.y,dir.x)),l=.16+.14*H(i,9);if(u>-.01&&u<l)s+=mix(vec3(1.,.96,.9),vec3(.75,.85,1.),h)*exp(-w*w*380000.*(1.+u*4.))*(1.-max(u,0.)/l)*S(a*8.)*S((1.1-a)*3.)*1.5;}return s;}
+// The name lives with its landscape: sunlight sweeps over it, the aurora flows through it, stars glitter in it, mist drifts past
+vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
+  if(egg>0.)c+=meteors(uv.x*G.x/G.y+x0,y);
+  if(uv.y<ab)return c;
+  float x=uv.x*G.x/G.y+x0;vec2 p=vec2(uv.x,(uv.y-ab)/.75);vec4 w=texture(word,p);
+  float halo=(textureLod(word,p,4.).a+textureLod(word,p,5.).a+textureLod(word,p,6.).a)/3.;
+  if(halo<.002&&w.a<.002)return c;
+  bool own=logo==1;vec3 n=own?w.rgb/max(w.a,.001)*1.12:mix(upper,lower,S((y-.34)/.26));float amt=own?.55:1.;
+  if(kind==0){
+    float s=(x-x0)*G.y/G.x+(.5-y)*.45,b=s-(fract(t/8.)*2.2-.6),l=exp(-b*b*70.);
+    if(!own)n=mix(C(0xFFF1DE),C(0xFFBE9A),S((y-.27)/.3))*1.1;
+    n+=vec3(1.,.72,.42)*(l*.62*amt);c+=vec3(1.,.5,.25)*(halo*(.1+.42*l)*amt);
+  }else if(kind==1){
+    float f=F(x*5.+sin(y*7.+t*.5)*.35,y*1.6+t*.22,4),g=S((f-.36)*4.2),h=S((F(x*2.4-t*.09,y*2.+3.,3)-.3)*3.);
+    vec3 a=mix(C(0x2BFFB4),mix(C(0x35C8FF),C(0x8E6BFF),h),S((.5-y)*3.5+h*.4));
+    n=mix(n,a*1.12,g*.8*amt);c+=a*(halo*(.16+.4*g)*amt);
+  }else if(kind==2){
+    float f=F(x*3.+t*.05,y*4.-t*.035,4),h=F(x*2.2-t*.04+9.,y*3.+4.,3);
+    vec3 a=mix(C(0xFF7AD0),C(0x7D7CFF),S((h-.32)*3.6));n=mix(n,a*1.08,S((f-.34)*4.5)*.85*amt);
+    vec2 u=vec2(x,y)*46.;int i=int(floor(u.x)),j=int(floor(u.y));vec2 o2=fract(u)-.25-.5*vec2(H(i,j+3),H(i+7,j));
+    float tw=pow(.5+.5*sin(t*(1.2+2.*H(i,j))+40.*H(j,i)),7.)*step(.52,H(i+2,j+9)),d2=dot(o2,o2);
+    n+=vec3(1.,.96,1.)*(tw*(exp(-d2*190.)+.55*exp(-abs(o2.x)*30.-abs(o2.y)*5.)+.55*exp(-abs(o2.y)*30.-abs(o2.x)*5.))*2.2);
+    c+=a*(halo*.24*amt);
+  }else{
+    float f=F(x*1.9+t*.055,y*6.+t*.012,4),m=S((f-.34)*4.2)*S((y-.2)/.27);
+    n=mix(n,C(0xF4DDD0),m*.8*amt);c+=vec3(1.,.93,.85)*(halo*.07);
+  }
+  return mix(c,n,w.a);}
 vec3 dusk(float x,float y,vec2 uv){
   float sx=1.06,d=length(vec2(x-sx,y-.545));
   vec3 c=y<.18?R(y,0.,C(0x141237),.18,C(0x3A2166)):y<.34?R(y,.18,C(0x3A2166),.34,C(0x8A3A83)):y<.47?R(y,.34,C(0x8A3A83),.47,C(0xE4686F)):y<.56?R(y,.47,C(0xE4686F),.56,C(0xFFB26B)):R(y,.56,C(0xFFB26B),.64,C(0xFFD79A));
@@ -103,7 +132,8 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter);
     return t;
   };
-  const word = makeTexture(gl.LINEAR), ridges = NAMES.map(() => makeTexture(gl.NEAREST));
+  const word = makeTexture(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); // smaller versions make the glow
+  const ridges = NAMES.map(() => makeTexture(gl.NEAREST));
   const surfaces = [0, 1].map(() => ({ tex: makeTexture(gl.LINEAR), fb: gl.createFramebuffer() }));
 
   // Mountain ridges are computed up front, which saves the graphics card most of the work
@@ -125,7 +155,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   ];
 
   let B = 0, Hh = 0, x0 = 0, span = [0, 1], aspect = 0, quality = 1, shrink = false, built = [];
-  let logo = false, rings = new Float32Array(12).fill(-99), ringIndex = 0, kind = 0, prev = 0, blend = 1, time = 40, last = 0, began = 0, mouse = 0, px = 0, slow = 0, running = false;
+  let logo = false, rings = new Float32Array(12).fill(-99), ringIndex = 0, kind = 0, prev = 0, blend = 1, time = 40, last = 0, began = 0, mouse = 0, px = 0, slow = 0, running = false, logoBox = [0, 0], egg = 0, turns = 0;
 
   function ridge(k) {
     if (built[k]) return; built[k] = true;
@@ -135,13 +165,13 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   }
   function name() {
     const c = document.createElement("canvas"), w = c.width = Math.min(2560, Math.round(B * 1.25)), unit = w * Hh / B, h = c.height = Math.round(unit * .75), g = c.getContext("2d");
-    if (logo) { const br = Math.min(unit * .36, w * .5); logoPaint(g, (w - br) / 2, unit * .53 - br * .71, br, NAMES[kind]); }
+    if (logo) { const br = Math.min(unit * .36, w * .5); logoBox = [br / w / 2, .53 - br * .71 / unit]; logoPaint(g, (w - br) / 2, unit * .53 - br * .71, br, NAMES[kind]); }
     else {
       const setFont = (gr) => { g.font = `700 ${gr}px Jost, Futura, sans-serif`; if ("letterSpacing" in g) g.letterSpacing = -gr * .02 + "px"; return g.measureText(WORD); };
       const gr = Math.min(unit * .335, w * .8 / setFont(100).width * 100), m = setFont(gr);
       g.fillStyle = "#fff"; g.fillText(WORD, (w - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2, unit * .535 - gr * .1);
     }
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, word); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, word); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
   function resize() {
     const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75, Math.sqrt(2.4e6 / (r.width * r.height))) * quality, b = Math.round(r.width * d), h = Math.round(r.height * d);
@@ -156,7 +186,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     ridge(k); gl.useProgram(land.p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ridges[k]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, word); gl.activeTexture(gl.TEXTURE0);
     const u = land.u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.kind, k); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
-    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.egg, egg); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // The landscape is only visible at the very top and the very bottom.
   // Positions are measured only when the layout changes. While scrolling, scrollY is enough.
@@ -170,11 +200,25 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   // Frame rate without drawing, for comparison: if the browser itself is throttled, a lower resolution does not help
   let beat = 1 / 60, prevT = 0; const samples = [];
   const coarse = matchMedia("(pointer: coarse)").matches;
-  let sy = scrollY; // follows scrollY with a slight delay, so mouse wheel steps stay invisible
+  let lift = 0, sy = scrollY; // follows scrollY with a slight delay, so mouse wheel steps stay invisible
+  // Hidden show: the logo ducks and shoots into the sky, a whole day passes under shooting stars, then it splashes back
+  const splash = (x, y) => rings.set([x0 + B / Hh * x, y, time], ringIndex++ % 4 * 3);
+  function play(dt) {
+    const from = egg; egg += dt; const at = (s) => from < s && egg >= s;
+    for (const s of [1.3, 2.5, 3.7, 4.9]) if (at(s)) { turns++; api.turn(); }
+    if (at(.55)) splash(.5, .76); if (at(6.05)) { splash(.5, .74); splash(.42, .86); splash(.6, .82); }
+    if (egg > 8) { egg = 0; return 0; }
+    if (egg < .5) return .05 * Math.sin(egg / .5 * Math.PI / 2);
+    if (egg < 1.25) { const p = (egg - .5) / .75; return .05 - .9 * p * p * p; }
+    if (egg < 5.4) return -.85;
+    if (egg < 6.05) { const p = (egg - 5.4) / .65; return -.85 * (1 - p * p); }
+    const p = egg - 6.05; return .13 * Math.exp(-p * 2.6) * Math.sin(p * 7.5);
+  }
   function frame(now) {
     if (running) requestAnimationFrame(frame);
     const step = (now - prevT) / 1000; prevT = now;
     if (covered()) {
+      if (egg) { while (turns < 4) { turns++; api.turn(); } egg = 0; }
       last = now; sy = scrollY;
       if (step > .004 && step < .1) { samples.push(step); if (samples.length > 30) { beat = samples.sort((a, b) => a - b)[15]; samples.length = 0; } }
       return;
@@ -185,10 +229,11 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
     if (!still) { time += dt; px += (mouse * .05 - px) * Math.min(1, dt * 3); }
     sy = still || Math.abs(scrollY - sy) > viewH ? scrollY : sy + (scrollY - sy) * (1 - Math.exp(-dt * 16));
-    blend = still ? 1 : Math.min(1, blend + dt / 1.1);
+    blend = still ? 1 : Math.min(1, blend + dt / (egg ? .5 : 1.1));
     // The name rises on load and sinks behind the mountains again while scrolling
     const e = still ? 1 : Math.min(1, (now - began) / 1700), ab = logo ? .5 * (1 - Math.min(1, Math.max(0, 1 - (yEnd - sy) / viewH) * 1.5)) ** 2 : .42 * (1 - e) ** 4 + Math.max(0, sy / viewH) * .62;
-    paint(kind, surfaces[0], ab); if (blend < 1) paint(prev, surfaces[1], ab);
+    lift = egg ? play(dt) : 0;
+    paint(kind, surfaces[0], ab + lift); if (blend < 1) paint(prev, surfaces[1], ab + lift);
     gl.useProgram(water.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, surfaces[0].tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, surfaces[1].tex); gl.activeTexture(gl.TEXTURE0);
     const u = water.u; gl.uniform1i(u.a, 0); gl.uniform1i(u.b, 1); gl.uniform1i(u.kind, kind); gl.uniform1i(u.prev, prev); gl.uniform1f(u.blend, blend); gl.uniform3fv(u["rings[0]"], rings); gl.uniform2f(u.G, B, Hh); gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time);
@@ -200,8 +245,8 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   const single = () => { if (!running) frame(performance.now()); };
   function run(on) { if (still) return single(); if (on && !running) { running = true; last = prevT = performance.now(); requestAnimationFrame(frame); } else if (!on) running = false; }
 
-  return {
-    NAMES, now,
+  const api = {
+    NAMES, now, turn() {},
     // Middle of the stretch where the landscape is covered
     middle: () => (yStart + yEnd - viewH) / 2,
     async start(k) {
@@ -214,6 +259,12 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
       const prepare = () => { if (rest.length) { ridge(rest.shift()); idle(prepare); } }; setTimeout(() => idle(prepare), 1800);
       if (still) addEventListener("scroll", single, { passive: true });
       if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) => { mouse = e.clientX / innerWidth * 2 - 1; }, { passive: true });
+      // A click on the logo at the very bottom starts the hidden show
+      if (!still) addEventListener("click", (e) => {
+        if (egg || !logo || !e.target.closest("#end") || e.target.closest("a,button") || scrollY + viewH < document.documentElement.scrollHeight - viewH * .12) return;
+        const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        if (Math.abs(x - .5) < logoBox[0] && y > logoBox[1] && y < .55) { turns = 0; egg = .001; }
+      });
       // Clicking the water makes ripples
       if (!still) addEventListener("pointerdown", (e) => {
         if (e.target.closest("a,button,video") || covered() || !e.target.closest("#start,#end")) return;
@@ -225,4 +276,5 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     },
     show(k, instant) { if (k === kind) return; prev = kind; kind = k; blend = instant ? 1 : 0; if (B) { if (logo) name(); single(); } },
   };
+  return api;
 })();
