@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=4c42fbe">
+<link rel="stylesheet" href="style.css?v=d53eeb1">
 <script src="device.js?v=e742b86"></script>
 </head>
 <body data-scene="evening" class="vpage">
@@ -37,7 +37,7 @@
     <div class="title">
       <img src="images/vitrea-icon.webp" alt="" width="128" height="128">
       <div><h1>Vitrea <span id="version"></span></h1><p id="released"></p></div>
-      <a class="button desktop" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Download for Windows</a>
+      <a class="button desktop" data-download="vitrea" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Download for Windows</a>
       <button type="button" class="button send mobile" data-send="vitrea.html">Send link to my PC</button>
     </div>
     <div class="stage">
@@ -61,6 +61,13 @@
     </div>
   </section>
 
+  <section class="downloads ridge r4" id="download">
+    <h2>Download</h2>
+    <div data-downloads="vitrea">
+      <p>Free for Windows 11. <a href="https://github.com/Niveeyy/Vitrea-Releases/releases">All versions on GitHub</a></p>
+    </div>
+  </section>
+
   <section class="faq ridge r3">
     <h2>Good to know</h2>
     <div>
@@ -69,7 +76,7 @@
       <details><summary>What happens to my files?</summary><p>They stay on your PC and are never uploaded. An original is only replaced when you confirm it. No account, no ads, no tracking.</p></details>
       <details><summary>How do updates work?</summary><p>They install by themselves. You can turn that off in the settings.</p></details>
       <details><summary>Something doesn’t work?</summary><p>Report it <a href="https://github.com/Niveeyy/Vitrea-Releases/issues">on GitHub</a>.</p></details>
-      <div class="actions"><a class="button desktop" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Download for Windows</a><button type="button" class="button send mobile" data-send="vitrea.html">Send link to my PC</button><a class="textlink" href="https://github.com/Niveeyy/Vitrea-Releases">Mac and Linux on GitHub</a></div>
+      <div class="actions"><a class="button desktop" data-download="vitrea" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Download for Windows</a><button type="button" class="button send mobile" data-send="vitrea.html">Send link to my PC</button><a class="textlink" href="#download">Other systems and older versions</a></div>
     </div>
   </section>
 </main>
@@ -86,7 +93,9 @@
 <script src="scene.js?v=c590035"></script>
 <script src="history-data.js?v=d745609"></script>
 <script src="trailers.js?v=a9fcfcf"></script>
-<script src="site.js?v=cd7c128"></script>
+<script src="site.js?v=84d60d7"></script>
 <script src="vitrea.js?v=6b17484"></script>
+<script src="release-core.js?v=0a802c1"></script>
+<script src="download.js?v=2fa42a8"></script>
 </body>
 </html>

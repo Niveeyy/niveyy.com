@@ -1,0 +1,52 @@
+{
+  "vitrea": {
+    "name": "Vitrea",
+    "short": "Photos, videos and music, every file in its own window.",
+    "long": "Vitrea opens photos, videos and music, every file in its own window. The content fills the window, the controls float above it and fade away. Free, no account, no ads.",
+    "status": "available",
+    "repo": "Niveeyy/Vitrea-Releases",
+    "page": "vitrea.html",
+    "icon": "images/vitrea-icon.webp",
+    "hero": "images/vitrea-photo.webp",
+    "screenshots": [
+      { "src": "images/vitrea-photo.webp", "alt": "Vitrea showing a photo of sand dunes" },
+      { "src": "images/vitrea-video.webp", "alt": "Vitrea playing a video of northern lights" },
+      { "src": "images/vitrea-music.webp", "alt": "Vitrea playing a song next to the playlist" },
+      { "src": "images/can-duplicates.webp", "alt": "Finding duplicate pictures" },
+      { "src": "images/can-shrink.webp", "alt": "Shrinking a video" },
+      { "src": "images/can-playlist.webp", "alt": "Music with playlist and equalizer" },
+      { "src": "images/can-pdf.webp", "alt": "Sorting PDF pages" }
+    ],
+    "platforms": {
+      "windows": {
+        "requires": "Windows 11 (64-bit)",
+        "files": [{ "match": "-win-Setup\\.exe$", "label": "Windows installer" }],
+        "install": [
+          "Open the downloaded file. You don’t need administrator rights.",
+          "If Windows warns you, choose “More info” and then “Run anyway”. The installer is not signed yet.",
+          "Updates install by themselves. You can turn that off in the settings."
+        ]
+      },
+      "mac": {
+        "requires": "Apple silicon (M1 or newer), macOS 14 or newer. Not for Intel Macs.",
+        "files": [{ "match": "-mac\\.dmg$", "label": "Disk image for Apple silicon" }],
+        "install": [
+          "Open the file and drag Vitrea into Applications.",
+          "Open Vitrea. macOS says it could not verify the app: click “Done”.",
+          "Open System Settings, Privacy & Security, scroll down and click “Open Anyway” next to Vitrea. You only do this once."
+        ]
+      },
+      "linux": {
+        "requires": "64-bit PC (x86_64)",
+        "files": [
+          { "match": "\\.AppImage$", "label": "AppImage, for most distributions" },
+          { "match": "_amd64\\.deb$", "label": "DEB package, for Debian and Ubuntu" }
+        ],
+        "install": [
+          "AppImage: allow the file to run as a program, then double-click it.",
+          "DEB: run sudo apt install ./ followed by the file name."
+        ]
+      }
+    }
+  }
+}
