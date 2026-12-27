@@ -17,7 +17,9 @@ function logoSvg() {
   return `<svg class="logo" viewBox="-4 -106 742 526" aria-hidden="true"><defs><linearGradient id="${id}" x1=".2" y1="0" x2=".5" y2="1">${[0, .38, .74, 1].map((s, i) => `<stop offset="${s}" style="stop-color:var(--l${i})"/>`).join("")}</linearGradient><linearGradient id="${id}s" x1=".3" y1="0" x2="1" y2=".7"><stop offset="0" stop-color="#0a0320" stop-opacity=".05"/><stop offset="1" stop-color="#0a0320" stop-opacity=".62"/></linearGradient></defs>${ebenen}</svg>`;
 }
 document.querySelectorAll("[data-logo]").forEach((e) => { e.insertAdjacentHTML("afterbegin", logoSvg()); });
-function logoFarben(szene) { LOGO.farben[szene].forEach((f, i) => document.documentElement.style.setProperty("--l" + i, f)); }
+// Nur am Logo selbst gesetzt: So muss der Browser beim Umfärben nicht die ganze Seite neu berechnen
+function logoFarben(szene) { document.querySelectorAll("[data-logo]").forEach((e) => LOGO.farben[szene].forEach((f, i) => e.style.setProperty("--l" + i, f))); }
+setTimeout(() => document.documentElement.classList.add("weich"), 400); // ab jetzt mit Übergang
 function logoMalen(g, x, y, breite, szene) {
   const s = breite / 730, p = new Path2D(LOGO.form), f = LOGO.farben[szene];
   g.save(); g.translate(x, y + 102 * s); g.scale(s, s);

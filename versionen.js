@@ -25,6 +25,6 @@ async function ergaenze(art, fertig) {
 // Elemente mit der Klasse "auf" gleiten beim Scrollen sanft herein
 function einblenden() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
-  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("da"); io.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
-  document.querySelectorAll(".auf:not(.da)").forEach((e) => { if (e.getBoundingClientRect().top < innerHeight * .9) return; e.classList.add("wartet"); io.observe(e); });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("da"); io.unobserve(e.target); } }), { rootMargin: "0px" });
+  document.querySelectorAll(".auf:not(.da)").forEach((e) => { if (e.getBoundingClientRect().top < innerHeight) return; e.classList.add("wartet"); io.observe(e); });
 }

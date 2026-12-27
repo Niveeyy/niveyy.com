@@ -68,10 +68,8 @@ document.getElementById("weiter").addEventListener("click", () => setze(motiv + 
 
 // Unten ist es eine Tageszeit später. Gewechselt wird, solange die Landschaft verdeckt ist.
 let spaeter = false;
-new IntersectionObserver(([e]) => {
-  const jetzt = e.boundingClientRect.top < innerHeight;
-  if (jetzt !== spaeter) { spaeter = jetzt; setze(motiv + (jetzt ? 1 : -1), true); }
-}).observe(document.getElementById("vaultify"));
+function tageszeit() { const jetzt = scrollY > Szene.grenze(); if (jetzt !== spaeter) { spaeter = jetzt; setze(motiv + (jetzt ? 1 : -1), true); } }
+addEventListener("scroll", tageszeit, { passive: true });
 
 // Vitrea-Fenster: anklicken holt nach vorn, mit der Maus lassen sie sich verschieben
 let vorn = 3;
