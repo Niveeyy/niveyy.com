@@ -57,6 +57,7 @@ a{color:inherit}
 .bar.top a{height:40px}
 .top .brand{padding:0 9px 0 8px;min-width:0}
 .top .logo{width:44px}
+.bar.top .lock{min-width:40px;padding:0}.lock svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;opacity:.8}.lock:hover svg{opacity:1}
 .top a[aria-current]{background:var(--hover)}
 .logo{display:block;overflow:visible;height:auto}
 .layer{transition:transform .5s cubic-bezier(.2,.8,.2,1);animation:layer .9s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--n)*70ms)}
@@ -311,12 +312,13 @@ main>.project{padding-right:calc(var(--gutter) + 96px)}
   .channels a,.channels .soon{padding:0 9px;min-width:44px}
   .channels .first{padding:0 11px}
   .top{left:10px}.scenes{right:10px}
-  .bar.top{gap:0}.bar.top a{min-width:0;padding:0 7px;font-size:16px}.bar.top .brand{padding:0 5px}.top .logo{width:34px}
+  .bar.top{gap:0}.bar.top a{min-width:0;padding:0 7px;font-size:16px}.bar.top .brand{padding:0 5px}.bar.top .lock{width:34px;min-width:34px}.top .logo{width:34px}
   .scenes span{display:none}
   .actions{gap:8px 24px}
   .fine span:first-child{flex-basis:100%;text-align:center}.fine{gap:0 18px}
 }
-@media(max-width:359px){.scenes{top:76px}.bar.rail a{width:70px}.bar.rail{gap:0}}
+@media(max-width:400px){.scenes{top:72px}}
+@media(max-width:359px){.bar.rail a{width:70px}.bar.rail{gap:0}}
 /* Phones held sideways */
 @media(max-height:480px){
   .hello{bottom:12px}.foot{bottom:8px;gap:4px}
