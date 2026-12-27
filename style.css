@@ -159,12 +159,16 @@ main>section[hidden]{display:none}
 .beat em:nth-child(2){animation-delay:-.5s!important}.beat em:nth-child(3){animation-delay:-.25s!important}
 @keyframes beat{to{transform:scaleY(1)}}
 
-/* iPad, still a placeholder */
+/* Vaultify for iPad */
 .tablet{background:#451040;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:6vw;align-items:center}
 .tablet .intro h2{font-size:clamp(48px,6.2vw,98px)}
-.device{padding:clamp(12px,1.3vw,20px);border-radius:clamp(26px,3vw,44px);background:#0b0209;box-shadow:0 0 0 1px #6a4263,0 40px 90px rgba(0,0,0,.45)}
-.screen{display:grid;place-content:center;justify-items:center;gap:18px;aspect-ratio:4/3;border-radius:clamp(14px,1.8vw,26px);background:linear-gradient(150deg,#8d0a72,#3a0a34 55%,#140312);font-weight:500;font-size:22px}
-.screen img{width:clamp(72px,8vw,120px);height:auto}
+.tablet .button{background:#fff;color:#451040}
+.device{display:block;padding:clamp(12px,1.3vw,20px);border-radius:clamp(26px,3vw,44px);background:#0b0209;box-shadow:0 0 0 1px #6a4263,0 40px 90px rgba(0,0,0,.45)}
+.device img{width:100%;border-radius:clamp(14px,1.8vw,26px)}
+.ipage .hero{background:#451040}.ipage .hero .button{color:#451040}
+.pads{width:100%;max-width:1440px;margin:0 auto}
+.ipage .grid img{aspect-ratio:36/25}
+.shots-note{margin-top:32px;font-size:16px;opacity:.8}
 
 /* Who I am */
 .me{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:6vw;background:#f3d3ea;color:#2b0726}
