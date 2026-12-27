@@ -1,5 +1,5 @@
-// Symbole der Kanäle (Simple Icons, CC0)
-const SYMBOLE = {
+// Shared by all pages. Channel icons: Simple Icons (CC0)
+const ICONS = {
   youtube: "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z",
   instagram: "M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077",
   tiktok: "M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z",
@@ -16,78 +16,88 @@ const SYMBOLE = {
 };
 const NEUTRAL = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1.5 5.5h3v3h-1.2v-.95l-5.9 5.9-.85-.85 5.9-5.9h-.95Z";
 
-// Name in die Zwischenablage, mit kurzer Rückmeldung am Knopf
-async function kopiere(el, text) {
+const REPO = { vitrea: "Niveeyy/Vitrea-Releases", vaultify: "Niveeyy/Vaultify" };
+const $ = (id) => document.getElementById(id);
+const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
+const formatDate = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const local = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname); // placeholders only show on your own computer
+
+// Add new versions from GitHub. If that fails, the list stays as it is.
+async function addReleases(kind, done) {
+  try {
+    const answer = await fetch(`https://api.github.com/repos/${REPO[kind]}/releases?per_page=100`);
+    if (!answer.ok) return;
+    const known = new Set(HISTORY[kind].map((v) => v.tag));
+    const fresh = (await answer.json()).filter((r) => !r.draft && !r.prerelease && /^v\d+(\.\d+)+$/.test(r.tag_name) && !known.has(r.tag_name)).map((r) => {
+      // The bold words at the start of each point are the short version: "- **Playlist** for your music"
+      const points = [...(r.body || "").matchAll(/^[-*] \*\*(.+?):?\*\*/gm)].map((m) => m[1].replace(/[`*]/g, "")).filter((p) => !/\bAI\b/.test(p)).slice(0, 5);
+      return { title: r.tag_name.slice(1).replace(/^(\d+\.\d+)\.0$/, "$1"), tag: r.tag_name, date: new Date(r.published_at).toLocaleDateString("sv-SE"), text: points.length ? points.join(", ") + "." : "" };
+    });
+    if (!fresh.length) return;
+    const number = (v) => v.tag.replace(/^\D+/, "").split(".").reduce((s, n) => s * 1000 + +n, 0);
+    HISTORY[kind] = [...fresh, ...HISTORY[kind]].sort((a, b) => b.date.localeCompare(a.date) || number(b) - number(a));
+    done(kind);
+  } catch {}
+}
+
+// Elements with the class "reveal" glide in gently while scrolling
+function revealAll() {
+  if (calm || !("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }));
+  document.querySelectorAll(".reveal:not(.in)").forEach((e) => { if (e.getBoundingClientRect().top < innerHeight) return; e.classList.add("wait"); io.observe(e); });
+}
+
+// Copy a text, with short feedback on the button
+const status = make("div", "status"); status.setAttribute("role", "status"); document.body.append(status);
+async function copyText(el, text, message) {
   let ok = true;
   try { await navigator.clipboard.writeText(text); }
-  catch { const t = document.createElement("textarea"); t.value = text; document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove(); }
-  el.dataset.meldung = ok ? `${text} kopiert` : text; ansage.textContent = el.dataset.meldung;
-  clearTimeout(el.uhr); el.uhr = setTimeout(() => { delete el.dataset.meldung; }, 1800);
+  catch { const t = make("textarea"); t.value = text; document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove(); }
+  el.dataset.message = ok ? message : text; status.textContent = el.dataset.message;
+  clearTimeout(el.timer); el.timer = setTimeout(() => { delete el.dataset.message; }, 2200);
 }
-const ansage = document.createElement("div"); ansage.className = "ansage"; ansage.setAttribute("role", "status"); document.body.append(ansage);
 
-// Links aus links.js in die Leiste oben und in die Liste unten setzen
-function eintrag(link, voll) {
-  const el = document.createElement(link.url ? "a" : link.kopieren ? "button" : "span");
+// Channels from links.js
+document.querySelectorAll(".channels").forEach((nav) => LINKS.filter((l) => l.url || l.copy || local).forEach((link, i) => {
+  const el = make(link.url ? "a" : link.copy ? "button" : "span", link.url ? "" : link.copy ? "copy" : "soon");
   if (link.url) { el.href = link.url; el.rel = "me noopener"; el.target = "_blank"; }
-  else if (link.kopieren) { el.type = "button"; el.className = "kopie"; el.addEventListener("click", () => kopiere(el, link.kopieren)); }
-  else el.className = "offen";
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), pfad = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
-  pfad.setAttribute("d", SYMBOLE[link.name.toLowerCase()] || NEUTRAL); svg.append(pfad); el.append(svg);
-  const text = (tag, inhalt) => { const t = document.createElement(tag); t.textContent = inhalt; el.append(t); };
-  if (voll) { text("b", link.name); text("i", link.url || link.kopieren ? link.info || "" : "Link folgt"); if (link.kopieren) el.setAttribute("aria-label", `${link.name}: ${link.kopieren}, Name kopieren`); }
-  else { el.title = link.url ? link.name : link.kopieren ? `${link.name}: ${link.kopieren} (klicken zum Kopieren)` : link.name + ", Link folgt"; el.setAttribute("aria-label", el.title); if (!link.url && !link.kopieren) el.setAttribute("role", "img"); }
-  return el;
-}
-// Online erscheinen nur Kanäle mit Link. "Link folgt" sieht man nur auf dem eigenen PC.
-const lokal = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname);
-LINKS.filter((link) => link.url || link.kopieren || lokal).forEach((link, i) => {
-  const kurz = eintrag(link, false);
-  if (i === 0) { kurz.classList.add("erster"); kurz.append(link.name); }
-  document.getElementById("kanaele").append(kurz);
-  const li = document.createElement("li"); li.append(eintrag(link, true)); document.getElementById("linkliste").append(li);
-});
+  if (link.copy) { el.type = "button"; el.addEventListener("click", () => copyText(el, link.copy, link.copy + " copied")); }
+  el.title = link.name + (link.url ? (link.info ? ", " + link.info : "") : link.copy ? `: ${link.copy} (click to copy)` : ", coming soon"); el.setAttribute("aria-label", el.title);
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); path.setAttribute("d", ICONS[link.name.toLowerCase()] || NEUTRAL); svg.append(path); el.append(svg);
+  if (i === 0) { el.classList.add("first"); el.append(link.name); }
+  nav.append(el);
+}));
+$("year").textContent = new Date().getFullYear();
+for (const [key, label] of [["contact", "Contact"], ["privacy", "Privacy"]]) if (FOOTER[key]) { const a = make("a", "", label); a.href = FOOTER[key]; document.querySelector(".fine").append(a); }
 
-// Landschaft nach Uhrzeit: Morgennebel, Abend am See, Nordlicht, Galaxie
-const TITEL = ["Abend am See", "Nordlicht", "Galaxie", "Morgennebel"];
-let motiv = Szene.jetzt();
-const wunsch = Szene.NAMEN.indexOf(location.hash.slice(1)); // zum Ausprobieren: index.html#galaxie
-if (wunsch >= 0) motiv = wunsch;
-function setze(k, sofort) {
-  motiv = (k + 4) % 4;
-  document.body.dataset.szene = Szene.NAMEN[motiv];
-  document.getElementById("motivname").textContent = TITEL[motiv];
-  logoFarben(Szene.NAMEN[motiv]);
-  Szene.zeige(motiv, sofort);
-}
-setze(motiv, true);
-Szene.start(motiv);
-document.getElementById("zurueck").addEventListener("click", () => setze(motiv - 1));
-document.getElementById("weiter").addEventListener("click", () => setze(motiv + 1));
+// "Send link to my PC": the share menu of the phone, otherwise copy the link
+document.querySelectorAll("[data-send]").forEach((b) => b.addEventListener("click", async () => {
+  const url = new URL(b.dataset.send, local ? "https://niveyy.com/" : location.href).href;
+  if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
+  copyText(b, url, "Link copied");
+}));
 
-// Unten ist es eine Tageszeit später. Gewechselt wird, solange die Landschaft verdeckt ist.
-let spaeter = false;
-function tageszeit() { const jetzt = scrollY > Szene.grenze(); if (jetzt !== spaeter) { spaeter = jetzt; setze(motiv + (jetzt ? 1 : -1), true); } }
-addEventListener("scroll", tageszeit, { passive: true });
-
-// Vitrea-Fenster: anklicken holt nach vorn, mit der Maus lassen sie sich verschieben
-let vorn = 3;
-for (const f of document.querySelectorAll("#tisch .fenster")) {
-  let x = 0, y = 0, sx, sy;
-  f.addEventListener("pointerdown", (e) => { f.style.zIndex = ++vorn; if (e.pointerType !== "mouse" || e.button) return; sx = e.clientX - x; sy = e.clientY - y; f.setPointerCapture(e.pointerId); });
-  f.addEventListener("pointermove", (e) => { if (!f.hasPointerCapture(e.pointerId)) return; x = e.clientX - sx; y = e.clientY - sy; f.style.transform = `translate(${x}px,${y}px)`; });
+// Landscape: the one you picked stays while you move between pages, otherwise the time of day decides
+let scene = Scene.now();
+const memory = { get: () => { try { return sessionStorage.getItem("scene"); } catch { return null; } }, set: (v) => { try { sessionStorage.setItem("scene", v); } catch {} } };
+for (const wish of [memory.get(), location.hash.slice(1)]) if (Scene.NAMES.includes(wish)) scene = Scene.NAMES.indexOf(wish); // to try one out: index.html#galaxy
+function setScene(k, instant) {
+  scene = (k + 4) % 4;
+  document.body.dataset.scene = Scene.NAMES[scene]; logoColors(Scene.NAMES[scene]); Scene.show(scene, instant);
 }
+setScene(scene, true); Scene.start(scene);
 
-// Gerade neu: jeweils die neueste Version
-function neues() {
-  const zeilen = [["Vitrea", "vitrea", "vitrea.html", "bilder/vitrea-icon.webp"], ["Vaultify", "vaultify", "verlauf.html#vaultify", "bilder/vaultify-icon.svg"], ["Vaultify für iPad", "ipad", "verlauf.html#ipad", ""]];
-  document.getElementById("neues").replaceChildren(...zeilen.map(([name, art, ziel, bild]) => {
-    const v = VERLAUF[art][0], li = bau("li"), a = bau("a"), t = bau("span"); a.href = ziel;
-    if (bild) { const i = bau("img"); i.src = bild; i.alt = ""; a.append(i); } else a.append(bau("span", "platz"));
-    t.append(bau("b", "", v.datum ? `${name} ${v.titel}` : name), bau("small", "", v.datum ? datum(v.datum) : v.offen)); a.append(t); li.append(a); return li;
-  }));
+// Phones: the menu steps aside while scrolling down and returns when scrolling up
+let lastY = scrollY;
+addEventListener("scroll", () => {
+  if (Math.abs(scrollY - lastY) < 12) return;
+  document.documentElement.classList.toggle("down", scrollY > lastY && scrollY > 120); lastY = scrollY;
+}, { passive: true });
+$("top").addEventListener("focusin", () => document.documentElement.classList.remove("down"));
+// The bars of the first screen fade out before they slide under the menu
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("gone", !e.isIntersecting && e.boundingClientRect.top < 200)), { rootMargin: "-84px 0px 0px 0px", threshold: 1 });
+  document.querySelectorAll(".start .channels").forEach((e) => io.observe(e));
 }
-neues();
-Object.keys(REPO).forEach((art) => ergaenze(art, neues));
-einblenden();

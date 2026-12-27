@@ -1,0 +1,228 @@
+// Four landscapes, drawn live on the graphics card. Evening and aurora come from Vitrea.
+// The name stands between the mountain ranges, so the water reflects it by itself.
+const Scene = (() => {
+  const NAMES = ["evening", "aurora", "galaxy", "morning"];
+  const canvas = document.getElementById("scene");
+  const WORD = document.querySelector("h1")?.textContent || "";
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const now = () => { const h = new Date().getHours(); return h >= 5 && h < 13 ? 3 : h >= 13 && h < 21 ? 0 : h >= 21 || h < 1 ? 1 : 2; }; // morning, evening, aurora, galaxy
+  const none = { NAMES, now, start() {}, show() {}, middle: () => { return document.getElementById("end").offsetTop / 2; } };
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false });
+  if (!gl) return none;
+
+  const HEAD = `#version 300 es
+precision highp float; precision highp int; out vec4 o;
+float S(float t){t=clamp(t,0.,1.);return t*t*(3.-2.*t);}
+float H(int x,int y){uint h=uint(x)*374761393u+uint(y)*668265263u;h=(h^(h>>13))*1274126177u;return float((h^(h>>16))&0xffffffu)/16777215.;}
+float N(float x,float y){float a=floor(x),b=floor(y);int i=int(a),j=int(b);float u=x-a,v=y-b;u=u*u*u*(u*(u*6.-15.)+10.);v=v*v*v*(v*(v*6.-15.)+10.);return mix(mix(H(i,j),H(i+1,j),u),mix(H(i,j+1),H(i+1,j+1),u),v);}
+float F(float x,float y,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*N(x,y);x=x*2.03+17.1;y=y*2.03+9.7;a*=.5;}return s;}
+`;
+  // Pass 1: sky, mountains and name
+  const LAND = HEAD + `
+uniform vec2 G; uniform float x0,t,px,ab; uniform int kind,logo; uniform sampler2D ridge,word; uniform vec2 gr;
+#define C(h) vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.
+#define R(t,a,ca,b,cb) mix(ca,cb,S(((t)-(a))/((b)-(a))))
+float stars(float x,float y,float d){float s=0.;for(int l=0;l<2;l++){float g=l==0?90.:170.,u=x*g,v=y*g;int i=int(floor(u)),j=int(floor(v));if(H(i+99*l,j)>d){float a=fract(u)-.2-.6*H(i,j+7),b=fract(v)-.2-.6*H(i+5,j);s+=exp(-(a*a+b*b)*(l==0?700.:260.))*(.4+H(i+3,j+3));}}return s;}
+float top(int k,float x){float u=(x-gr.x)*gr.y*4096.-.5;int i=int(floor(u));return mix(texelFetch(ridge,ivec2(clamp(i,0,4095),k),0).r,texelFetch(ridge,ivec2(clamp(i+1,0,4095),k),0).r,fract(u));}
+vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){if(uv.y<ab)return c;vec4 w=texture(word,vec2(uv.x,(uv.y-ab)/.75));return logo==1?c*(1.-w.a)+w.rgb*1.12:mix(c,mix(upper,lower,S((y-.34)/.26)),w.a);}
+vec3 dusk(float x,float y,vec2 uv){
+  float sx=1.06,d=length(vec2(x-sx,y-.545));
+  vec3 c=y<.18?R(y,0.,C(0x141237),.18,C(0x3A2166)):y<.34?R(y,.18,C(0x3A2166),.34,C(0x8A3A83)):y<.47?R(y,.34,C(0x8A3A83),.47,C(0xE4686F)):y<.56?R(y,.47,C(0xE4686F),.56,C(0xFFB26B)):R(y,.56,C(0xFFB26B),.64,C(0xFFD79A));
+  float cl=F(x*1.6+t*.012,y*9.+3.+t*.006,6);
+  c=mix(c,y<.35?R(y,0.,C(0x4A2D77),.35,C(0xF0777C)):R(y,.35,C(0xF0777C),.6,C(0xFFE0A8)),S((cl-.5)*3.4)*.75*S((y-.06)*5.));
+  c+=C(0xFFB070)*(.55*exp(-d*5.5))+C(0xFFF0C8)*(.9*exp(-d*d*260.));if(d<.034)c=mix(C(0xFFF7DF),c,S((d-.031)/.003));
+  c+=stars(x,y,.93)*S((.26-y)*5.);
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0xFFF6E8)*1.35,C(0xFFE3BF)*1.2);
+    float r=top(k,x+px*q),edge=clamp((y-r)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.25?R(q,0.,C(0xE08A86),.25,C(0xA95A83)):q<.55?R(q,.25,C(0xA95A83),.55,C(0x5E3470)):R(q,.55,C(0x5E3470),1.,C(0x1C1436));float hz=S((y-r)/.12)*(1.-q)*.8;c=mix(m,C(0xFFC08A),hz*exp(-abs(x-sx)*.9));c+=C(0xFF9A60)*(.2*(1.-q)*exp(-d*4.));c=mix(before,c,edge);}}
+  return c;}
+vec3 aurora(float x,float y,vec2 uv){
+  float T=t*.05;vec3 c=y<.35?R(y,0.,C(0x050A1E),.35,C(0x0A1E3C)):R(y,.35,C(0x0A1E3C),.62,C(0x1C4A5E));c+=vec3(.95,1,1)*stars(x,y,.88)*.9;
+  for(int k=0;k<3;k++){float f=float(k),b=.44-.07*f+.13*sin(x*(2.+f*.7)+f*2.1+T)+.1*(F(x*2.2+f*9.,T+f,4)-.5),h=b-y;if(h<-.05)continue;
+    float ray=.45+.9*F(x*26.+4.*sin(y*3.),f*7.+T*2.,4),g=S((h+.05)/.06)*exp(-max(0.,h)*(4.6+f))*ray;
+    c+=(h<.12?R(h,0.,C(0x3CFFB0),.12,C(0x2BE3C0)):h<.28?R(h,.12,C(0x2BE3C0),.28,C(0x4A7BFF)):R(h,.28,C(0x4A7BFF),.45,C(0xB04BFF)))*(g*(.62-.13*f));}
+  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xF4FFFB)*1.35,C(0xBFF5E4)*1.15);
+    float r=top(k,x+px*q),edge=clamp((y-r)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x2F8C92),.35,C(0x1B5B70)):q<.7?R(q,.35,C(0x1B5B70),.7,C(0x0D2F49)):R(q,.7,C(0x0D2F49),1.,C(0x050D1D));c=mix(m,C(0x7FF0D0),S((y-r)/.14)*(1.-q)*.55);c=mix(before,c,edge);}}
+  return c;}
+vec3 galaxy(float x,float y,vec2 uv){
+  vec3 c=y<.34?R(y,0.,C(0x05031A),.34,C(0x1B0F45)):y<.52?R(y,.34,C(0x1B0F45),.52,C(0x5A2479)):R(y,.52,C(0x5A2479),.64,C(0xC0528F));
+  c+=C(0x3A1E8F)*(.5*S((F(x*2.+3.,y*3.,5)-.42)*4.)*(1.-y));
+  vec2 p=vec2(x-x0-G.x/G.y*.73,y-.215);p=vec2(p.x*.9-p.y*.436,(p.x*.436+p.y*.9)/.4);
+  float r=length(p),a=atan(p.y,p.x),l=log(r+.04),arm=pow(.5+.5*cos(2.*a-l*4.6+t*.035),1.5),dr=t*.0175,
+    ca=cos(dr),sa=sin(dr);vec2 g=vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca);
+  float n=F(g.x*8.+20.,g.y*8.+20.,5),dust=S((F(g.x*13.+40.,g.y*13.+7.,5)-.44)*7.)*S(r*9.)*(1.-S((r-.5)*3.)),de=exp(-r*3.7)*(.16+1.35*arm)*(.3+1.45*n);
+  vec3 f=r<.16?R(r,.02,C(0xFFE3BC),.16,C(0xF06BC8)):R(r,.16,C(0xF06BC8),.46,C(0x5B74FF));
+  c+=f*(de*1.25*(1.-.62*dust))+C(0xFFEBD0)*(.6*exp(-r*r*210.)+.22*exp(-r*11.));
+  c+=stars(x,y,.84)*(1.-S((y-.5)*6.))*mix(vec3(1.,.9,.85),vec3(.8,.88,1.),N(x*40.,y*40.))+vec3(.9,.9,1.)*(stars(x*2.1+3.,y*2.1+5.,.9)*.6*de*3.);
+  float ta=floor(t/9.),tb=fract(t/9.)*9.;if(tb<.9){float h=H(int(ta),3);vec2 s0=vec2(x0+G.x/G.y*(.15+.6*h),.05+.16*H(int(ta),5)),ri=vec2(.93,.36),q=vec2(x,y)-s0-ri*tb*.62;float u=dot(q,-ri),w=dot(q,vec2(-ri.y,ri.x));if(u>0.&&u<.17)c+=vec3(1.,.95,1.)*(exp(-w*w*900000.)*(1.-u/.17)*S(tb*6.)*S((.9-tb)*4.));}
+  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xFFF7FF)*1.35,C(0xF6D3F2)*1.2);
+    float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x7D3D8C),.35,C(0x4E2A76)):q<.7?R(q,.35,C(0x4E2A76),.7,C(0x271A52)):R(q,.7,C(0x271A52),1.,C(0x0A0720));c=mix(m,C(0xF07FB8),S((y-o)/.14)*(1.-q)*.5*exp(-abs(x-1.02)*.7));c=mix(before,c,edge);}}
+  return c;}
+vec3 morning(float x,float y,vec2 uv){
+  float d=length(vec2(x-1.04,y-.4));
+  vec3 c=y<.3?R(y,0.,C(0x6FA6CC),.3,C(0xB9D3E0)):y<.46?R(y,.3,C(0xB9D3E0),.46,C(0xF6D9C6)):R(y,.46,C(0xF6D9C6),.62,C(0xFFE6C9));
+  c=mix(c,C(0xFFF3E6),S((F(x*1.3+t*.008,y*7.+4.,6)-.5)*3.2)*.6*S((y-.04)*5.));
+  c+=C(0xFFD3A0)*(.42*exp(-d*4.6));c=mix(C(0xFFFBF0)*1.6,c,S((d-.03)/.014));
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0x17394D),C(0x2B566B));
+    float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.4?R(q,0.,C(0xA3B9C6),.4,C(0x5F889B)):q<.75?R(q,.4,C(0x5F889B),.75,C(0x2A5566)):R(q,.75,C(0x2A5566),1.,C(0x0E2A34));
+      float ne=S((y-.5-.022*float(k))/(.13-.03*q))*(1.-.62*q)*(.55+.75*F(x*2.6+t*.018*(1.+q)+q*9.,y*9.+q*4.,4));c=mix(m,C(0xFBE3D2),min(ne,.96));c=mix(before,c,edge);}}
+  return c;}
+void main(){float y=1.-gl_FragCoord.y/G.y,x=gl_FragCoord.x/G.y+x0;vec2 uv=vec2(gl_FragCoord.x/G.x,y);
+  if(y>.68){o=vec4(0,0,0,1);return;}
+  vec3 c=kind==0?dusk(x,y,uv):kind==1?aurora(x,y,uv):kind==2?galaxy(x,y,uv):morning(x,y,uv);
+  c=mix(c,.8+.2*(1.-exp(-(c-.8)/.2)),step(.8,c));o=vec4(c+(H(int(gl_FragCoord.x),int(gl_FragCoord.y))-.5)/160.,1);}`;
+  // Pass 2: water, darker edges, crossfade
+  const WATER = HEAD + `
+uniform vec2 G; uniform float x0,t,blend; uniform int kind,prev; uniform sampler2D a,b; uniform vec3 rings[4];
+vec3 frame(sampler2D s,int k){float y=1.-gl_FragCoord.y/G.y,X=gl_FragCoord.x/G.x,x=gl_FragCoord.x/G.y+x0,sh=.665;
+  if(y<sh)return texture(s,vec2(X,1.-y)).rgb;
+  float z=(y-sh)/(1.-sh),p=1./(.06+z),am=.012+.075*z,w=(F(x*2.5*p+t*.05,p*26.+t*.22,4)-.47)*am;
+  for(int i=0;i<4;i++){float al=t-rings[i].z;if(al<0.||al>4.)continue;vec2 e=vec2(x-rings[i].x,(y-rings[i].y)*(2.6-1.2*z));float d=length(e),fr=al*.16;w+=sin((d-fr)*95.)*exp(-pow((d-fr)*13.,2.))*.022*(1.-al/4.);}
+  vec3 c=texture(s,vec2(X+w*.35*G.y/G.x,1.-clamp(sh-(y-sh)*1.55+w,0.,.664))).rgb;
+  c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.05,.03,.15):vec3(.42,.56,.63),.18+.42*z);return c+(k==0?vec3(1,.784,.565):k==1?vec3(.612,1,.878):k==2?vec3(.95,.65,1):vec3(1,.93,.86))*(.1*S((w/am-.12)*5.)*(1.-z));}
+void main(){vec3 c=frame(a,kind);if(blend<1.)c=mix(frame(b,prev),c,S(blend));float v=abs(2.*gl_FragCoord.x/G.x-1.);o=vec4(c*(1.-.16*v*v*v),1);}`;
+
+  const program = (fs) => {
+    const p = gl.createProgram();
+    for (const [type, text] of [[gl.VERTEX_SHADER, `#version 300 es
+void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}`], [gl.FRAGMENT_SHADER, fs]]) {
+      const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn(gl.getShaderInfoLog(s));
+    }
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) return null;
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const { name } = gl.getActiveUniform(p, i); u[name] = gl.getUniformLocation(p, name); }
+    return { p, u };
+  };
+  const land = program(LAND), water = program(WATER);
+  if (!land || !water) return none;
+
+  const makeTexture = (filter) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+    for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
+    for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, filter);
+    return t;
+  };
+  const word = makeTexture(gl.LINEAR), ridges = NAMES.map(() => makeTexture(gl.NEAREST));
+  const surfaces = [0, 1].map(() => ({ tex: makeTexture(gl.LINEAR), fb: gl.createFramebuffer() }));
+
+  // Mountain ridges are computed up front, which saves the graphics card most of the work
+  const hash = (x, y) => { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) & 0xffffff) / 16777215; };
+  const ease = (u) => u * u * u * (u * (u * 6 - 15) + 10);
+  const noise = (x, y) => { const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j); return (hash(i, j) * (1 - u) + hash(i + 1, j) * u) * (1 - v) + (hash(i, j + 1) * (1 - u) + hash(i + 1, j + 1) * u) * v; };
+  const crest = (x, k) => { let s = 0, a = .5, f = 1; for (let i = 0; i < 9; i++) { const n = 1 - Math.abs(2 * noise(x * f + k * 37.7, k * 11.3 + i) - 1); s += a * n * n; a *= .47; f *= 2.07; } return s; };
+  // Fir trees on the front slopes in the morning mist
+  const trees = (x, k) => {
+    if (k < 2) return 0; let h = 0; const w = .006 + .0035 * (k - 2);
+    for (let r = 0; r < 2; r++) { const i = Math.floor(x / w + r / 2); for (let j = i - 1; j <= i + 1; j++) { const m = (j + .5 - r / 2 + (hash(j, k + 9 * r) - .5) * .7) * w, g = hash(j + 77, k + 5 * r); if (g < .22) continue; const a = 1 - Math.abs(x - m) / (w * .62); if (a > 0) h = Math.max(h, (.45 + .75 * g) * w * 2.3 * (a - .1 * Math.abs(Math.sin(a * 16)))); } }
+    return h;
+  };
+  const HEIGHT = [
+    (x, k) => { const q = k / 5; return .6 + .013 * k - (.2 - .115 * q) * crest(x * (1.15 + .35 * k) + 5.1 * k, k + 3) - (k < 3 ? .05 * Math.exp(-((x - .42) ** 2) * 14) : 0); },
+    (x, k) => { const q = k / 4; return .605 + .014 * k - (.27 - .19 * q) * crest(x * (1 + .42 * k) + 8.3 * k + 2.2, k + 21) - (k < 2 ? .07 * Math.exp(-((x - 1.25) ** 2) * 12) : 0); },
+    (x, k) => { const q = k / 4; return .6 + .016 * k - (.23 - .15 * q) * crest(x * (1.1 + .4 * k) + 6.7 * k + 11.4, k + 41) - (k < 2 ? .05 * Math.exp(-((x - .5) ** 2) * 16) : 0); },
+    (x, k) => { const q = k / 5; return .565 + .021 * k - (.2 - .13 * q) * crest(x * (.9 + .3 * k) + 4.3 * k + 23.2, k + 61) - trees(x, k); },
+  ];
+
+  let B = 0, Hh = 0, x0 = 0, span = [0, 1], aspect = 0, quality = 1, shrink = false, built = [];
+  let logo = false, rings = new Float32Array(12).fill(-99), ringIndex = 0, kind = 0, prev = 0, blend = 1, time = 40, last = 0, began = 0, mouse = 0, px = 0, slow = 0, running = false;
+
+  function ridge(k) {
+    if (built[k]) return; built[k] = true;
+    const n = 4096, d = new Float32Array(n * 6);
+    for (let r = 0; r < 6; r++) for (let i = 0; i < n; i++) d[r * n + i] = HEIGHT[k](span[0] + (i + .5) / n / span[1], r);
+    gl.bindTexture(gl.TEXTURE_2D, ridges[k]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, n, 6, 0, gl.RED, gl.FLOAT, d);
+  }
+  function name() {
+    const c = document.createElement("canvas"), w = c.width = Math.min(2560, Math.round(B * 1.25)), unit = w * Hh / B, h = c.height = Math.round(unit * .75), g = c.getContext("2d");
+    if (logo) { const br = Math.min(unit * .36, w * .5); logoPaint(g, (w - br) / 2, unit * .53 - br * .71, br, NAMES[kind]); }
+    else {
+      const setFont = (gr) => { g.font = `700 ${gr}px Jost, Futura, sans-serif`; if ("letterSpacing" in g) g.letterSpacing = -gr * .02 + "px"; return g.measureText(WORD); };
+      const gr = Math.min(unit * .335, w * .8 / setFont(100).width * 100), m = setFont(gr);
+      g.fillStyle = "#fff"; g.fillText(WORD, (w - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2, unit * .535 - gr * .1);
+    }
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, word); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
+  function resize() {
+    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75, Math.sqrt(2.4e6 / (r.width * r.height))) * quality, b = Math.round(r.width * d), h = Math.round(r.height * d);
+    if (b === B && h === Hh) return;
+    B = canvas.width = b; Hh = canvas.height = h;
+    const a = r.width / r.height;
+    if (a !== aspect) { aspect = a; x0 = 1.06 - a * .6; span = [x0 - .1, 1 / (a + .8)]; built = []; } // if only the sharpness changed, the ridges stay valid
+    for (const f of surfaces) { gl.bindTexture(gl.TEXTURE_2D, f.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, B, Hh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.tex, 0); }
+    gl.viewport(0, 0, B, Hh); name();
+  }
+  function paint(k, target, ab) {
+    ridge(k); gl.useProgram(land.p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ridges[k]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, word); gl.activeTexture(gl.TEXTURE0);
+    const u = land.u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.kind, k); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
+    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  // The landscape is only visible at the very top and the very bottom.
+  // Positions are measured only when the layout changes. While scrolling, scrollY is enough.
+  const startEl = document.getElementById("start"), main = document.querySelector("main"), endEl = document.getElementById("end");
+  let yStart = 0, yEnd = Infinity, viewH = innerHeight;
+  function measure() {
+    const y = (e) => e.getBoundingClientRect().top + scrollY;
+    viewH = innerHeight; yStart = startEl ? y(main) : 0; yEnd = y(endEl);
+  }
+  const covered = () => scrollY >= yStart && scrollY + viewH <= yEnd;
+  // Frame rate without drawing, for comparison: if the browser itself is throttled, a lower resolution does not help
+  let beat = 1 / 60, prevT = 0; const samples = [];
+  const coarse = matchMedia("(pointer: coarse)").matches;
+  let sy = scrollY; // follows scrollY with a slight delay, so mouse wheel steps stay invisible
+  function frame(now) {
+    if (running) requestAnimationFrame(frame);
+    const step = (now - prevT) / 1000; prevT = now;
+    if (covered()) {
+      last = now; sy = scrollY;
+      if (step > .004 && step < .1) { samples.push(step); if (samples.length > 30) { beat = samples.sort((a, b) => a - b)[15]; samples.length = 0; } }
+      return;
+    }
+    if (running && now - last < 8.6) return; // above 100 Hz every second frame is enough
+    if (shrink) { shrink = false; resize(); }
+    const l = scrollY + viewH > yEnd && scrollY >= yStart; if (l !== logo) { logo = l; name(); }
+    const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+    if (!still) { time += dt; px += (mouse * .05 - px) * Math.min(1, dt * 3); }
+    sy = still || Math.abs(scrollY - sy) > viewH ? scrollY : sy + (scrollY - sy) * (1 - Math.exp(-dt * 16));
+    blend = still ? 1 : Math.min(1, blend + dt / 1.1);
+    // The name rises on load and sinks behind the mountains again while scrolling
+    const e = still ? 1 : Math.min(1, (now - began) / 1700), ab = logo ? .5 * (1 - Math.min(1, Math.max(0, 1 - (yEnd - sy) / viewH) * 1.5)) ** 2 : .42 * (1 - e) ** 4 + Math.max(0, sy / viewH) * .62;
+    paint(kind, surfaces[0], ab); if (blend < 1) paint(prev, surfaces[1], ab);
+    gl.useProgram(water.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindTexture(gl.TEXTURE_2D, surfaces[0].tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, surfaces[1].tex); gl.activeTexture(gl.TEXTURE0);
+    const u = water.u; gl.uniform1i(u.a, 0); gl.uniform1i(u.b, 1); gl.uniform1i(u.kind, kind); gl.uniform1i(u.prev, prev); gl.uniform1f(u.blend, blend); gl.uniform3fv(u["rings[0]"], rings); gl.uniform2f(u.G, B, Hh); gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    // Lower the resolution on slow devices
+    slow = dt > Math.max(.024, beat * 1.5) ? slow + 1 : Math.max(0, slow - 1);
+    if (slow > 40 && quality > .6) { quality *= .8; slow = 0; shrink = true; } // applied before the next frame, otherwise the canvas would flash empty
+  }
+  const single = () => { if (!running) frame(performance.now()); };
+  function run(on) { if (still) return single(); if (on && !running) { running = true; last = prevT = performance.now(); requestAnimationFrame(frame); } else if (!on) running = false; }
+
+  return {
+    NAMES, now,
+    // Middle of the stretch where the landscape is covered
+    middle: () => (yStart + yEnd - viewH) / 2,
+    async start(k) {
+      kind = prev = k;
+      try { await Promise.race([document.fonts.load("700 100px Jost"), new Promise((r) => setTimeout(r, 2500))]); } catch {}
+      measure(); resize(); new ResizeObserver(() => { measure(); single(); }).observe(document.body); began = performance.now(); frame(began); document.documentElement.classList.add("live"); run(true);
+      addEventListener("resize", () => { measure(); resize(); single(); });
+      // Prepare the other landscapes in quiet moments, so switching does not stutter
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2].map((n) => (k + n) % 4);
+      const prepare = () => { if (rest.length) { ridge(rest.shift()); idle(prepare); } }; setTimeout(() => idle(prepare), 1800);
+      if (still) addEventListener("scroll", single, { passive: true });
+      if (matchMedia("(hover: hover)").matches) addEventListener("pointermove", (e) => { mouse = e.clientX / innerWidth * 2 - 1; }, { passive: true });
+      // Clicking the water makes ripples
+      if (!still) addEventListener("pointerdown", (e) => {
+        if (e.target.closest("a,button,video") || covered() || !e.target.closest("#start,#end")) return;
+        const r = canvas.getBoundingClientRect(), y = (e.clientY - r.top) / r.height; if (y < .67) return;
+        rings.set([(e.clientX - r.left) / r.height + x0, y, time], ringIndex++ % 4 * 3);
+      });
+      document.addEventListener("visibilitychange", () => run(!document.hidden));
+      canvas.addEventListener("webglcontextlost", () => { running = false; document.documentElement.classList.remove("live"); });
+    },
+    show(k, instant) { if (k === kind) return; prev = kind; kind = k; blend = instant ? 1 : 0; if (B) { if (logo) name(); single(); } },
+  };
+})();
