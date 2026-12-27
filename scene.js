@@ -19,7 +19,7 @@ float F(float x,float y,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*N(x,y);
 `;
   // Pass 1: sky, mountains and name
   const LAND = (k) => HEAD + `#define kind ${k}
-uniform vec2 G; uniform float x0,t,px,ab,egg,vee; uniform int logo; uniform sampler2D ridge,word; uniform vec2 gr;
+uniform vec2 G; uniform float x0,t,px,ab,egg,vee; uniform int logo; uniform sampler2D ridge,word,atlas; uniform vec2 gr,W; uniform float lod; uniform int parts; uniform vec4 box[8],move[8],shape[8],comet;
 #define C(h) vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.
 #define R(t,a,ca,b,cb) mix(ca,cb,S(((t)-(a))/((b)-(a))))
 float stars(float x,float y,float d){float s=0.;for(int l=0;l<2;l++){float g=l==0?90.:170.,u=x*g,v=y*g;int i=int(floor(u)),j=int(floor(v));if(H(i+99*l,j)>d){float a=fract(u)-.2-.6*H(i,j+7),b=fract(v)-.2-.6*H(i+5,j);s+=exp(-(a*a+b*b)*(l==0?700.:260.))*(.4+H(i+3,j+3));}}return s;}
@@ -30,9 +30,17 @@ vec3 side(float s,vec3 l,vec3 m,vec3 r){return s<.5?mix(l,m,S(s*2.)):mix(m,r,S(s
 // The name lives with its landscape: sunlight sweeps over it, the aurora flows through it, stars glitter in it, mist drifts past
 vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
   if(egg>0.)c+=meteors(uv.x*G.x/G.y+x0,y);
-  if(uv.y<ab)return c;
-  float x=uv.x*G.x/G.y+x0;vec2 p=vec2(uv.x,(uv.y-ab)/.75);vec4 w=texture(word,p);
-  float halo=(textureLod(word,p,4.).a+textureLod(word,p,5.).a+textureLod(word,p,6.).a)/3.;
+  if(parts==0&&uv.y<ab)return c;
+  float x=uv.x*G.x/G.y+x0,halo=0.,lit=0.;vec2 p=vec2(uv.x,(uv.y-ab)/.75);vec4 w=vec4(0.);
+  vec3 th=kind==0?vec3(1.,.7,.4):kind==1?vec3(.35,1.,.78):kind==2?vec3(.85,.55,1.):kind==3?vec3(1.,.9,.72):vec3(1.,.42,.76);
+  if(parts>0){ // the letters are moving: every one has its own position, angle, size and light
+    vec2 q=p*W,size=vec2(textureSize(atlas,0));float glow=0.;
+    for(int i=0;i<parts;i++){float cs=cos(move[i].z),sn=sin(move[i].z);vec2 v=q-shape[i].xy-move[i].xy;v=vec2(cs*v.x+sn*v.y,cs*v.y-sn*v.x)/shape[i].zw;if(abs(v.x)>box[i].z||abs(v.y)>box[i].w)continue;
+      vec2 a=(box[i].xy+v)/size;float m=textureLod(atlas,a,lod).a,b=(textureLod(atlas,a,4.).a+textureLod(atlas,a,5.).a+textureLod(atlas,a,6.).a)/3.;
+      w+=m*(1.-w);halo+=b;glow+=b*move[i].w;lit+=m*move[i].w;}
+    if(comet.z>0.){vec2 d=q-comet.xy,dir=vec2(.62,-.785);float u=dot(d,dir)/comet.w,z=dot(d,vec2(-dir.y,dir.x))/comet.w;if(u>-.1&&u<1.6)c+=mix(vec3(1.),th,S(u*1.4+.2))*comet.z*exp(-z*z*(90.+260.*max(u,0.)))*S((u+.1)*8.)*pow(1.-max(u,0.)/1.6,2.);}
+    c+=th*glow*1.15;
+  }else{w=texture(word,p);halo=(textureLod(word,p,4.).a+textureLod(word,p,5.).a+textureLod(word,p,6.).a)/3.;}
   if(halo<.002&&w.a<.002)return c;
   bool own=logo==1;vec3 n=own?w.rgb/max(w.a,.001)*1.12:mix(upper,lower,S((y-.34)/.26));float amt=own?.55:1.;
   if(kind==0){
@@ -60,7 +68,7 @@ vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
     float i=floor(x*30.),l=S((y-.44+.2*(.5+.5*sin(t*(.9+.6*H(int(i)+200,3))+H(int(i)+200,9)*6.28)))*7.);
     n=mix(n,mix(C(0xFF9AD6),C(0xFF3FAE),S((y-.36)/.2)),l*.55*amt);c+=vec3(1.,.36,.72)*(halo*.2*amt);
   }
-  return mix(c,n,w.a);}
+  return mix(c,n+th*min(lit,1.5)*(kind==3?.1:.4),w.a);}
 vec3 dusk(float x,float y,vec2 uv){
   float sx=1.06,d=length(vec2(x-sx,y-.545));
   vec3 c=y<.18?R(y,0.,C(0x141237),.18,C(0x3A2166)):y<.34?R(y,.18,C(0x3A2166),.34,C(0x8A3A83)):y<.47?R(y,.34,C(0x8A3A83),.47,C(0xE4686F)):y<.56?R(y,.47,C(0xE4686F),.56,C(0xFFB26B)):R(y,.56,C(0xFFB26B),.64,C(0xFFD79A));
@@ -226,6 +234,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     return t;
   };
   const word = makeTexture(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); // smaller versions make the glow
+  const atlas = makeTexture(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); // the letters one by one, for their animations
   const ridges = NAMES.map(() => makeTexture(gl.NEAREST));
   const surfaces = [0, 1].map(() => ({ tex: makeTexture(gl.LINEAR), fb: gl.createFramebuffer() }));
 
@@ -250,7 +259,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   ];
 
   let wanted = 0, B = 0, Hh = 0, x0 = 0, span = [0, 1], aspect = 0, quality = 1, shrink = false, built = [];
-  let logo = false, rings = new Float32Array(12).fill(-99), ringIndex = 0, kind = 0, prev = 0, blend = 1, time = 40, last = 0, began = 0, mouse = 0, px = 0, slow = 0, running = false, logoBox = [0, 0], egg = 0, turns = 0;
+  let logo = false, rings = new Float32Array(12).fill(-99), ringIndex = 0, kind = 0, prev = 0, blend = 1, time = 40, last = 0, began = 0, show = false, mouse = 0, px = 0, slow = 0, running = false, logoBox = [0, 0], egg = 0, turns = 0;
 
   function ridge(k) {
     if (built[k]) return; built[k] = true;
@@ -264,9 +273,15 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     else {
       const setFont = (gr) => { g.font = `700 ${gr}px Jost, Futura, sans-serif`; if ("letterSpacing" in g) g.letterSpacing = -gr * .02 + "px"; return g.measureText(WORD); };
       const gr = Math.min(unit * .335, w * .8 / setFont(100).width * 100), m = setFont(gr);
-      g.fillStyle = "#fff"; g.fillText(WORD, (w - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2, unit * .535 - gr * .1);
+      const left = (w - m.actualBoundingBoxRight + m.actualBoundingBoxLeft) / 2, base = Math.round(unit * .535 - gr * .1);
+      const at = [...WORD].map((ch, i, all) => Math.round(left + g.measureText(all.slice(0, i + 1).join("")).width - g.measureText(ch).width));
+      g.fillStyle = "#fff"; [...WORD].forEach((ch, i) => g.fillText(ch, at[i], base));
+      if (WORD && !still) letters.cut(g, at, base, gr, w, h, unit);
     }
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, word); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    upload(word, c);
+  }
+  function upload(tex, c) {
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
   }
   function resize() {
     const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75, Math.sqrt(2.4e6 / (r.width * r.height))) * quality, b = Math.round(r.width * d), h = Math.round(r.height * d);
@@ -281,7 +296,9 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     ridge(k); gl.useProgram(lands[k].p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ridges[k]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, word); gl.activeTexture(gl.TEXTURE0);
     const u = lands[k].u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
-    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.egg, egg); gl.uniform1f(u.vee, logo ? 0 : 1); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.egg, egg); gl.uniform1f(u.vee, logo ? 0 : 1);
+    const moving = !logo && letters.moving; gl.uniform1i(u.parts, moving ? letters.count : 0); gl.uniform1i(u.atlas, 2); if (moving) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.activeTexture(gl.TEXTURE0); letters.send(u); }
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   // The landscape is only visible at the very top and the very bottom.
   // Positions are measured only when the layout changes. While scrolling, scrollY is enough.
@@ -296,6 +313,104 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   let beat = 1 / 60, prevT = 0; const samples = [];
   const coarse = matchMedia("(pointer: coarse)").matches;
   let lift = 0, sy = scrollY; // follows scrollY with a slight delay, so mouse wheel steps stay invisible
+
+  // The big name: letters come up from behind the mountains, the accent falls from the sky, and every letter has a trick of its own.
+  // Lengths are in font sizes, up is negative. A letter is { x, y, r (angle), w, h (size), g (light) }.
+  const letters = (() => {
+    const PAD = 128, box = new Float32Array(32), move = new Float32Array(32), shape = new Float32Array(32), comet = new Float32Array(4), size = [1, 1];
+    let parts = [], em = 1, deep = 2, intro = -1, acts = [], hover = -1, rest = 0, touched = false;
+    const lift = [...WORD].map(() => 0), bump = (u, speed, fade) => u < 0 ? 0 : Math.exp(-u * fade) * Math.sin(u * speed), smooth = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+    const arc = (u, height) => u <= 0 || u >= 1 ? 0 : -4 * height * u * (1 - u), press = (p, v) => { p.h *= 1 - v; p.w *= 1 + v * .7; };
+    const soft = (u) => u < 0 ? 0 : Math.exp(-u * 5); // light that fades out
+    // Tricks: change the letter p and its dot or accent d at the time t
+    const TRICKS = [
+      { time: 1.9, drops: [.93], play(p, d, t) { // N: somersault
+        const u = (t - .18) / .75; if (t < .18) press(p, .26 * Math.sin(t / .18 * Math.PI / 2)); else if (u < 1) { press(p, -.12 * (1 - u)); p.y += arc(u, .56); p.r += Math.PI * 2 * smooth(u); }
+        press(p, .3 * bump(t - .93, 15, 5)); p.g += .8 * smooth(t * 5) * (u < 1 ? 1 : soft(t - .93)); } },
+      { time: 2.2, drops: [], play(p, d, t) { // i: juggles its dot
+        press(p, t < .16 ? .24 * Math.sin(t / .16 * Math.PI / 2) : -.16 * bump(t - .16, 16, 7)); press(p, .24 * bump(t - 1.12, 18, 7) + .1 * bump(t - 1.55, 18, 8));
+        if (t > .16) { d.y += arc((t - .16) / .96, 1.05) + arc((t - 1.12) / .43, .24); d.g += 1.5 * (t < 1.12 ? 1 : soft(t - 1.12)); } } },
+      { time: 1.7, drops: [], play(p, d, t) { // v: spins like a top
+        const u = Math.min(1, t / 1.45), a = Math.PI * 6 * (1 - (1 - u) ** 2.2), c = Math.cos(a); p.w *= Math.sign(c || 1) * Math.max(.04, Math.abs(c)); p.y -= .16 * Math.sin(Math.PI * u); p.r += .1 * Math.sin(a / 2) * (1 - u); p.g += .9 * Math.sin(Math.PI * u); } },
+      { time: 2.1, drops: [], play(p, d, t) { // é: the accent flies a lap
+        const u = smooth(t / 1.25), a = u * Math.PI * 2, far = 1 + .55 * Math.sin(Math.PI * u), c = Math.cos(a) * far, s = Math.sin(a) * far; d.x += d.hx * c - d.hy * s - d.hx; d.y += d.hx * s + d.hy * c - d.hy; d.r += a;
+        d.g += 2 * Math.min(1, t * 6) * (t < 1.25 ? 1 : soft(t - 1.25)); p.r += .12 * Math.sin(a) * (1 - u); press(p, .22 * bump(t - 1.22, 16, 6)); p.g += t > 1.22 ? soft(t - 1.22) : 0; } },
+      { time: 2.4, drops: [.62, 1.0], play(p, d, t) { // y: dives into the lake and jumps out again
+        if (t < .28) p.y += arc(t / .56, .2); else if (t < .72) { const u = (t - .28) / .44; p.y += -.2 + (deep + .2) * u * u; p.r += .5 * u; }
+        else if (t < .95) p.y += deep; else { const u = t - .95; p.y += deep * Math.exp(-4.6 * u) * Math.cos(6.2 * u); p.r -= .35 * Math.exp(-4 * u) * Math.cos(7 * u); p.g += 1.1 * Math.exp(-2.6 * u); } } },
+      { time: 2.3, drops: [], all: true, play(p, d, t, away) { // last y: sends a wave through the whole name
+        const u = t - .1 * away; if (u < 0) return; p.y += arc(u / .5, .3); p.r -= .3 * Math.exp(-3 * u) * Math.sin(7 * u); press(p, .2 * bump(u - .5, 16, 7)); p.g += 1.1 * smooth(u * 8) * soft(u - .15); } },
+    ];
+    const LAND = 1.75; // the accent lands
+    function arrive(p, d, i, t) {
+      const u = t - .1 - .1 * i, away = Math.abs(i - 3);
+      if (u < 0) p.y += deep; else { p.y += deep * Math.exp(-5 * u) * Math.cos(6.4 * u); p.r += (i % 2 ? .3 : -.3) * Math.exp(-4 * u) * Math.cos(6 * u); p.g += .5 * Math.exp(-2.4 * u); }
+      if (i === 1) d.y += arc((u - .22) / .62, .55);
+      if (i === 3) { const v = Math.max(0, 1 - (t - LAND + .55) / .55); d.x += .62 * 3.4 * v; d.y -= .785 * 3.4 * v; if (t < LAND - .55) d.x = 99; d.g += t < LAND ? 2 : 2 * soft(t - LAND); press(p, .3 * bump(t - LAND, 16, 6)); }
+      const wave = t - LAND - .07 * away; if (wave > 0) { p.g += 1.3 * soft(wave - .1) * smooth(wave * 9); if (away) p.y += arc(wave / .42, .16 / away + .04); }
+    }
+    return {
+      get moving() { return intro >= 0 || acts.length > 0 || lift.some((v) => v > .002); },
+      get count() { return parts.length; },
+      // Every letter goes into its own cell of the atlas, dots and accents separately
+      cut(g, at, base, gr, w, h, unit) {
+        em = gr; size[0] = w; size[1] = h; parts = [];
+        const font = g.font, one = document.createElement("canvas"); one.width = Math.ceil(gr * 1.2); one.height = Math.ceil(gr * 1.6);
+        const o = one.getContext("2d", { willReadFrequently: true }), ox = Math.round(gr * .15), oy = Math.round(gr * 1.1), found = [];
+        [...WORD].forEach((ch, i) => {
+          o.clearRect(0, 0, one.width, one.height); o.font = font; o.fillStyle = "#fff"; o.fillText(ch, ox, oy);
+          const a = o.getImageData(0, 0, one.width, one.height).data, bands = [];
+          for (let y = 0, on = false; y < one.height; y++) { let l = -1, r = -1; for (let x = 0; x < one.width; x++) if (a[(y * one.width + x) * 4 + 3] > 0) { if (l < 0) l = x; r = x; } if (l < 0) { on = false; continue; } if (!on) { bands.push([l, y, r, y]); on = true; } const b = bands.at(-1); b[0] = Math.min(b[0], l); b[2] = Math.max(b[2], r); b[3] = y; }
+          bands.sort((p, q) => q[3] - p[3]).slice(0, 2).forEach(([l, y, r, b], n) => found.push({ letter: i, child: n === 1, image: o.getImageData(l, y, r - l + 1, b - y + 1), cx: at[i] - ox + (l + r + 1) / 2, cy: base - oy + (y + b + 1) / 2, hw: (r - l + 1) / 2, hh: (b - y + 1) / 2 }));
+        });
+        parts = found.slice(0, 8);
+        const cw = Math.ceil(Math.max(...parts.map((p) => p.hw))) * 2 + PAD * 2, ch = Math.ceil(Math.max(...parts.map((p) => p.hh))) * 2 + PAD * 2, sheet = document.createElement("canvas"); sheet.width = cw * 4; sheet.height = ch * 2; const s = sheet.getContext("2d");
+        parts.forEach((p, i) => { const x = i % 4 * cw + PAD, y = (i >> 2) * ch + PAD; s.putImageData(p.image, x, y); p.image = null; box.set([x + p.hw, y + p.hh, p.hw + PAD - 1, p.hh + PAD - 1], i * 4); });
+        upload(atlas, sheet); deep = (unit * .74 - Math.min(...parts.map((p) => p.cy - p.hh))) / gr;
+      },
+      send(u) {
+        gl.uniform2f(u.W, size[0], size[1]); gl.uniform1f(u.lod, Math.max(0, Math.log2(size[0] / B)));
+        gl.uniform4fv(u["box[0]"], box); gl.uniform4fv(u["move[0]"], move); gl.uniform4fv(u["shape[0]"], shape); gl.uniform4fv(u.comet, comet);
+      },
+      start() { intro = 0; },
+      step(dt) {
+        lift.forEach((v, i) => { lift[i] = v + ((i === hover ? 1 : 0) - v) * Math.min(1, dt * 10); if (lift[i] < .002) lift[i] = 0; });
+        const before = intro; if (intro >= 0) { intro += dt; if (before < LAND && intro >= LAND) { splash(.5, .74); splash(.38, .84); splash(.62, .84); } if (intro > 3.6) intro = -1; }
+        for (const a of acts) { const t = a.t; a.t += dt; if (!a.small) for (const s of TRICKS[a.k].drops) if (t < s && a.t >= s) splash(parts.find((p) => p.letter === a.i).cx / size[0], .73 + .05 * Math.random()); }
+        acts = acts.filter((a) => a.t < (a.small ? 1.2 : TRICKS[a.k].time));
+        // Until somebody taps a letter, one of them hops now and then
+        if (!touched && !this.moving) { rest += dt; if (rest > 7) { rest = 0; acts.push({ i: Math.floor(Math.random() * WORD.length), t: 0, small: true }); } }
+        if (!this.moving) return;
+        comet[2] = 0;
+        const main = [], pose = () => ({ x: 0, y: 0, r: 0, w: 1, h: 1, g: 0 });
+        [...WORD].forEach((ch, i) => {
+          const body = parts.find((q) => q.letter === i && !q.child), extra = parts.find((q) => q.letter === i && q.child), p = pose(), d = pose(); if (!body) return;
+          if (extra) { d.hx = (extra.cx - body.cx) / em; d.hy = (extra.cy - body.cy) / em; }
+          p.y -= .055 * lift[i]; p.g += .45 * lift[i];
+          if (intro >= 0) arrive(p, d, i, intro);
+          for (const a of acts) {
+            if (a.small) { if (a.i === i) { p.y += arc(a.t / .5, .13); press(p, .14 * bump(a.t - .5, 16, 7)); p.g += .5 * soft(a.t - .3) * smooth(a.t * 5); } }
+            else { const k = TRICKS[a.k]; if (k.all || a.i === i) k.play(p, d, a.t, Math.abs(a.i - i)); }
+          }
+          p.y += (1 - p.h) * body.hh / em; main[i] = [p, d, body];
+        });
+        parts.forEach((q, n) => {
+          const [p, d, body] = main[q.letter]; let x = p.x, y = p.y, r = p.r, w = p.w, h = p.h, g = p.g;
+          if (q.child) { const c = Math.cos(p.r), s = Math.sin(p.r), hx = d.hx * p.w, hy = d.hy * p.h; x += hx * c - hy * s - d.hx + d.x; y += hx * s + hy * c - d.hy + d.y; r += d.r; w = d.w; h = d.h; g += d.g;
+            if (q.letter === 3 && intro > LAND - .55 && intro < LAND + .25) comet.set([q.cx + x * em, q.cy + y * em, intro < LAND ? 1.3 : 1.3 * (1 - (intro - LAND) / .25), em]); }
+          move.set([x * em, y * em, r, g], n * 4); shape.set([q.cx, q.cy, w, h], n * 4);
+        });
+      },
+      // Which letter is at this point of the canvas (0 to 1)? -1: none
+      find(x, y) {
+        const qx = x * size[0], qy = (y - Math.max(0, sy / viewH) * .62) / .75 * size[1], m = em * .05; let best = -1, near = Infinity;
+        if (!logo) for (const p of parts) if (Math.abs(qx - p.cx) < p.hw + m && Math.abs(qy - p.cy) < p.hh + m) { const d = Math.abs(qx - p.cx) / p.hw; if (d < near) { near = d; best = p.letter; } }
+        return best;
+      },
+      point(i) { hover = i; },
+      tap(i) { touched = true; const k = i % TRICKS.length; if (intro < 0 && !acts.some((a) => a.i === i && !a.small)) { acts = acts.filter((a) => a.i !== i); acts.push({ i, k, t: 0 }); } },
+    };
+  })();
   // Hidden show: the logo ducks and shoots into the sky, a whole day passes under shooting stars, then it splashes back
   const splash = (x, y) => rings.set([x0 + B / Hh * x, y, time], ringIndex++ % 4 * 3);
   function play(dt) {
@@ -326,7 +441,8 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     sy = still || Math.abs(scrollY - sy) > viewH ? scrollY : sy + (scrollY - sy) * (1 - Math.exp(-dt * 16));
     blend = still ? 1 : Math.min(1, blend + dt / (egg ? .5 : 1.1));
     // The name rises on load and sinks behind the mountains again while scrolling
-    const e = still ? 1 : Math.min(1, (now - began) / 1700), ab = logo ? .5 * (1 - Math.min(1, Math.max(0, 1 - (yEnd - sy) / viewH) * 1.5)) ** 2 : .42 * (1 - e) ** 4 + Math.max(0, sy / viewH) * .62;
+    const e = still ? 1 : Math.min(1, (now - began) / 1700), ab = logo ? .5 * (1 - Math.min(1, Math.max(0, 1 - (yEnd - sy) / viewH) * 1.5)) ** 2 : (show ? 0 : .42 * (1 - e) ** 4) + Math.max(0, sy / viewH) * .62;
+    if (WORD && !still && !logo) letters.step(dt);
     lift = egg ? play(dt) : 0;
     paint(kind, surfaces[0], ab + lift); if (blend < 1) paint(prev, surfaces[1], ab + lift);
     gl.useProgram(water.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -350,7 +466,11 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
       try { await Promise.race([document.fonts.load("700 100px Jost"), new Promise((r) => setTimeout(r, 2500))]); } catch {}
       if (!(await ready) || !(await compiled(water))) return;
       while (wanted !== kind) { const n = wanted; if (!(await land(n))) break; kind = prev = n; } // another one may have been picked meanwhile
-      measure(); resize(); new ResizeObserver(() => { measure(); single(); }).observe(document.body); began = performance.now(); frame(began); document.documentElement.classList.add("live"); run(true);
+      measure(); resize(); new ResizeObserver(() => { measure(); single(); }).observe(document.body); began = performance.now();
+      // The full entrance plays on the first visit and after a reload, not when coming back from another page
+      const again = performance.getEntriesByType("navigation")[0]?.type !== "reload"; let seen = false; try { seen = again && sessionStorage.getItem("entrance"); sessionStorage.setItem("entrance", "1"); } catch {}
+      if (WORD && !still && !seen && scrollY < viewH * .5) { show = true; letters.start(); }
+      frame(began); document.documentElement.classList.add("live"); run(true);
       addEventListener("resize", () => { measure(); resize(); single(); });
       // Prepare the other landscapes in quiet moments, so switching does not stutter
       const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2, 4, 5].map((n) => (k + n) % 6);
@@ -363,6 +483,15 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
         const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
         if (Math.abs(x - .5) < logoBox[0] && y > logoBox[1] && y < .55) { turns = 0; egg = .001; }
       });
+      // Tapping a letter of the name starts its trick
+      if (WORD && !still) {
+        const under = (e) => { if (e.target.closest("a,button") || !e.target.closest("#start")) return -1; const r = canvas.getBoundingClientRect(); return letters.find((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); };
+        startEl.addEventListener("click", (e) => { const i = under(e); if (i >= 0) letters.tap(i); });
+        if (matchMedia("(hover: hover)").matches) {
+          startEl.addEventListener("pointermove", (e) => { const i = under(e); letters.point(i); startEl.style.cursor = i >= 0 ? "pointer" : ""; });
+          startEl.addEventListener("pointerleave", () => letters.point(-1));
+        }
+      }
       // Clicking the water makes ripples
       if (!still) addEventListener("pointerdown", (e) => {
         if (e.target.closest("a,button,video") || covered() || !e.target.closest("#start,#end")) return;

@@ -17,7 +17,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=0526260">
+<link rel="stylesheet" href="style.css?v=02f4e7c">
 <script src="device.js?v=e742b86"></script>
 </head>
 <body data-scene="evening" class="mpage">
@@ -34,12 +34,19 @@
 </nav>
 
 <main>
-  <section class="hero">
-    <div class="title">
-      <img src="images/vaultify-icon.svg" alt="" width="128" height="128">
-      <div><h1>Vaultify <span id="version"></span></h1><p id="released"></p></div>
-      <a class="button desktop" data-download="vaultify" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
-      <button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button>
+  <section class="hero lead">
+    <div class="about">
+      <div class="title">
+        <img src="images/vaultify-icon.svg" alt="" width="128" height="128">
+        <h1>Vaultify</h1>
+      </div>
+      <p class="pitch">A small player for the music you stream and the music you make. Your own songs play right inside your playlists.</p>
+      <div class="actions">
+        <a class="button desktop" data-download="vaultify" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
+        <button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button>
+        <a class="textlink" href="#download">Other systems and older versions</a>
+      </div>
+      <p class="facts"><span>Version <b id="version"></b></span><span id="released"></span><span>Free</span><span>Streaming needs Spotify Premium</span></p>
     </div>
     <div class="player" id="trailer">
       <!-- The video file is in the public repository Vitrea-Releases, branch gh-pages, folder "trailers" -->
@@ -68,8 +75,10 @@
   <!-- Features, filled from vaultify-data.js -->
   <section class="features pink ridge r5">
     <h2>What Vaultify can do</h2>
-    <img class="window reveal" src="images/vaultify.webp" alt="Vaultify with a playlist and the floating player" loading="lazy" width="1679" height="1048">
-    <div class="grid" id="grid"></div>
+    <div class="tour">
+      <div class="show" id="show" aria-hidden="true"></div>
+      <div class="points" id="grid"></div>
+    </div>
   </section>
 
   <section class="downloads ridge r4" id="download">
@@ -103,12 +112,12 @@
 
 <script src="links.js?v=399250a"></script>
 <script src="logo.js?v=7f25a7c"></script>
-<script src="scene.js?v=35d16bd"></script>
+<script src="scene.js?v=627566a"></script>
 <script src="history-data.js?v=d745609"></script>
-<script src="vaultify-data.js?v=8c10ad6"></script>
+<script src="vaultify-data.js?v=1b56e9b"></script>
 <script src="site.js?v=7d84c33"></script>
 <script src="playlist.js?v=5f9415e"></script>
-<script src="vaultify.js?v=15c6784"></script>
+<script src="vaultify.js?v=bb2879d"></script>
 <script src="release-core.js?v=0a802c1"></script>
 <script src="download.js?v=f9318aa"></script>
 </body>

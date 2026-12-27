@@ -2,7 +2,7 @@
 //
 // Screenshots: put the file into the folder "images" (about 1600 pixels wide) and enter it as "image",
 // for example image: "images/vaultify-album.webp". "alt" describes the picture for screen readers.
-// Without an image visitors see only the text. On your own computer an empty frame marks the spot.
+// Without an image only the text is shown.
 
 // The pictures show the app with made-up sample music.
 
