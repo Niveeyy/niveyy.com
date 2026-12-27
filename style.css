@@ -205,7 +205,8 @@ main>section[hidden]{display:none}
 .cinema{background:#1b1147}.hero{background:#b10f7c}
 main>.cinema,main>.hero{padding-top:112px}
 .hero .button{background:#fff;color:#6d0550}
-.hero .window{width:100%;border-radius:14px}
+.hero .play{color:#6d0550}#trailer{scroll-margin-top:88px}
+.features>.window{display:block;width:100%;height:auto;margin-top:clamp(28px,4vw,56px);border-radius:14px}
 .between{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6vw;align-items:center;background:#33082d}
 .between .intro h2{font-size:clamp(40px,5vw,78px);line-height:1;text-wrap:balance}
 .title{display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;margin-bottom:34px}
@@ -302,7 +303,7 @@ main>.project{padding-right:calc(var(--gutter) + 96px)}
   .grid,.faq{display:block}.grid figure{margin-bottom:44px}.faq>h2{margin-bottom:20px}
   .recent ul{grid-template-columns:minmax(0,1fr);margin-top:28px}
   .title .button,.caption .textlink{margin-left:0}
-  .hero .window{width:150%;max-width:none}.hero{overflow-x:clip}
+
   .play{height:44px;padding:0 9px}.play span{display:none}
   main>.project{padding-right:var(--gutter)}
   .rail{top:auto;bottom:max(12px,env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);flex-direction:row}
