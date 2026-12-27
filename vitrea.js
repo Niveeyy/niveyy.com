@@ -21,7 +21,4 @@ $("films").append(...TRAILERS.map((t) => {
 const fromHash = () => TRAILERS.find((t) => t.file && ("#" + t.id === location.hash || "#" + t.id === location.hash.replace("lang", "long")));
 load(fromHash() || TRAILERS.find((t) => t.file));
 addEventListener("hashchange", () => { const t = fromHash(); if (t) load(t); });
-play.addEventListener("click", () => film.play());
-film.addEventListener("play", () => { play.hidden = true; film.controls = true; });
-film.addEventListener("ended", () => { play.hidden = false; });
 revealAll();

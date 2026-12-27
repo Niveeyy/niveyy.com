@@ -42,7 +42,7 @@ for (const f of document.querySelectorAll("#desk .window")) {
 
 // Just released: the newest entry of each project
 function news() {
-  const rows = [["", "youtube", HISTORY.youtube[0].url, HISTORY.youtube[0].image], ["Vitrea", "vitrea", "vitrea.html", "images/vitrea-icon.webp"], ["Vaultify", "vaultify", "vaultify.html", "images/vaultify-icon.svg"], ["Vaultify for iPad", "ipad", "history.html#ipad", ""]];
+  const rows = [["", "youtube", HISTORY.youtube[0].url, HISTORY.youtube[0].image], ["Vitrea", "vitrea", "vitrea.html", "images/vitrea-icon.webp"], ["Vaultify", "vaultify", "vaultify.html", "images/vaultify-icon.svg"], ["Vaultify for iPad", "ipad", "vaultify-ipad.html", "images/vaultify-ipad-icon.svg"]];
   $("news").replaceChildren(...rows.map(([name, kind, target, image]) => {
     const v = HISTORY[kind][0], li = make("li"), a = make("a", "to-" + kind), t = make("span"); a.href = target;
     if (image) { const i = make("img"); i.src = image; i.alt = ""; a.append(i); } else a.append(make("span", "slot"));

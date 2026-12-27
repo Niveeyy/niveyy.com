@@ -104,3 +104,11 @@ if ("IntersectionObserver" in window) {
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("gone", !e.isIntersecting && e.boundingClientRect.top < 200)), { rootMargin: "-84px 0px 0px 0px", threshold: 1 });
   document.querySelectorAll(".start .channels").forEach((e) => io.observe(e));
 }
+
+// Trailer on the Vitrea and Vaultify pages: the large button starts it and comes back at the end
+if ($("film")) {
+  const film = $("film"), play = $("play");
+  play.addEventListener("click", () => film.play().catch(() => {}));
+  film.addEventListener("play", () => { play.hidden = true; film.controls = true; });
+  film.addEventListener("ended", () => { play.hidden = false; });
+}

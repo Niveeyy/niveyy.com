@@ -42,24 +42,24 @@
       const send = make("button", "button send mobile", "Send link to my PC"); send.type = "button"; send.dataset.send = product.page; main.append(send);
       card.append(main); return card;
     }
-    const best = Releases.recommend(all, s), title = make("h3", "", `${product.name}${best ? " " + best.title : ""}${product.name.includes(forName(s).replace("OS", "")) ? "" : " for " + forName(s)}`);
+    const best = Releases.recommend(all, s), title = make("h3", "", `${product.name}${best ? " " + best.title : ""}${product.name.includes(Releases.NAMES[s].replace("OS", "")) ? "" : " for " + forName(s)}`);
     if (best) title.append(" ", badge(best.test));
     main.append(title, make("p", "needs", p.requires || ""));
-    const actions = make("div", "actions");
+    const actions = make("div", "actions"), only = s === "ipad" ? "" : " desktop"; // an iPad counts as handheld
     if (best) {
       const [first, ...others] = best.files;
-      actions.append(link("button desktop", `Download for ${forName(s)}`, first.url));
-      others.forEach((f) => actions.append(link("textlink desktop", `${f.label.split(",")[0]}, ${size(f.size)}`, f.url)));
+      actions.append(link("button" + only, `Download for ${forName(s)}`, first.url));
+      others.forEach((f) => actions.append(link("textlink" + only, `${f.label.split(",")[0]}, ${size(f.size)}`, f.url)));
       main.append(actions, make("p", "meta", `${first.label} · ${size(first.size)} · ${formatDate(best.date)}`));
       if (best.test) main.append(make("p", "note", `There is no stable version for ${forName(s)} yet. This one is for trying out.`));
       if (best.newer) main.append(make("p", "note", `Version ${best.newer} is not available for ${forName(s)} yet.`));
     } else if (p.link) actions.append(link("button", p.link.label, p.link.url)), main.append(actions);
-    else main.append(make("p", "note", `There is no download for ${forName(s)} yet.`));
-    const send = make("button", "button send mobile", "Send link to my PC"); send.type = "button"; send.dataset.send = product.page; if (!p.link && s !== "ipad") actions.append(send);
+    else main.append(make("p", "note", product.statusNote || `There is no download for ${forName(s)} yet.`));
+    const send = make("button", "button send mobile", "Send link to my PC"); send.type = "button"; send.dataset.send = product.page; if (!p.link && (best || s !== "ipad")) actions.append(send); // nothing to send before there is an iPad release
     card.append(main);
     if (p.install?.length) {
       const how = make("div", "how"), ol = make("ol"); ol.append(...p.install.map((t) => make("li", "", t)));
-      how.append(make("h4", "", "How to install"), ol); card.append(how);
+      how.append(make("h4", "", !best && !p.link && product.statusNote ? "How you will install it" : "How to install"), ol); card.append(how);
     }
     return card;
   }

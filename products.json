@@ -102,13 +102,32 @@
   },
   "vaultify-ipad": {
     "name": "Vaultify for iPad",
-    "short": "The iPad version is being made.",
-    "long": "The test app already plays your own songs from a folder and Spotify playlists. There is no public download yet.",
+    "short": "Your own songs and Spotify, on the iPad.",
+    "long": "Vaultify for iPad plays your own music from a folder on the iPad, together with your Spotify playlists. It is a smaller version of Vaultify, made for touch.",
     "status": "in-progress",
-    "page": "app.html?id=vaultify-ipad",
-    "screenshots": [],
+    "statusNote": "There is no public download yet. Version 0.9.1 is still being tested.",
+    "page": "vaultify-ipad.html",
+    "icon": "images/vaultify-ipad-icon.svg",
+    "hero": "images/vaultify-ipad.webp",
+    "screenshots": [
+      { "src": "images/vaultify-ipad-start.webp", "alt": "Start page with your artist profile and your albums" },
+      { "src": "images/vaultify-ipad-album.webp", "alt": "An album with two discs" },
+      { "src": "images/vaultify-ipad-artist.webp", "alt": "Your artist profile with songs and albums" },
+      { "src": "images/vaultify-ipad-lyrics.webp", "alt": "The player with lyrics that follow the song" }
+    ],
     "platforms": {
-      "ipad": {"files": []}
+      "ipad": {
+        "requires": "iPad with iPadOS 17 or newer. You need a computer to install it.",
+        "files": [{ "match": "\\.ipa$", "label": "IPA file for iPad" }],
+        "install": [
+          "Download the IPA file on your computer.",
+          "Install iLoader on the computer and connect the iPad with a cable.",
+          "Sign in with your Apple account in iLoader and choose the IPA file.",
+          "On the iPad, turn on Developer Mode under Settings, Privacy & Security.",
+          "Under Settings, General, VPN & Device Management, trust your Apple account.",
+          "With a free Apple account the app stops opening after seven days. Install it again to go on."
+        ]
+      }
     }
   }
 }
