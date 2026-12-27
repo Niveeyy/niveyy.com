@@ -1,14 +1,13 @@
-// Hier stehen alle deine Links. Nur diese Datei musst du ändern.
+// All your links live here. This is the only file you need to change for them.
 //
-// url leer lassen  ->  auf der Seite steht "Link folgt" und nichts ist anklickbar.
-//                     Das siehst nur du auf deinem PC, online fehlt der Eintrag dann.
-// info ist der kleine Text rechts, zum Beispiel dein @Name. Darf leer bleiben.
-// kopieren statt url: Ein Klick kopiert den Text, zum Beispiel einen Discord-Namen.
-// Reihenfolge ändern: Zeilen verschieben. Eintrag entfernen: Zeile löschen.
+// url empty  ->  the page says "Coming soon" on your own computer and hides the entry online.
+// info is the small text next to it, for example your @name.
+// copy instead of url: a click copies the text, for example a user name.
+// Change the order by moving lines. Remove an entry by deleting its line.
 //
-// Eigene Symbole gibt es für: YouTube, Instagram, TikTok, Discord, X, GitHub,
+// There are icons for: YouTube, Instagram, TikTok, Discord, X, GitHub,
 // Twitch, Threads, Bluesky, Spotify, SoundCloud, Ko-fi, Patreon.
-// Jeder andere Name geht auch und bekommt ein neutrales Symbol.
+// Any other name works too and gets a neutral icon.
 
 const LINKS = [
   { name: "YouTube",   url: "https://www.youtube.com/@Niiv%C3%A9yy", info: "@Niivéyy" },
@@ -16,3 +15,15 @@ const LINKS = [
   { name: "Discord",   url: "https://discord.com/users/560121524217053195", info: "niveeyy" },
   { name: "GitHub",    url: "https://github.com/Niveeyy", info: "Niveeyy" },
 ];
+
+// About you. As long as a text is empty, visitors see nothing of it.
+const ABOUT = {
+  line: "",   // one sentence under the name on the home page
+  text: [],   // "Who I am" on the home page, one entry per paragraph: ["First.", "Second."]
+};
+
+// Small links at the very bottom of every page. Empty entries stay hidden.
+const FOOTER = {
+  contact: "",   // for example "mailto:..."
+  privacy: "",   // for example "privacy.html"
+};

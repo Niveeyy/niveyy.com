@@ -1,106 +1,140 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nivéyy</title>
-<meta name="description" content="Apps, Videos und alle Kanäle von Nivéyy (Niveyy).">
+<meta name="description" content="Apps, videos and all channels of Nivéyy (Niveyy).">
 <meta name="theme-color" content="#1a1238">
 <link rel="canonical" href="https://niveyy.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Nivéyy">
 <meta property="og:title" content="Nivéyy">
-<meta property="og:description" content="Apps, Videos und alle Kanäle von Nivéyy.">
+<meta property="og:description" content="Apps, videos and all channels of Nivéyy (Niveyy).">
 <meta property="og:url" content="https://niveyy.com/">
-<meta property="og:image" content="https://niveyy.com/bilder/teilen.jpg">
+<meta property="og:image" content="https://niveyy.com/images/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="style.css?v=32bdf8f">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=25c66f0">
+<script src="device.js?v=e742b86"></script>
 </head>
-<body data-szene="abend">
+<body data-scene="evening">
 
-<canvas id="szene" aria-hidden="true"></canvas>
+<canvas id="scene" aria-hidden="true"></canvas>
 
-<nav class="leiste oben" aria-label="Seiten">
-  <a class="marke" href="index.html" aria-label="Nivéyy, Startseite" data-logo></a>
+<nav class="bar top" id="top" aria-label="Pages">
+  <a class="brand" href="index.html" aria-label="Nivéyy, home page" data-logo></a>
   <a href="vitrea.html">Vitrea</a>
-  <a href="index.html#vaultify">Vaultify</a>
-  <a href="verlauf.html">Verlauf</a>
+  <a href="vaultify.html">Vaultify</a>
+  <a href="history.html">History</a>
 </nav>
 
 <header class="start" id="start">
   <h1>Nivéyy</h1>
-  <div class="leiste motiv" role="group" aria-label="Landschaft wechseln">
-    <button type="button" id="zurueck" aria-label="Vorige Landschaft"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
-    <span id="motivname" aria-live="polite">Abend am See</span>
-    <button type="button" id="weiter" aria-label="Nächste Landschaft"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+  <div class="bar scenes" role="group" aria-label="Change the landscape">
+    <button type="button" id="back" aria-label="Previous landscape"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
+    <span id="scenename" aria-live="polite">Evening lake</span>
+    <button type="button" id="next" aria-label="Next landscape"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
   </div>
-  <nav class="leiste kanaele" id="kanaele" aria-label="Kanäle"></nav>
+  <div class="hello">
+    <p class="line" id="line" hidden></p>
+    <nav class="bar channels" aria-label="Channels"></nav>
+  </div>
 </header>
 
 <main>
-  <section class="vitrea" id="vitrea">
-    <div class="kopf">
-      <img src="bilder/vitrea-icon.webp" alt="" width="96" height="96">
+  <!-- Newest video, filled from history-data.js -->
+  <section class="latest ridge r1" id="latest">
+    <a class="poster reveal" id="poster"><img alt="" width="1280" height="720"><span class="playmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.500 1.800 1l11.700-7.400c.7-.5.7-1.500 0-2L8.800 3.600C8 3.100 7 3.700 7 4.600Z"/></svg></span></a>
+    <div class="about-video">
+      <h2 id="video"></h2>
+      <p class="when" id="videowhen"></p>
+      <p id="videotext"></p>
+      <div class="actions"><a class="button" id="watch">Watch on YouTube</a><a class="textlink" id="allvideos">All videos</a></div>
+    </div>
+  </section>
+
+  <section class="vitrea ridge r2" id="vitrea">
+    <div class="intro">
+      <img src="images/vitrea-icon.webp" alt="" width="96" height="96">
       <h2>Vitrea</h2>
-      <p>Fotos, Videos und Musik unter Windows 11, jede Datei in ihrem eigenen Fenster. Der Inhalt füllt das Fenster, die Leisten schweben darüber und blenden sich aus. Kostenlos, ohne Konto, ohne Werbung.</p>
-      <div class="knoepfe">
-        <a class="knopf" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Für Windows laden</a>
-        <a class="textlink" href="vitrea.html">Trailer und mehr zu Vitrea</a>
+      <p>Photos, videos and music on Windows 11, every file in its own window. The content fills the window, the controls float above it and fade away. Free, no account, no ads.</p>
+      <div class="actions">
+        <a class="button desktop" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Download for Windows</a>
+        <a class="textlink desktop" href="vitrea.html">Trailers and more</a>
+        <a class="button mobile" href="vitrea.html">Watch the trailer</a>
+        <button type="button" class="textlink send mobile" data-send="vitrea.html">Send link to my PC</button>
       </div>
     </div>
-    <div class="tisch" id="tisch">
-      <img class="fenster f1 auf" src="bilder/vitrea-foto.webp" alt="Vitrea zeigt ein Foto von Sanddünen" width="1519" height="852" decoding="async" draggable="false">
-      <img class="fenster f2 auf" src="bilder/vitrea-video.webp" alt="Vitrea spielt ein Video mit Nordlicht" width="1519" height="852" decoding="async" draggable="false">
-      <img class="fenster f3 auf" src="bilder/vitrea-musik.webp" alt="Vitrea spielt ein Lied, daneben die Wiedergabeliste" width="1515" height="967" decoding="async" draggable="false">
+    <div class="desk" id="desk">
+      <img class="window f1 reveal" src="images/vitrea-photo.webp" alt="Vitrea showing a photo of sand dunes" width="1519" height="852" decoding="async" draggable="false">
+      <img class="window f2 reveal" src="images/vitrea-video.webp" alt="Vitrea playing a video of northern lights" width="1519" height="852" decoding="async" draggable="false">
+      <img class="window f3 reveal" src="images/vitrea-music.webp" alt="Vitrea playing a song next to the playlist" width="1515" height="967" decoding="async" draggable="false">
     </div>
   </section>
 
-  <section class="vaultify" id="vaultify">
-    <div class="kopf">
-      <img src="bilder/vaultify-icon.svg" alt="" width="96" height="96">
+  <section class="vaultify ridge r3" id="vaultify">
+    <div class="intro">
+      <img src="images/vaultify-icon.svg" alt="" width="96" height="96">
       <h2>Vaultify</h2>
-      <p>Manche Songs gibt es nicht im Streaming: Remixe, seltene Versionen, eigene Edits. Vaultify spielt sie mitten in deinen Playlists, zwischen den gestreamten Songs. Die ganze App nimmt dabei die Farben des Covers an.</p>
-      <div class="knoepfe">
-        <a class="knopf" href="https://github.com/Niveeyy/Vaultify/releases/latest">Neueste Version laden</a>
-        <a class="textlink" href="https://github.com/Niveeyy/Vaultify">Auf GitHub ansehen</a>
+      <p>Some songs never made it to streaming: remixes, rare versions, your own edits. Vaultify plays them right inside your playlists, between the streamed songs.</p>
+      <div class="actions">
+        <a class="button" href="vaultify.html">See what it does</a>
+        <a class="textlink desktop" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
+        <button type="button" class="textlink send mobile" data-send="vaultify.html">Send link to my PC</button>
       </div>
-      <p class="klein">Zum Streamen brauchst du Spotify Premium. Die Versionen für Mac und Linux sind noch experimentell.</p>
-      <p class="klein ipad">Inoffizieller Fork von <a href="https://github.com/crmne/spotifast">Spotifast</a>. Gehört nicht zu Spotify.</p>
+      <p class="small">Streaming needs Spotify Premium. Unofficial fork of <a href="https://github.com/crmne/spotifast">Spotifast</a>, not affiliated with Spotify.</p>
     </div>
-    <img class="fenster gross auf" src="bilder/vaultify.webp" alt="Vaultify mit einer Playlist und dem schwebenden Player" width="1679" height="1048" decoding="async">
+    <div class="playlist" id="playlist" role="img" aria-label="A playlist: your own song slides in between two streamed songs">
+      <div class="tint" aria-hidden="true"></div>
+      <ol aria-hidden="true">
+        <li><i style="background-image:url(images/evening.jpg)"></i><b>Evening Lake</b><small>Streamed</small><span>3:12</span></li>
+        <li><i style="background-image:url(images/aurora.jpg)"></i><b>Northern Lights</b><small>Streamed</small><span>4:05</span></li>
+        <li class="own"><i style="background-image:url(images/galaxy.jpg)"></i><b>Your own remix</b><small>From your folder</small><span class="beat"><em></em><em></em><em></em></span></li>
+        <li class="after"><i style="background-image:url(images/morning.jpg)"></i><b>Morning Mist</b><small>Streamed</small><span>2:48</span></li>
+        <li class="after"><i style="background-image:url(images/evening.jpg);background-position:10% 20%"></i><b>Last Light</b><small>Streamed</small><span>3:37</span></li>
+      </ol>
+    </div>
   </section>
 
-  <!-- Platz für Vaultify für iPad: Icon, Text und Farben kommen noch -->
-  <section class="tablet" id="ipad">
-    <div class="kopf">
-      <h2>Vaultify für iPad</h2>
-      <p>Die Version fürs iPad ist in Arbeit. Eigene Songs aus einem Ordner und Spotify-Playlists laufen in der Test-App schon.</p>
-      <div class="knoepfe"><a class="textlink" href="verlauf.html#ipad">Zum Stand der Dinge</a></div>
+  <!-- Placeholder for Vaultify for iPad: icon, text and colours will follow -->
+  <section class="tablet ridge r4" id="ipad">
+    <div class="intro">
+      <h2>Vaultify for iPad</h2>
+      <p>The iPad version is in progress. The test app already plays your own songs from a folder and Spotify playlists.</p>
+      <div class="actions"><a class="textlink" href="history.html#ipad">See how far it is</a></div>
     </div>
-    <div class="geraet auf" aria-hidden="true"><div class="schirm"><img src="bilder/vaultify-icon.svg" alt="" width="128" height="128"><span>In Arbeit</span></div></div>
+    <div class="device reveal" aria-hidden="true"><div class="screen"><img src="images/vaultify-icon.svg" alt="" width="128" height="128"><span>In progress</span></div></div>
   </section>
 
-  <section class="links" id="links">
-    <div class="panel">
-      <h2>Gerade neu</h2>
-      <ul id="neues"></ul>
-      <a class="fuss" href="verlauf.html">Der ganze Verlauf</a>
-    </div>
-    <div class="panel">
-      <h2>Überall sonst</h2>
-      <ul id="linkliste"></ul>
-    </div>
+  <!-- "Who I am", filled from links.js -->
+  <section class="me ridge r5" id="me" hidden>
+    <h2>Who I am</h2>
+    <div id="metext"></div>
+  </section>
+
+  <section class="recent ridge r6" id="recent">
+    <h2>Just released</h2>
+    <ul id="news"></ul>
+    <a class="textlink" href="history.html">The full history</a>
   </section>
 </main>
 
-<script src="links.js?v=152bd59"></script>
-<script src="logo.js?v=05d08f0"></script>
-<script src="verlauf-daten.js?v=0dbb2f7"></script>
-<script src="versionen.js?v=687c0c6"></script>
-<script src="szene.js?v=b1a6f71"></script>
-<script src="seite.js?v=53d75a8"></script>
+<footer class="ending" id="end">
+  <div class="foot">
+    <nav class="bar channels" aria-label="Channels"></nav>
+    <p class="fine"><span>© <b id="year">2026</b> Nivéyy</span><a href="index.html">Home</a><a href="vitrea.html">Vitrea</a><a href="vaultify.html">Vaultify</a><a href="history.html">History</a></p>
+  </div>
+</footer>
+
+<script src="links.js?v=399250a"></script>
+<script src="logo.js?v=a489c3e"></script>
+<script src="scene.js?v=4b93d8c"></script>
+<script src="history-data.js?v=2a528c9"></script>
+<script src="site.js?v=cf3e137"></script>
+<script src="playlist.js?v=5f9415e"></script>
+<script src="home.js?v=ed780b0"></script>
 </body>
 </html>

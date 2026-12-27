@@ -1,0 +1,43 @@
+// Landscape switch
+const SCENE_TITLES = ["Evening lake", "Northern lights", "Galaxy", "Morning mist"];
+const label = () => { $("scenename").textContent = SCENE_TITLES[scene]; };
+label();
+[["back", -1], ["next", 1]].forEach(([id, d]) => $(id).addEventListener("click", () => { setScene(scene + d); label(); memory.set(Scene.NAMES[scene]); }));
+
+// Further down it is one time of day later. The switch happens while the landscape is covered.
+let later = false;
+function timeOfDay() { const now = scrollY > Scene.middle(); if (now !== later) { later = now; setScene(scene + (now ? 1 : -1), true); label(); } }
+addEventListener("scroll", timeOfDay, { passive: true });
+
+// Newest video
+{
+  const v = HISTORY.youtube[0], channel = LINKS.find((l) => l.name === "YouTube");
+  $("video").textContent = v.title; $("videotext").textContent = v.text || "";
+  $("videowhen").textContent = "My newest video, " + formatDate(v.date) + (v.note ? " · " + v.note : "");
+  $("poster").href = $("watch").href = v.url; $("poster").setAttribute("aria-label", "Watch “" + v.title + "” on YouTube");
+  $("poster").querySelector("img").src = v.image; if (channel) $("allvideos").href = channel.url;
+}
+
+// About me, from links.js. Visitors only see it once there is text.
+if (ABOUT.line || local) { const p = $("line"); p.hidden = false; p.textContent = ABOUT.line || "Your sentence goes here (links.js)"; p.classList.toggle("draft", !ABOUT.line); }
+if (ABOUT.text.length || local) { $("me").hidden = false; $("metext").append(...(ABOUT.text.length ? ABOUT.text : ["Your text goes here (links.js). Visitors don’t see this section yet."]).map((t) => make("p", ABOUT.text.length ? "" : "draft", t))); }
+
+// Vitrea windows: a click brings them to the front, the mouse can move them
+let front = 3;
+for (const f of document.querySelectorAll("#desk .window")) {
+  let x = 0, y = 0, sx, sy;
+  f.addEventListener("pointerdown", (e) => { f.style.zIndex = ++front; if (e.pointerType !== "mouse" || e.button) return; sx = e.clientX - x; sy = e.clientY - y; f.setPointerCapture(e.pointerId); });
+  f.addEventListener("pointermove", (e) => { if (!f.hasPointerCapture(e.pointerId)) return; x = e.clientX - sx; y = e.clientY - sy; f.style.transform = `translate(${x}px,${y}px)`; });
+}
+
+// Just released: the newest entry of each project
+function news() {
+  const rows = [["", "youtube", HISTORY.youtube[0].url, HISTORY.youtube[0].image], ["Vitrea", "vitrea", "vitrea.html", "images/vitrea-icon.webp"], ["Vaultify", "vaultify", "vaultify.html", "images/vaultify-icon.svg"], ["Vaultify for iPad", "ipad", "history.html#ipad", ""]];
+  $("news").replaceChildren(...rows.map(([name, kind, target, image]) => {
+    const v = HISTORY[kind][0], li = make("li"), a = make("a", "to-" + kind), t = make("span"); a.href = target;
+    if (image) { const i = make("img"); i.src = image; i.alt = ""; a.append(i); } else a.append(make("span", "slot"));
+    t.append(make("b", "", [name, v.date && v.title].filter(Boolean).join(" ")), make("small", "", v.date ? formatDate(v.date) : v.status)); a.append(t); li.append(a); return li;
+  }));
+}
+news(); Object.keys(REPO).forEach((kind) => addReleases(kind, news));
+revealAll();
