@@ -1,0 +1,347 @@
+{
+ "vitrea": [
+  {
+   "tag": "linux-v1.4.0",
+   "version": "1.4.0",
+   "test": true,
+   "date": "2026-12-27",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/linux-v1.4.0",
+   "notes": [
+    "Lyrics that sing along: Press T while a song is playing and the lines follow the music.",
+    "Create lyrics: Vitrea listens to a song and writes down the words with their times. You find it in the Extras menu. The first time, Vitrea asks before it downloads the speech model (1.1 GB).",
+    "Right-click menu and Ctrl+C: Copy a picture, a video frame, a PDF page or the file itself. Keep Vitrea open until you have pasted, some desktops forget the copy when it closes.",
+    "Text recognition in pictures and PDF pages (T)",
+    "Screenshots of an area, a window or the whole screen. On GNOME and Cinnamon you can switch on Ctrl+Alt+S in the settings.",
+    "Preview with the space bar in GNOME Files and Nemo, once switched on in the settings",
+    "Save as HEIC. Date, camera and place are now kept in every picture format except BMP.",
+    "Picture in picture for videos and pictures, choosing Vitrea as the default app, and a short tour",
+    "HEIC photos from iPhones that consist of several tiles now appear completely, and many other fixes"
+   ],
+   "files": [
+    {
+     "platform": "linux",
+     "kind": 0,
+     "label": "AppImage, for most distributions",
+     "name": "Vitrea-x86_64.AppImage",
+     "size": 187234808,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.4.0/Vitrea-x86_64.AppImage"
+    },
+    {
+     "platform": "linux",
+     "kind": 1,
+     "label": "DEB package, for Debian and Ubuntu",
+     "name": "vitrea_1.4.0_amd64.deb",
+     "size": 154142500,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.4.0/vitrea_1.4.0_amd64.deb"
+    }
+   ]
+  },
+  {
+   "tag": "mac-v1.4.0",
+   "version": "1.4.0",
+   "test": true,
+   "date": "2026-12-27",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/mac-v1.4.0",
+   "notes": [
+    "Lyrics that sing along: Press T while a song is playing and the lines follow the music. Click a line to jump there.",
+    "Create lyrics: Vitrea listens to a song and writes down the words with their times. You find it in the Extras menu. The first time, Vitrea asks before it downloads the speech model (1.1 GB). Needs macOS 15 or newer.",
+    "Right-click menu and ⌘C: Copy a picture, a video frame, a PDF page or the file itself, even while you are still editing.",
+    "iPhone photos: HEIC pictures made of several tiles now appear completely.",
+    "Many fixes for trimming, subtitles, duplicates, settings and overwriting pictures"
+   ],
+   "files": [
+    {
+     "platform": "mac",
+     "kind": 0,
+     "label": "Disk image for Apple silicon",
+     "name": "Vitrea-mac.dmg",
+     "size": 119307792,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/mac-v1.4.0/Vitrea-mac.dmg"
+    }
+   ]
+  },
+  {
+   "tag": "v1.4.0",
+   "version": "1.4.0",
+   "test": false,
+   "date": "2026-12-27",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/v1.4.0",
+   "notes": [
+    "Lyrics that sing along: Press T while a song is playing and the lines follow the music. Click a line to jump there. Vitrea reads LRC files next to the song and lyrics stored in the song.",
+    "Create lyrics: Vitrea listens to a song and writes down the words with their times. You can correct them and save them. You find it in the Extras menu. The first time, Vitrea asks before it downloads the speech model (1.1 GB). After that it works offline, and your songs never leave your PC.",
+    "Right-click menu and Ctrl+C: Copy a picture, a fresh screenshot, a video frame, a PDF page or the file itself, even while you are still editing.",
+    "Smoother timeline: The picture follows while you drag, and jumping in videos is faster.",
+    "Many fixes for trimming, subtitles, duplicates, browsing and overwriting pictures"
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "Vitrea-win-Setup.exe",
+     "size": 214657105,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/v1.4.0/Vitrea-win-Setup.exe"
+    }
+   ]
+  },
+  {
+   "tag": "linux-v1.3.0",
+   "version": "1.3.0",
+   "test": true,
+   "date": "2026-12-26",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/linux-v1.3.0",
+   "notes": [
+    "Find duplicate images: Vitrea compares the pictures in a folder, shows the copies side by side, and moves the ones you select to the Trash after you confirm. You find it in the Extras menu.",
+    "Playlist for your music, with shuffle, repeat, and M3U files (P)",
+    "Mini player with buttons for the previous and next song (I)",
+    "Equalizer for music and videos",
+    "Many fixes for playback, PDF pages and exports"
+   ],
+   "files": [
+    {
+     "platform": "linux",
+     "kind": 0,
+     "label": "AppImage, for most distributions",
+     "name": "Vitrea-x86_64.AppImage",
+     "size": 164215288,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.3.0/Vitrea-x86_64.AppImage"
+    },
+    {
+     "platform": "linux",
+     "kind": 1,
+     "label": "DEB package, for Debian and Ubuntu",
+     "name": "vitrea_1.3.0_amd64.deb",
+     "size": 136462740,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.3.0/vitrea_1.3.0_amd64.deb"
+    }
+   ]
+  },
+  {
+   "tag": "mac-v1.3.0",
+   "version": "1.3.0",
+   "test": true,
+   "date": "2026-12-26",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/mac-v1.3.0",
+   "notes": [
+    "Find duplicate images: Vitrea compares the pictures in a folder, shows the copies side by side, and moves the ones you select to the Trash after you confirm. You find it in the Extras menu.",
+    "Playlist for your music, with shuffle, repeat, and M3U files (P)",
+    "Mini player with buttons for the previous and next song (I)",
+    "Equalizer for music and videos",
+    "Many fixes for playback, PDF pages, ZIP files and exports"
+   ],
+   "files": [
+    {
+     "platform": "mac",
+     "kind": 0,
+     "label": "Disk image for Apple silicon",
+     "name": "Vitrea-mac.dmg",
+     "size": 117545666,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/mac-v1.3.0/Vitrea-mac.dmg"
+    }
+   ]
+  },
+  {
+   "tag": "v1.3.0",
+   "version": "1.3.0",
+   "test": false,
+   "date": "2026-12-26",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/v1.3.0",
+   "notes": [
+    "Find duplicate images: Vitrea compares the pictures in a folder, shows the copies side by side, and moves the ones you select to the Recycle Bin after you confirm. You find it in the Extras menu.",
+    "Playlist for your music, with shuffle, repeat, and M3U files (P)",
+    "Mini player with buttons for the previous and next song",
+    "Equalizer for music and videos",
+    "Faster screenshots: Ctrl+Alt+S now captures the screen the moment you press it. For this, a small helper waits next to the clock while the shortcut is on.",
+    "Large photos open faster",
+    "Many fixes for playback, PDF pages, ZIP files and exports"
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "Vitrea-win-Setup.exe",
+     "size": 199435298,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/v1.3.0/Vitrea-win-Setup.exe"
+    }
+   ]
+  },
+  {
+   "tag": "linux-v1.2.0",
+   "version": "1.2.0",
+   "test": true,
+   "date": "2026-12-26",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/linux-v1.2.0",
+   "notes": [
+    "PDF pages: rotate, sort and merge pages, or save a single page as its own PDF.",
+    "Remove background from pictures and touch up the edges by hand. For this, Vitrea downloads an AI model once (115 MB), and only after you agree. Your pictures never leave your PC. It needs about 3 GB of free memory.",
+    "Shrink videos to a size you choose, for example 10 MB.",
+    "Resume videos where you stopped. You can turn this on in the settings."
+   ],
+   "files": [
+    {
+     "platform": "linux",
+     "kind": 0,
+     "label": "AppImage, for most distributions",
+     "name": "Vitrea-x86_64.AppImage",
+     "size": 164162040,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.2.0/Vitrea-x86_64.AppImage"
+    },
+    {
+     "platform": "linux",
+     "kind": 1,
+     "label": "DEB package, for Debian and Ubuntu",
+     "name": "vitrea_1.2.0_amd64.deb",
+     "size": 136443804,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.2.0/vitrea_1.2.0_amd64.deb"
+    }
+   ]
+  },
+  {
+   "tag": "mac-v1.2.0",
+   "version": "1.2.0",
+   "test": true,
+   "date": "2026-12-26",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/mac-v1.2.0",
+   "notes": [
+    "Shrink videos to a size you choose, for example under 10 MB",
+    "PDF pages: rotate, sort, merge, and save single pages (⌘E)",
+    "Remove the background of pictures, right on your Mac. The first time, Vitrea asks before it downloads the AI model (115 MB from huggingface.co). Your pictures never leave your Mac.",
+    "Quick preview with ⌥Space for the file selected in Finder, with an icon in the menu bar. Switch it on in the settings. The space bar alone still opens Apple's Quick Look.",
+    "Resume videos where you left off. Switch it on in the settings.",
+    "Arrow keys jump 5 seconds and change the volume in videos and music. Shift + left/right goes to the previous or next file."
+   ],
+   "files": [
+    {
+     "platform": "mac",
+     "kind": 0,
+     "label": "Disk image for Apple silicon",
+     "name": "Vitrea-mac.dmg",
+     "size": 117501646,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/mac-v1.2.0/Vitrea-mac.dmg"
+    }
+   ]
+  },
+  {
+   "tag": "v1.2.0",
+   "version": "1.2.0",
+   "test": false,
+   "date": "2026-12-26",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/v1.2.0",
+   "notes": [
+    "Shrink videos to a size you choose, for example under 10 MB",
+    "PDF pages: rotate, sort, merge, and save single pages (Ctrl+E)",
+    "Remove the background of pictures, right on your PC. The first time, Vitrea asks before it downloads the AI model (115 MB from huggingface.co). Your pictures never leave your PC.",
+    "Preview with the space bar in File Explorer and on the desktop, now with an icon next to the clock. Switch it on in the settings.",
+    "Resume videos where you left off. Switch it on in the settings.",
+    "Arrow keys jump 5 seconds and change the volume in videos and music. Shift + left/right goes to the previous or next file.",
+    "Small fixes"
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "Vitrea-win-Setup.exe",
+     "size": 199204070,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/v1.2.0/Vitrea-win-Setup.exe"
+    }
+   ]
+  },
+  {
+   "tag": "linux-v1.1.0",
+   "version": "1.1.0",
+   "test": true,
+   "date": "2026-12-25",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/linux-v1.1.0",
+   "notes": [
+    "Test version of Vitrea for Linux. Windows users: please take Vitrea 1.1.0."
+   ],
+   "files": [
+    {
+     "platform": "linux",
+     "kind": 0,
+     "label": "AppImage, for most distributions",
+     "name": "Vitrea-1.1.0-x86_64.AppImage",
+     "size": 164055544,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.1.0/Vitrea-1.1.0-x86_64.AppImage"
+    },
+    {
+     "platform": "linux",
+     "kind": 1,
+     "label": "DEB package, for Debian and Ubuntu",
+     "name": "vitrea_1.1.0_amd64.deb",
+     "size": 136387572,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/linux-v1.1.0/vitrea_1.1.0_amd64.deb"
+    }
+   ]
+  },
+  {
+   "tag": "mac-v1.1.0",
+   "version": "1.1.0",
+   "test": true,
+   "date": "2026-12-25",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/mac-v1.1.0",
+   "notes": [
+    "Test version for Macs with Apple silicon only (M1 or newer). It does not run on older Macs with an Intel processor. Needs macOS 14 or newer, Liquid Glass needs macOS 26."
+   ],
+   "files": [
+    {
+     "platform": "mac",
+     "kind": 0,
+     "label": "Disk image for Apple silicon",
+     "name": "Vitrea-mac.dmg",
+     "size": 117363060,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/mac-v1.1.0/Vitrea-mac.dmg"
+    }
+   ]
+  },
+  {
+   "tag": "v1.1.0",
+   "version": "1.1.0",
+   "test": false,
+   "date": "2026-12-25",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/v1.1.0",
+   "notes": [
+    "Open PDF files, turn pages, save a page as a picture",
+    "Look into ZIP files, open single files or extract them, protected against ZIP bombs",
+    "Play MIDI files and create them from recordings",
+    "Convert many pictures at once",
+    "Screenshots of an area, a window or the screen, and text recognition in pictures and PDF pages",
+    "Picture-in-picture button, guided setup as Windows default and a short tour at the first start",
+    "Test version: preview with the space bar in File Explorer (off by default, switch it on in the settings)",
+    "Many small fixes"
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "Vitrea-win-Setup.exe",
+     "size": 198803288,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/v1.1.0/Vitrea-win-Setup.exe"
+    }
+   ]
+  },
+  {
+   "tag": "v1.0.0",
+   "version": "1.0.0",
+   "test": false,
+   "date": "2026-12-25",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/v1.0.0",
+   "notes": [
+    "First release. Download Vitrea-win-Setup.exe and open it. Vitrea keeps itself up to date from now on."
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "Vitrea-win-Setup.exe",
+     "size": 168949760,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/v1.0.0/Vitrea-win-Setup.exe"
+    }
+   ]
+  }
+ ]
+}

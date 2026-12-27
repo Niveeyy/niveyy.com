@@ -10,3 +10,6 @@ _*/
 *.cmd
 *.mjs
 *.mp4
+tools
+tools/**
+README.md

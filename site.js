@@ -73,11 +73,13 @@ $("year").textContent = new Date().getFullYear();
 for (const [key, label] of [["contact", "Contact"], ["privacy", "Privacy"]]) if (FOOTER[key]) { const a = make("a", "", label); a.href = FOOTER[key]; document.querySelector(".fine").append(a); }
 
 // "Send link to my PC": the share menu of the phone, otherwise copy the link
-document.querySelectorAll("[data-send]").forEach((b) => b.addEventListener("click", async () => {
+document.addEventListener("click", async (event) => {
+  const b = event.target.closest("[data-send]");
+  if (!b) return;
   const url = new URL(b.dataset.send, local ? "https://niveyy.com/" : location.href).href;
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e.name === "AbortError") return; } }
   copyText(b, url, "Link copied");
-}));
+});
 
 // Landscape: the one you picked stays while you move between pages, otherwise the time of day decides
 let scene = Scene.now();
