@@ -14,7 +14,7 @@
   let picked = store.get("platform");
   // An app for one system only, such as an iPad app, shows that one to everybody
   const system = (product) => Object.keys(product.platforms).length === 1 ? Object.keys(product.platforms)[0] : [picked, found].find((s) => s && product.platforms[s]) || "";
-  const size = (bytes) => `${Math.round(bytes / 1048576)} MB`;
+  const size = (bytes) => bytes < 1048576 ? `${Math.round(bytes / 1024)} KB` : `${Math.round(bytes / 1048576)} MB`;
   const forName = (s) => s === "mac" ? "Mac" : Releases.NAMES[s];
   const link = (className, text, href) => { const a = make("a", className, text); a.href = href; return a; };
   const badge = (test) => make("span", test ? "badge test" : "badge", test ? "Test version" : "Stable");
@@ -42,7 +42,7 @@
       const send = make("button", "button send mobile", "Send link to my PC"); send.type = "button"; send.dataset.send = product.page; main.append(send);
       card.append(main); return card;
     }
-    const best = Releases.recommend(all, s), title = make("h3", "", `${product.name}${best ? " " + best.title : ""} for ${forName(s)}`);
+    const best = Releases.recommend(all, s), title = make("h3", "", `${product.name}${best ? " " + best.title : ""}${product.name.includes(forName(s).replace("OS", "")) ? "" : " for " + forName(s)}`);
     if (best) title.append(" ", badge(best.test));
     main.append(title, make("p", "needs", p.requires || ""));
     const actions = make("div", "actions");
@@ -55,7 +55,7 @@
       if (best.newer) main.append(make("p", "note", `Version ${best.newer} is not available for ${forName(s)} yet.`));
     } else if (p.link) actions.append(link("button", p.link.label, p.link.url)), main.append(actions);
     else main.append(make("p", "note", `There is no download for ${forName(s)} yet.`));
-    const send = make("button", "button send mobile", "Send link to my PC"); send.type = "button"; send.dataset.send = product.page; if (!p.link) actions.append(send);
+    const send = make("button", "button send mobile", "Send link to my PC"); send.type = "button"; send.dataset.send = product.page; if (!p.link && s !== "ipad") actions.append(send);
     card.append(main);
     if (p.install?.length) {
       const how = make("div", "how"), ol = make("ol"); ol.append(...p.install.map((t) => make("li", "", t)));

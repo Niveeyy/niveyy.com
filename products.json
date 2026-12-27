@@ -48,5 +48,67 @@
         ]
       }
     }
+  },
+  "vaultify": {
+    "name": "Vaultify",
+    "short": "Vaultify plays your own songs right inside your playlists, between the streamed ones.",
+    "long": "Some songs never made it to streaming: remixes, rare versions, your own edits. Vaultify plays them from your own folder, right inside your playlists. Streaming needs Spotify Premium. Unofficial fork of Spotifast, not affiliated with Spotify.",
+    "status": "available",
+    "repo": "Niveeyy/Vaultify",
+    "page": "vaultify.html",
+    "tag": "^(?:fork-)?v(\\d+(?:\\.\\d+)+)$",
+    "icon": "images/vaultify-icon.svg",
+    "hero": "images/vaultify.webp",
+    "screenshots": [
+      {"src": "images/vaultify-albums.webp", "alt": "A local album with numbered songs and its cover"},
+      {"src": "images/vaultify-artist.webp", "alt": "An artist profile with three albums made from local files"},
+      {"src": "images/vaultify-gradient.webp", "alt": "A playlist in the purple colours of the playing cover"},
+      {"src": "images/vaultify-panel.webp", "alt": "The panel beside a playlist with cover, lyrics and credits"}
+    ],
+    "platforms": {
+      "windows": {
+        "requires": "64-bit PC. Streaming needs Spotify Premium.",
+        "files": [
+          {"match": "windows-msvc\\.msi$", "label": "Windows installer"},
+          {"match": "windows-msvc\\.zip$", "label": "Portable version, ZIP"},
+          {"match": "\\.streamDeckPlugin$", "label": "Stream Deck plugin"},
+          {"match": "^spotifast-localfiles-windows\\.zip$", "label": "First test build, ZIP"}
+        ],
+        "install": [
+          "Open the installer. It is not signed, so Windows may warn you: choose “More info” and then “Run anyway”.",
+          "Create a free app in the Spotify developer dashboard with the redirect URI http://127.0.0.1:8989/login and “Web API” ticked.",
+          "Paste its Client ID into Vaultify and sign in.",
+          "Set up Spotify Soloist when asked, then choose your music folder in the settings."
+        ]
+      },
+      "mac": {
+        "requires": "Apple silicon or Intel. Experimental: nobody has tried it on a Mac yet.",
+        "files": [{"match": "macos-universal\\.dmg$", "label": "Disk image, experimental"}],
+        "install": [
+          "Open the file and drag Vaultify into Applications.",
+          "Open Vaultify once. macOS blocks it.",
+          "Open System Settings, Privacy & Security, and click “Open Anyway”."
+        ]
+      },
+      "linux": {
+        "requires": "64-bit PC (x86_64). Experimental: nobody has used it on a real desktop yet.",
+        "files": [
+          {"match": "x86_64\\.AppImage$", "label": "AppImage, experimental"},
+          {"match": "linux-gnu\\.tar\\.gz$", "label": "Archive, experimental"}
+        ],
+        "install": ["AppImage: allow the file to run as a program, then double-click it."]
+      }
+    }
+  },
+  "vaultify-ipad": {
+    "name": "Vaultify for iPad",
+    "short": "The iPad version is being made.",
+    "long": "The test app already plays your own songs from a folder and Spotify playlists. There is no public download yet.",
+    "status": "in-progress",
+    "page": "app.html?id=vaultify-ipad",
+    "screenshots": [],
+    "platforms": {
+      "ipad": {"files": []}
+    }
   }
 }

@@ -37,7 +37,7 @@
     <div class="title">
       <img src="images/vaultify-icon.svg" alt="" width="128" height="128">
       <div><h1>Vaultify <span id="version"></span></h1><p id="released"></p></div>
-      <a class="button desktop" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
+      <a class="button desktop" data-download="vaultify" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
       <button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button>
     </div>
     <img class="window" src="images/vaultify.webp" alt="Vaultify with a playlist and the floating player" width="1679" height="1048">
@@ -66,6 +66,13 @@
     <div class="grid" id="grid"></div>
   </section>
 
+  <section class="downloads ridge r4" id="download">
+    <h2>Download</h2>
+    <div data-downloads="vaultify">
+      <p>Free for Windows, with experimental builds for Mac and Linux. <a href="https://github.com/Niveeyy/Vaultify/releases">All versions on GitHub</a></p>
+    </div>
+  </section>
+
   <section class="faq ridge r6">
     <h2>Good to know</h2>
     <div>
@@ -76,7 +83,7 @@
       <details><summary>Why does Windows warn me during the installation?</summary><p>The installer is not signed, so Windows doesn’t know the publisher. If you got it from GitHub, choose “More info” and then “Run anyway”.</p></details>
       <details><summary>Is this an official Spotify app?</summary><p>No. Vaultify is an unofficial fork of <a href="https://github.com/crmne/spotifast">Spotifast</a> and has nothing to do with Spotify or the makers of Spotifast. Please report problems <a href="https://github.com/Niveeyy/Vaultify/issues">here</a>.</p></details>
       <details><summary>Is there a version for the iPad?</summary><p>It is in progress. The <a href="history.html#ipad">history</a> shows how far it is.</p></details>
-      <div class="actions"><a class="button desktop" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a><button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button><a class="textlink" href="https://github.com/Niveeyy/Vaultify">View on GitHub</a></div>
+      <div class="actions"><a class="button desktop" data-download="vaultify" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a><button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button><a class="textlink" href="#download">Other systems and older versions</a><a class="textlink" href="https://github.com/Niveeyy/Vaultify">View on GitHub</a></div>
     </div>
   </section>
 </main>
@@ -92,9 +99,11 @@
 <script src="logo.js?v=0c620d6"></script>
 <script src="scene.js?v=c590035"></script>
 <script src="history-data.js?v=d745609"></script>
-<script src="vaultify-data.js?v=149b767"></script>
+<script src="vaultify-data.js?v=8c10ad6"></script>
 <script src="site.js?v=84d60d7"></script>
 <script src="playlist.js?v=5f9415e"></script>
 <script src="vaultify.js?v=15c6784"></script>
+<script src="release-core.js?v=0a802c1"></script>
+<script src="download.js?v=55d3da2"></script>
 </body>
 </html>
