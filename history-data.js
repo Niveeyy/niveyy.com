@@ -6,6 +6,12 @@
 // Vitrea and Vaultify: the page fetches new versions from GitHub by itself.
 // An entry here wins over the text from GitHub.
 
+// The next video, shown on the home page below the newest one.
+// title and date can stay empty: the page then says "Coming soon".
+// date looks like "2026-12-31" and shows as "expected". Once that day has passed, the page leaves it out.
+// Once the video is out, add it to the list below and write: const NEXT_VIDEO = null;
+const NEXT_VIDEO = { title: "", date: "2027-01-01", text: "It’s about Rainbow Road in Mario Kart World.", image: "images/next-video.jpg" };
+
 const HISTORY = {
   youtube: [
     { title: "Mario Kart World is a $80 Album", date: "2026-12-26", note: "13 minutes", text: "How Nintendo made a soundtrack with more than 200 arrangements.", url: "https://www.youtube.com/watch?v=NPoad_bF26w", image: "images/yt-NPoad_bF26w.jpg" },

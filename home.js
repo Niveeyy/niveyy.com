@@ -19,6 +19,15 @@ addEventListener("scroll", timeOfDay, { passive: true });
   $("poster").querySelector("img").src = v.image; if (channel) $("allvideos").href = channel.url;
 }
 
+// Next video, from history-data.js
+if (NEXT_VIDEO) {
+  const v = NEXT_VIDEO, channel = LINKS.find((l) => l.name === "YouTube"), expected = v.date && new Date(v.date + "T23:59:59") >= new Date();
+  $("nexttitle").textContent = v.title || "Coming soon"; $("nexttext").textContent = v.text || "";
+  $("nextwhen").textContent = "My next video" + (expected ? ", expected " + formatDate(v.date) : v.title ? ", coming soon" : "");
+  $("upcoming").querySelector("img").src = v.image; $("upcoming").hidden = false;
+  if (channel && channel.url) $("subscribe").href = channel.url + "?sub_confirmation=1"; else $("subscribe").hidden = true;
+}
+
 // About me, from links.js. Visitors only see it once there is text.
 if (ABOUT.line || local) { const p = $("line"); p.hidden = false; p.textContent = ABOUT.line || "Your sentence goes here (links.js)"; p.classList.toggle("draft", !ABOUT.line); }
 if (ABOUT.text.length || local) { $("me").hidden = false; $("metext").append(...(ABOUT.text.length ? ABOUT.text : ["Your text goes here (links.js). Visitors don’t see this section yet."]).map((t) => make("p", ABOUT.text.length ? "" : "draft", t))); }
