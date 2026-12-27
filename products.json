@@ -105,7 +105,7 @@
     "short": "Your own songs and Spotify, on the iPad.",
     "long": "Vaultify for iPad plays your own music from a folder on the iPad, together with your Spotify playlists. It is a smaller version of Vaultify, made for touch.",
     "status": "in-progress",
-    "statusNote": "There is no public download yet. Version 0.9.1 is still being tested.",
+    "statusNote": "There is no release yet. The app is still in active development.",
     "page": "vaultify-ipad.html",
     "icon": "images/vaultify-ipad-icon.svg",
     "hero": "images/vaultify-ipad.webp",
