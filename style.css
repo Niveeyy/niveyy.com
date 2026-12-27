@@ -3,6 +3,7 @@
 :root{--ground:#1a1238;--bar:rgba(38,28,48,.9);--edge:rgba(255,255,255,.14);--ink:#fff;--hover:rgba(255,255,255,.12);--gutter:clamp(20px,5vw,88px);--over:clamp(64px,8vw,130px);--rise:clamp(54px,8vw,130px)}
 [data-scene=aurora]{--ground:#04101f;--bar:rgba(16,28,42,.9)}
 [data-scene=galaxy]{--ground:#0d0826;--bar:rgba(26,16,54,.9)}
+[data-scene=vaultify]{--ground:#17062a;--bar:rgba(42,12,56,.9)}
 [data-scene=morning]{--ground:#6d93a3;--bar:rgba(248,251,252,.94);--edge:rgba(20,50,65,.14);--ink:#12303e;--hover:rgba(20,60,80,.09)}
 
 *{box-sizing:border-box;min-width:0}
@@ -19,6 +20,7 @@ a{color:inherit}
 [data-scene=aurora] #scene{background-image:url(images/aurora.jpg)}
 [data-scene=galaxy] #scene{background-image:url(images/galaxy.jpg)}
 [data-scene=morning] #scene{background-image:url(images/morning.jpg)}
+[data-scene=vaultify] #scene{background-image:url(images/vaultify-scene.jpg);background-position:50% 50%}
 
 .start{position:relative;height:100vh;height:100svh;min-height:280px}
 .start h1{position:absolute;inset:24% 0 auto;text-align:center;font-weight:700;font-size:min(25vw,32vh);line-height:1;letter-spacing:-.02em;color:#fff3e2}

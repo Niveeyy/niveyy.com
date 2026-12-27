@@ -84,7 +84,7 @@ let scene = Scene.now();
 const memory = { get: () => { try { return sessionStorage.getItem("scene"); } catch { return null; } }, set: (v) => { try { sessionStorage.setItem("scene", v); } catch {} } };
 for (const wish of [memory.get(), location.hash.slice(1)]) if (Scene.NAMES.includes(wish)) scene = Scene.NAMES.indexOf(wish); // to try one out: index.html#galaxy
 function setScene(k, instant) {
-  scene = (k + 4) % 4;
+  scene = (k + 5) % 5;
   document.body.dataset.scene = Scene.NAMES[scene]; logoColors(Scene.NAMES[scene]); Scene.show(scene, instant);
 }
 setScene(scene, true); Scene.start(scene);
