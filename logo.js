@@ -6,6 +6,7 @@ const LOGO = {
     aurora: ["#c2ffea", "#22dcb5", "#1c74d8", "#123479"],
     galaxy: ["#f083ff", "#c321ff", "#5f1cff", "#2f0c96"],
     morning: ["#ffd8b8", "#f28a76", "#5a7f9c", "#1f4a5e"],
+    vaultify: ["#ffc2e2", "#ff3fae", "#b10f7c", "#3b2bd0"],
   },
   offset: [135, -102], // back layer relative to the front one
   alpha: [.3, .8, .92, 1],

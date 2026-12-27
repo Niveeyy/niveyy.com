@@ -1,5 +1,5 @@
 // Landscape switch
-const SCENE_TITLES = ["Evening lake", "Northern lights", "Galaxy", "Morning mist"];
+const SCENE_TITLES = ["Evening lake", "Northern lights", "Galaxy", "Morning mist", "Vaultify"];
 const label = () => { $("scenename").textContent = SCENE_TITLES[scene]; };
 label();
 Scene.turn = () => { setScene(scene + 1); label(); };
