@@ -1,0 +1,35 @@
+name: Sync releases
+on:
+  schedule:
+    - cron: "17 */3 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [products.json, release-core.js, "tools/**", .github/workflows/releases.yml]
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: releases
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read the releases
+        run: node tools/sync-releases.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Save and publish if something changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add releases.json
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update releases"
+          git pull --rebase
+          git push
+          # A push made by a workflow does not rebuild GitHub Pages by itself. Once the site is on Cloudflare this may fail
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::GitHub Pages was not rebuilt"

@@ -1,7 +1,7 @@
 const VISIBLE = 2; // so many versions stay visible, older ones fold away
 
 function entry(kind, v) {
-  const li = make("li"), h = make("h3"), url = v.url || (v.tag && `https://github.com/${REPO[kind]}/releases/tag/${v.tag}`);
+  const li = make("li"), h = make("h3"), url = v.url || (v.tag && (kind === "vitrea" ? `vitrea.html#v${v.title}` : `https://github.com/${REPO[kind]}/releases/tag/${v.tag}`));
   if (url) { const a = make("a", "", v.title); a.href = url; h.append(a); } else h.textContent = v.title;
   const rest = make("div"), line = make("p", "when");
   if (v.date) { const t = make("time", "", formatDate(v.date)); t.dateTime = v.date; line.append(t); } else line.append(v.status || "Date to follow");
