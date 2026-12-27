@@ -14,5 +14,5 @@
   $("shots").append(...shots.map((s) => { const f = make("figure"), i = make("img"); i.src = s.src; i.alt = s.alt || ""; i.loading = "lazy"; f.append(i); return f; }));
   $("more").hidden = !shots.length;
   document.querySelector("[data-downloads]").dataset.downloads = id;
-  const s = document.createElement("script"); s.src = "download.js?v=2fa42a8"; document.body.append(s);
+  const s = document.createElement("script"); s.src = "download.js?v=dca803f"; document.body.append(s);
 })();
