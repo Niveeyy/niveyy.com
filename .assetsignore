@@ -1,0 +1,12 @@
+.git
+.github
+.nojekyll
+.assetsignore
+CNAME
+wrangler.jsonc
+node_modules
+.wrangler
+_*/
+*.cmd
+*.mjs
+*.mp4
