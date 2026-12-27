@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vitrea · Nivéyy</title>
+<meta name="description" content="Vitrea zeigt Fotos, Videos und Musik, jede Datei in ihrem eigenen Fenster. Alle Trailer und der Download.">
+<meta name="theme-color" content="#1b1147">
+<link rel="canonical" href="https://niveyy.com/vitrea.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nivéyy">
+<meta property="og:title" content="Vitrea">
+<meta property="og:description" content="Fotos, Videos und Musik, jede Datei in ihrem eigenen Fenster.">
+<meta property="og:url" content="https://niveyy.com/vitrea.html">
+<meta property="og:image" content="https://niveyy.com/bilder/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-szene="galaxie" class="vseite">
+
+<nav class="leiste oben" aria-label="Seiten">
+  <a class="marke" href="index.html" aria-label="Nivéyy, Startseite" data-logo></a>
+  <a href="vitrea.html" aria-current="page">Vitrea</a>
+  <a href="verlauf.html">Verlauf</a>
+</nav>
+
+<main>
+  <section class="kino">
+    <div class="titel">
+      <img src="bilder/vitrea-icon.webp" alt="" width="128" height="128">
+      <div><h1>Vitrea <span id="version"></span></h1><p id="stand"></p></div>
+      <a class="knopf" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Für Windows laden</a>
+    </div>
+    <div class="buehne">
+    <div class="player">
+      <video id="film" playsinline preload="none"></video>
+      <button type="button" class="start-knopf" id="abspielen" aria-label="Trailer ansehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.800c0 .900 1 1.500 1.800 1l11.700-7.400c.700-.500.700-1.500 0-2L8.800 3.600C8 3.100 7 3.700 7 4.600Z"/></svg><span>Trailer ansehen</span></button>
+    </div>
+    <div class="unterzeile"><h2 id="filmtitel"></h2><p id="filmtext"></p><a class="textlink" id="voll">In voller Qualität laden</a></div>
+    </div>
+    <h2 class="weitere">Alle Trailer</h2>
+    <ul class="filme" id="filme"></ul>
+  </section>
+
+  <section class="kann">
+    <h2>Was Vitrea kann</h2>
+    <div class="raster">
+      <figure class="auf"><img src="bilder/kann-duplicates.webp" alt="" loading="lazy" width="1200" height="740"><figcaption><h3>Doppelte Bilder finden</h3><p>Kopien stehen nebeneinander, die beste Fassung zuerst. In den Papierkorb kommt nur, was du auswählst und bestätigst.</p></figcaption></figure>
+      <figure class="auf"><img src="bilder/kann-shrink.webp" alt="" loading="lazy" width="1200" height="740"><figcaption><h3>Videos verkleinern</h3><p>Zielgröße wählen, zum Beispiel 10 MB. Vitrea zeigt vorher, was herauskommt. Das Original bleibt.</p></figcaption></figure>
+      <figure class="auf"><img src="bilder/kann-playlist.webp" alt="" loading="lazy" width="1200" height="740"><figcaption><h3>Musik mit Liste und Equalizer</h3><p>Wiedergabeliste, Mini-Player und Liedtexte, die mit dem Song mitlaufen.</p></figcaption></figure>
+      <figure class="auf"><img src="bilder/kann-pdf.webp" alt="" loading="lazy" width="1200" height="740"><figcaption><h3>PDF-Seiten sortieren</h3><p>Drehen, durch Ziehen ordnen, mehrere Dateien zusammenfügen und Seiten einzeln speichern.</p></figcaption></figure>
+    </div>
+  </section>
+
+  <section class="fragen">
+    <h2>Gut zu wissen</h2>
+    <div>
+      <details open><summary>Was brauche ich?</summary><p>Windows 11 (64 Bit), Administratorrechte sind nicht nötig. Für Macs mit Apple-Chip (ab M1, macOS 14) und für Linux gibt es Testversionen.</p></details>
+      <details><summary>Warum warnt Windows beim Installieren?</summary><p>Der Installer ist noch nicht signiert, deshalb kennt Windows den Herausgeber nicht. Wenn du ihn von hier oder von GitHub hast, wähle „Weitere Informationen“ und dann „Trotzdem ausführen“.</p></details>
+      <details><summary>Was passiert mit meinen Dateien?</summary><p>Sie bleiben auf deinem PC und werden nie hochgeladen. Ein Original wird erst ersetzt, wenn du es bestätigst. Es gibt kein Konto, keine Werbung und kein Tracking.</p></details>
+      <details><summary>Wie kommen Updates?</summary><p>Von selbst. In den Einstellungen lässt sich das abschalten.</p></details>
+      <details><summary>Etwas klappt nicht?</summary><p>Melde es <a href="https://github.com/Niveeyy/Vitrea-Releases/issues">auf GitHub</a>.</p></details>
+      <div class="knoepfe"><a class="knopf" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Für Windows laden</a><a class="textlink" href="https://github.com/Niveeyy/Vitrea-Releases">Mac und Linux auf GitHub</a></div>
+    </div>
+  </section>
+</main>
+
+<script src="logo.js"></script>
+<script src="verlauf-daten.js"></script>
+<script src="trailer-daten.js"></script>
+<script src="versionen.js"></script>
+<script src="vitrea.js"></script>
+</body>
+</html>

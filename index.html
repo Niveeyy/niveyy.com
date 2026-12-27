@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nivéyy</title>
+<meta name="description" content="Apps, Videos und alle Kanäle von Nivéyy (Niveyy).">
+<meta name="theme-color" content="#1a1238">
+<link rel="canonical" href="https://niveyy.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Nivéyy">
+<meta property="og:title" content="Nivéyy">
+<meta property="og:description" content="Apps, Videos und alle Kanäle von Nivéyy.">
+<meta property="og:url" content="https://niveyy.com/">
+<meta property="og:image" content="https://niveyy.com/bilder/teilen.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="bilder/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-szene="abend">
+
+<canvas id="szene" aria-hidden="true"></canvas>
+
+<nav class="leiste oben" aria-label="Seiten">
+  <a class="marke" href="index.html" aria-label="Nivéyy, Startseite" data-logo></a>
+  <a href="vitrea.html">Vitrea</a>
+  <a href="verlauf.html">Verlauf</a>
+</nav>
+
+<header class="start" id="start">
+  <h1>Nivéyy</h1>
+  <div class="leiste motiv" role="group" aria-label="Landschaft wechseln">
+    <button type="button" id="zurueck" aria-label="Vorige Landschaft"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
+    <span id="motivname" aria-live="polite">Abend am See</span>
+    <button type="button" id="weiter" aria-label="Nächste Landschaft"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+  </div>
+  <nav class="leiste kanaele" id="kanaele" aria-label="Kanäle"></nav>
+</header>
+
+<main>
+  <section class="vitrea" id="vitrea">
+    <div class="kopf">
+      <img src="bilder/vitrea-icon.webp" alt="" width="96" height="96">
+      <h2>Vitrea</h2>
+      <p>Fotos, Videos und Musik unter Windows 11, jede Datei in ihrem eigenen Fenster. Der Inhalt füllt das Fenster, die Leisten schweben darüber und blenden sich aus. Kostenlos, ohne Konto, ohne Werbung.</p>
+      <div class="knoepfe">
+        <a class="knopf" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Für Windows laden</a>
+        <a class="textlink" href="vitrea.html">Trailer und mehr zu Vitrea</a>
+      </div>
+    </div>
+    <div class="tisch" id="tisch">
+      <img class="fenster f1 auf" src="bilder/vitrea-foto.webp" alt="Vitrea zeigt ein Foto von Sanddünen" width="1519" height="852" draggable="false">
+      <img class="fenster f2 auf" src="bilder/vitrea-video.webp" alt="Vitrea spielt ein Video mit Nordlicht" width="1519" height="852" draggable="false">
+      <img class="fenster f3 auf" src="bilder/vitrea-musik.webp" alt="Vitrea spielt ein Lied, daneben die Wiedergabeliste" width="1515" height="967" draggable="false">
+    </div>
+  </section>
+
+  <section class="vaultify" id="vaultify">
+    <div class="kopf">
+      <img src="bilder/vaultify-icon.svg" alt="" width="96" height="96">
+      <h2>Vaultify</h2>
+      <p>Manche Songs gibt es nicht im Streaming: Remixe, seltene Versionen, eigene Edits. Vaultify spielt sie mitten in deinen Playlists, zwischen den gestreamten Songs. Die ganze App nimmt dabei die Farben des Covers an.</p>
+      <div class="knoepfe">
+        <a class="knopf" href="https://github.com/Niveeyy/Vaultify/releases/latest">Neueste Version laden</a>
+        <a class="textlink" href="https://github.com/Niveeyy/Vaultify">Auf GitHub ansehen</a>
+      </div>
+      <p class="klein">Zum Streamen brauchst du Spotify Premium. Die Versionen für Mac und Linux sind noch experimentell.</p>
+      <p class="klein ipad">Inoffizieller Fork von <a href="https://github.com/crmne/spotifast">Spotifast</a>. Gehört nicht zu Spotify.</p>
+    </div>
+    <img class="fenster gross auf" src="bilder/vaultify.webp" alt="Vaultify mit einer Playlist und dem schwebenden Player" width="1679" height="1048" loading="lazy">
+  </section>
+
+  <!-- Platz für Vaultify für iPad: Icon, Text und Farben kommen noch -->
+  <section class="tablet" id="ipad">
+    <div class="kopf">
+      <h2>Vaultify für iPad</h2>
+      <p>Die Version fürs iPad ist in Arbeit. Eigene Songs aus einem Ordner und Spotify-Playlists laufen in der Test-App schon.</p>
+      <div class="knoepfe"><a class="textlink" href="verlauf.html#ipad">Zum Stand der Dinge</a></div>
+    </div>
+    <div class="geraet auf" aria-hidden="true"><div class="schirm"><img src="bilder/vaultify-icon.svg" alt="" width="128" height="128"><span>In Arbeit</span></div></div>
+  </section>
+
+  <section class="links" id="links">
+    <div class="panel">
+      <h2>Gerade neu</h2>
+      <ul id="neues"></ul>
+      <a class="fuss" href="verlauf.html">Der ganze Verlauf</a>
+    </div>
+    <div class="panel">
+      <h2>Überall sonst</h2>
+      <ul id="linkliste"></ul>
+    </div>
+  </section>
+</main>
+
+<script src="links.js"></script>
+<script src="logo.js"></script>
+<script src="verlauf-daten.js"></script>
+<script src="versionen.js"></script>
+<script src="szene.js"></script>
+<script src="seite.js"></script>
+</body>
+</html>
