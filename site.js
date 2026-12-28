@@ -108,7 +108,7 @@ const memory = { get: () => { try { return sessionStorage.getItem("scene"); } ca
 const linked = location.hash.slice(1); // a section of the page wins over a landscape of the same name
 for (const wish of [memory.get(), document.getElementById(linked) ? "" : linked, document.body.dataset.own]) if (Scene.NAMES.includes(wish)) scene = Scene.NAMES.indexOf(wish); // to try one out: index.html#galaxy
 function setScene(k, instant) {
-  scene = (k + 6) % 6;
+  scene = (k + 7) % 7;
   document.body.dataset.scene = Scene.NAMES[scene]; logoColors(Scene.NAMES[scene]); Scene.show(scene, instant);
 }
 setScene(scene, true); Scene.start(scene);

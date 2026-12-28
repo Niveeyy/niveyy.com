@@ -4,7 +4,7 @@
 window.Egg = (() => {
   const PALETTE = {
     evening: ["#ffe3a8", "#ff7d6a", "#c04fa8"], aurora: ["#c2ffea", "#35e6c2", "#4f8dff"], galaxy: ["#f7b8ff", "#c94bff", "#6a5cff"],
-    morning: ["#ffe6cc", "#f59a82", "#7fb4d6"], vaultify: ["#ffd3ea", "#ff3fae", "#7a4bff"], vitrea: ["#9befff", "#3f9bff", "#f2579a"],
+    morning: ["#ffe6cc", "#f59a82", "#7fb4d6"], vaultify: ["#ffd3ea", "#ff3fae", "#7a4bff"], vitrea: ["#9befff", "#3f9bff", "#f2579a"], tablet: ["#d9d0ff", "#8b6cff", "#ff4fb4"],
   };
   const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]; // a pentatonic scale, so any order sounds right
   const CSS = `.egg{position:fixed;inset:0;z-index:100;color:#fff;font:500 19px/1.4 Jost,Futura,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .6s;overscroll-behavior:contain}
