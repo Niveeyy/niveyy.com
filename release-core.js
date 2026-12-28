@@ -12,8 +12,8 @@ const Releases = (() => {
     const start = english.search(/\*\*New in/i);
     if (start >= 0) english = english.slice(start).replace(/^[^\n]*\n/, "");
     const changes = english.split(/\n\*\*Install\*\*/)[0];
-    const points = [...changes.matchAll(/^[-*] +(.+)$/gm)].map((m) => plain(m[1])).filter((p) => !/\.(exe|dmg|deb|AppImage)\b/.test(p));
-    return points.length ? points : [plain(changes.trim().split("\n\n")[0])].filter(Boolean);
+    const points = [...changes.matchAll(/^[-*] +(.+)$/gm)].map((m) => plain(m[1])).filter((p) => !/\.(exe|dmg|deb|AppImage)\b|Full Changelog|^https?:\/\/\S+$/.test(p));
+    return points.length ? points : [plain(changes.trim().split("\n\n")[0])].filter((p) => p && !/Full Changelog/.test(p));
   }
 
   // GitHub's answer -> the releases the website may show

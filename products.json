@@ -82,6 +82,7 @@
         ]
       },
       "mac": {
+        "experimental": true,
         "requires": "Apple silicon or Intel. Experimental: nobody has tried it on a Mac yet.",
         "files": [{"match": "macos-universal\\.dmg$", "label": "Disk image, experimental"}],
         "install": [
@@ -91,6 +92,7 @@
         ]
       },
       "linux": {
+        "experimental": true,
         "requires": "64-bit PC (x86_64). Experimental: nobody has used it on a real desktop yet.",
         "files": [
           {"match": "x86_64\\.AppImage$", "label": "AppImage, experimental"},

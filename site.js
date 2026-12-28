@@ -25,19 +25,29 @@ const local = location.protocol === "file:" || ["localhost", "127.0.0.1"].includ
 
 // Add new versions from GitHub. If that fails, the list stays as it is.
 async function addReleases(kind, done) {
-  try {
-    const answer = await fetch(`https://api.github.com/repos/${REPO[kind]}/releases?per_page=100`);
-    if (!answer.ok) return;
+  // releases.json first: it is always there. Then GitHub, for a release that is newer still
+  const add = (releases) => {
     const known = new Set(HISTORY[kind].map((v) => v.tag));
-    const fresh = (await answer.json()).filter((r) => !r.draft && !r.prerelease && /^v\d+(\.\d+)+$/.test(r.tag_name) && !known.has(r.tag_name)).map((r) => {
-      // The bold words at the start of each point are the short version: "- **Playlist** for your music"
-      const points = [...(r.body || "").matchAll(/^[-*] \*\*(.+?):?\*\*/gm)].map((m) => m[1].replace(/[`*]/g, "")).filter((p) => !/\bAI\b/.test(p)).slice(0, 5);
-      return { title: r.tag_name.slice(1).replace(/^(\d+\.\d+)\.0$/, "$1"), tag: r.tag_name, date: new Date(r.published_at).toLocaleDateString("sv-SE"), text: points.length ? points.join(", ") + "." : "" };
+    const fresh = releases.filter((r) => /^v\d+(\.\d+)+$/.test(r.tag) && !known.has(r.tag)).map((r) => {
+      const points = r.points.map((p) => p.replace(/[.,:;]+$/, "")).filter((p) => p && !/\bAI\b/.test(p)).slice(0, 5);
+      return { title: r.tag.slice(1).replace(/^(\d+\.\d+)\.0$/, "$1"), tag: r.tag, date: r.date, text: points.length ? points.join(". ") + "." : "" };
     });
     if (!fresh.length) return;
     const number = (v) => v.tag.replace(/^\D+/, "").split(".").reduce((s, n) => s * 1000 + +n, 0);
     HISTORY[kind] = [...fresh, ...HISTORY[kind]].sort((a, b) => b.date.localeCompare(a.date) || number(b) - number(a));
     done(kind);
+  };
+  const json = async (url) => { const a = await fetch(url); if (!a.ok) throw new Error(a.status); return a.json(); };
+  try {
+    // The first sentence of each note is its short version
+    add(((await json("releases.json"))[kind] || []).filter((r) => !r.test).map((r) => ({ tag: r.tag, date: r.date, points: r.notes.slice(0, 4).map((n) => n.split(/(?<=[.!?]) /)[0]) })));
+  } catch {}
+  try {
+    // The bold words at the start of each point are the short version: "- **Playlist** for your music"
+    add((await json(`https://api.github.com/repos/${REPO[kind]}/releases?per_page=100`)).filter((r) => !r.draft && !r.prerelease).map((r) => ({
+      tag: r.tag_name, date: new Date(r.published_at).toLocaleDateString("sv-SE"),
+      points: [...(r.body || "").matchAll(/^[-*] \*\*(.+?):?\*\*/gm)].map((m) => m[1].replace(/[`*]/g, "")),
+    })));
   } catch {}
 }
 
@@ -56,6 +66,16 @@ async function copyText(el, text, message) {
   catch { const t = make("textarea"); t.value = text; document.body.append(t); t.select(); ok = document.execCommand("copy"); t.remove(); }
   el.dataset.message = ok ? message : text; status.textContent = el.dataset.message;
   clearTimeout(el.timer); el.timer = setTimeout(() => { delete el.dataset.message; }, 2200);
+}
+
+// Keyboard: jump past the menu
+{
+  const main = document.querySelector("main");
+  if (main) {
+    const skip = make("a", "skip", "Skip to content"); skip.href = "#content"; main.id ||= "content"; main.tabIndex = -1;
+    skip.addEventListener("click", (e) => { e.preventDefault(); main.focus({ preventScroll: true }); main.scrollIntoView(); });
+    document.body.prepend(skip);
+  }
 }
 
 // Channels from links.js
@@ -113,4 +133,15 @@ if ($("film")) {
   play.addEventListener("click", () => film.play().catch(() => {}));
   film.addEventListener("play", () => { play.hidden = true; film.controls = true; });
   film.addEventListener("ended", () => { play.hidden = false; });
+  // The video cannot be loaded: say so, offer it directly and keep the button for another try
+  let failed;
+  const forget = () => { failed?.remove(); failed = null; };
+  film.addEventListener("error", () => {
+    if (failed || !film.getAttribute("src")) return;
+    play.hidden = false; film.controls = false;
+    failed = make("p", "filmfail", "The video did not load. "); const a = make("a", "", "Open it directly"); a.href = film.src; failed.append(a);
+    failed.setAttribute("role", "alert"); film.parentElement.after(failed);
+  });
+  play.addEventListener("click", () => { if (film.error) { forget(); film.load(); film.play().catch(() => {}); } });
+  film.addEventListener("loadstart", forget);
 }

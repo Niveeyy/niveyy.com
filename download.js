@@ -43,7 +43,7 @@
       card.append(main); return card;
     }
     const best = Releases.recommend(all, s), title = make("h3", "", `${product.name}${best ? " " + best.title : ""}${product.name.includes(Releases.NAMES[s].replace("OS", "")) ? "" : " for " + forName(s)}`);
-    if (best) title.append(" ", badge(best.test));
+    if (best) title.append(" ", p.experimental ? make("span", "badge test", "Experimental") : badge(best.test));
     main.append(title, make("p", "needs", p.requires || ""));
     const actions = make("div", "actions"), only = s === "ipad" ? "" : " desktop"; // an iPad counts as handheld
     if (best) {
