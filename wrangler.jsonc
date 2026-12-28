@@ -2,8 +2,8 @@
   "name": "niveyy-website",
   "compatibility_date": "2026-12-01",
   "routes": [
-    { "pattern": "niveyy.com", "custom_domain": true },
-    { "pattern": "www.niveyy.com", "custom_domain": true }
+    { "pattern": "niveyy.com/*", "zone_name": "niveyy.com" },
+    { "pattern": "www.niveyy.com/*", "zone_name": "niveyy.com" }
   ],
   "workers_dev": true,
   "preview_urls": false,
