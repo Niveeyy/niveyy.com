@@ -18,9 +18,10 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=02f4e7c">
+<link rel="stylesheet" href="vaultify.css?v=d7da902">
 <script src="device.js?v=e742b86"></script>
 </head>
-<body data-scene="evening" class="mpage">
+<body data-scene="vaultify" data-own="vaultify" class="mpage solo">
 
 <canvas id="scene" aria-hidden="true"></canvas>
 
@@ -33,30 +34,32 @@
   <a class="lock" href="https://niveyy-privat.niveyy.workers.dev" rel="nofollow" aria-label="Private area" title="Private area"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg></a>
 </nav>
 
-<main>
-  <section class="hero lead">
-    <div class="about">
-      <div class="title">
-        <img src="images/vaultify-icon.svg" alt="" width="128" height="128">
-        <h1>Vaultify</h1>
-      </div>
-      <p class="pitch">A small player for the music you stream and the music you make. Your own songs play right inside your playlists.</p>
-      <div class="actions">
-        <a class="button desktop" data-download="vaultify" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
-        <button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button>
-        <a class="textlink" href="#download">Other systems and older versions</a>
-      </div>
-      <p class="facts"><span>Version <b id="version"></b></span><span id="released"></span><span>Free</span><span>Streaming needs Spotify Premium</span></p>
+<header class="start" id="start">
+  <div class="hail">
+    <div class="name">
+      <h1><img src="images/vaultify-icon.svg" alt="" width="128" height="128">Vaultify <span id="version"></span></h1>
+      <p>Your streamed songs and your own, in the same playlists.</p>
+      <p class="facts"><span id="released"></span><span>Free</span><span>Streaming needs Spotify Premium</span></p>
     </div>
-    <div class="player" id="trailer">
+    <a class="textlink" href="#trailer">Watch the trailer</a>
+    <a class="button desktop" data-download="vaultify" href="https://github.com/Niveeyy/Vaultify/releases/latest">Download the latest version</a>
+    <button type="button" class="button send mobile" data-send="vaultify.html">Send link to my PC</button>
+  </div>
+</header>
+
+<main>
+  <section class="screening ridge r1" id="trailer">
+    <h2 class="reveal">The trailer</h2>
+    <div class="player reveal">
       <!-- The video file is in the public repository Vitrea-Releases, branch gh-pages, folder "trailers" -->
       <video id="film" playsinline preload="none" poster="trailers/vaultify-trailer.jpg" src="https://niveeyy.github.io/Vitrea-Releases/trailers/vaultify-trailer.mp4"></video>
       <button type="button" class="play" id="play" aria-label="Watch the trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.500 1.800 1l11.700-7.400c.7-.5.7-1.500 0-2L8.800 3.600C8 3.100 7 3.700 7 4.600Z"/></svg><span>Watch the trailer</span></button>
     </div>
+    <nav class="jump reveal" aria-label="On this page"><a href="#features">What it can do</a><a href="#download">Download</a><a href="#questions">Good to know</a></nav>
   </section>
 
   <section class="between ridge r4">
-    <div class="intro">
+    <div class="intro reveal">
       <h2>Your songs, right where they belong</h2>
       <p>Some songs never made it to streaming, so they sit greyed out in your playlists. Vaultify plays them from your own folder and switches between streamed and local songs by itself.</p>
     </div>
@@ -73,23 +76,24 @@
   </section>
 
   <!-- Features, filled from vaultify-data.js -->
-  <section class="features pink ridge r5">
-    <h2>What Vaultify can do</h2>
-    <div class="tour">
+  <section class="features pink ridge r5" id="features">
+    <h2 class="reveal">What Vaultify can do</h2>
+    <div class="tour reveal">
       <div class="show" id="show" aria-hidden="true"></div>
       <div class="points" id="grid"></div>
     </div>
   </section>
 
   <section class="downloads ridge r4" id="download">
-    <h2>Download</h2>
+    <h2 class="reveal">Download</h2>
     <div data-downloads="vaultify">
       <p>Free for Windows, with experimental builds for Mac and Linux. <a href="https://github.com/Niveeyy/Vaultify/releases">All versions on GitHub</a></p>
     </div>
+    <button type="button" class="older-toggle" id="older" aria-expanded="false" hidden>Show older versions</button>
   </section>
 
-  <section class="faq ridge r6">
-    <h2>Good to know</h2>
+  <section class="faq ridge r6" id="questions">
+    <h2 class="reveal">Good to know</h2>
     <div>
       <details open><summary>What do I need?</summary><p>A Windows PC. To stream you also need Spotify Premium and your own free app in the Spotify developer dashboard. The <a href="https://github.com/Niveeyy/Vaultify#readme">guide on GitHub</a> shows every step.</p></details>
       <details><summary>Does it work on Mac and Linux?</summary><p>There are builds for both. They are experimental and nobody has tried them by hand yet.</p></details>
@@ -117,7 +121,7 @@
 <script src="vaultify-data.js?v=1b56e9b"></script>
 <script src="site.js?v=7d84c33"></script>
 <script src="playlist.js?v=5f9415e"></script>
-<script src="vaultify.js?v=bb2879d"></script>
+<script src="vaultify.js?v=9c3ccab"></script>
 <script src="release-core.js?v=0a802c1"></script>
 <script src="download.js?v=f9318aa"></script>
 </body>

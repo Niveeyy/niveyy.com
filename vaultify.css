@@ -1,0 +1,33 @@
+/* Vaultify page: its own landscape with the name on the water, then the trailer on a stage of its own */
+.solo .hail .name h1{display:flex;align-items:center;gap:.24em}
+.solo .hail h1 img{width:.92em;height:auto;filter:drop-shadow(0 10px 24px rgba(20,0,35,.45))}
+.solo .hail h1 span{font-weight:400;opacity:.85}
+.solo .hail .button{color:#6d0550}
+.solo .hail .facts{gap:2px 20px;margin-top:6px;font-size:16px}
+.solo .hail>*{animation:rise .7s .15s cubic-bezier(.2,.8,.2,1) backwards}
+.solo .hail>.textlink{animation-delay:.25s}.solo .hail>.button{animation-delay:.32s}
+@keyframes rise{from{opacity:0;translate:0 16px}}
+
+.screening{--stage:min(100%,960px,118vh);display:grid;grid-template-columns:var(--stage);justify-content:center;background:#33082d;scroll-margin-top:24px}
+.mpage.solo main>.screening{padding-top:clamp(40px,4.5vw,72px)}
+.screening h2{margin-bottom:22px;font-weight:700;font-size:clamp(32px,3.2vw,46px);line-height:1;letter-spacing:-.02em;text-align:center}
+.screening .player{box-shadow:0 0 0 1px rgba(255,255,255,.16),0 30px 80px rgba(0,0,0,.5),0 0 120px rgba(214,32,150,.32)}
+.screening .play{color:#6d0550}
+.jump{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
+.jump a{padding:9px 18px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:17px;font-weight:500;text-decoration:none;transition:background .2s}
+.jump a:hover{background:rgba(255,255,255,.12)}
+.solo .between{background:#4a0d44}
+.solo main>section[id]{scroll-margin-top:16px}
+.solo main>section#trailer{scroll-margin-top:24px}
+
+/* The picture settles in when another point is picked */
+.solo .show>*{scale:1.035;transition:opacity .4s,scale .7s cubic-bezier(.2,.8,.2,1)}
+.solo .show>.on{scale:1}
+
+/* Only the newest versions, the rest on request. A version that is opened, for example by a link, always shows */
+.solo #download:not(.all) .release:nth-child(n+3):not([open]){display:none}
+.older-toggle{margin-top:18px;padding:11px 20px;border:1px solid rgba(255,255,255,.35);border-radius:10px;background:none;color:inherit;font:inherit;font-size:17px;font-weight:500;cursor:pointer}
+.older-toggle:hover{background:rgba(255,255,255,.1)}
+.older-toggle[hidden]{display:none}
+
+@media(max-width:620px){.solo .hail{gap:10px 18px}.solo .hail .facts{display:none}.solo .hail .name{flex-basis:100%}}

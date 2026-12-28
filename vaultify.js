@@ -12,3 +12,11 @@ const choose = (n) => { points.forEach((e, i) => e.setAttribute("aria-pressed", 
 points.forEach((e, i) => { e.addEventListener("click", () => choose(i)); e.addEventListener("pointerenter", (m) => { if (m.pointerType === "mouse") choose(i); }); });
 $("show").append(...views); $("grid").append(...points); choose(0);
 revealAll();
+
+// Older versions stay folded away. download.js draws the list later and may draw it again
+const older = $("older"), downloads = $("download");
+new MutationObserver(() => { older.hidden = downloads.querySelectorAll(".release").length <= 2; }).observe(downloads, { childList: true, subtree: true });
+older.addEventListener("click", () => {
+  const all = downloads.classList.toggle("all");
+  older.setAttribute("aria-expanded", all); older.textContent = all ? "Hide older versions" : "Show older versions";
+});
