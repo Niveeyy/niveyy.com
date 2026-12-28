@@ -554,9 +554,7 @@
    "test": false,
    "date": "2026-12-24",
    "url": "https://github.com/Niveeyy/Vaultify/releases/tag/v0.18.100",
-   "notes": [
-    "Full Changelog: https://github.com/Niveeyy/spotifast/compare/fork-v0.1...v0.18.100"
-   ],
+   "notes": [],
    "files": [
     {
      "platform": "windows",
