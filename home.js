@@ -6,7 +6,7 @@ label();
 
 // Further down it is one time of day later. The switch happens while the landscape is covered.
 let later = false;
-function timeOfDay() { const now = scrollY > Scene.middle(); if (now !== later) { later = now; setScene(scene + (now ? 1 : -1), true); label(); } }
+function timeOfDay() { const now = scrollY > Scene.middle(); if (now !== later) { later = now; if (scene < 4) { setScene((scene + (now ? 1 : 3)) % 4, true); label(); } } }
 addEventListener("scroll", timeOfDay, { passive: true });
 
 // Newest video
