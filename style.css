@@ -14,7 +14,10 @@ body{margin:0;background:var(--ground);color:#fff;font:400 19px/1.5 Jost,Futura,
 h1,h2,p,ul{margin:0;padding:0}
 img{display:block;max-width:100%;height:auto}
 a{color:inherit}
-:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #17123a} /* two tones, seen on light and dark */
+[hidden]{display:none!important}
+.skip{position:fixed;left:12px;top:-80px;z-index:50;padding:10px 16px;border-radius:10px;background:#fff;color:#17123a;font-weight:600}.skip:focus{top:12px}
+main:focus{outline:0;box-shadow:none}
 
 /* Landscape: fixed behind the whole page */
 #scene{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;background:url(images/evening.jpg) 60% 50%/cover}
@@ -26,7 +29,7 @@ a{color:inherit}
 
 .start{position:relative;height:100vh;height:100svh;min-height:280px}
 .start h1{position:absolute;inset:24% 0 auto;text-align:center;font-weight:700;font-size:min(25vw,32vh);line-height:1;letter-spacing:-.02em;color:#fff3e2}
-[data-scene=morning] h1{color:#17394d}
+[data-scene=morning] .start h1{color:#17394d}
 .start h1{animation:late .4s 1.2s both}@keyframes late{from{opacity:0}} /* only seen if the landscape cannot be drawn */
 .live .start h1{color:transparent;pointer-events:none;user-select:none}
 
@@ -262,6 +265,7 @@ main>.cinema,main>.hero{padding-top:112px}
 @media(min-width:1100px){.stage{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,1.2fr);gap:36px;align-items:end}.caption{display:block;margin:0}.caption .textlink{display:inline-block;margin-top:14px}main>.cinema,main>.hero{padding-top:88px}.title{margin-bottom:26px}}
 .more{margin:56px 0 18px;font-weight:700;font-size:26px}
 .films{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px;list-style:none}
+@media(min-width:1000px){.films{grid-template-columns:repeat(3,minmax(0,1fr))}} /* six trailers, no lonely one */
 .films button,.films div{display:block;width:100%;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
 .films button{cursor:pointer}
 .frame{position:relative;display:grid;place-items:center;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#2a1d63}
@@ -271,6 +275,7 @@ button:hover .frame img,.preview:hover img{transform:scale(1.04)}
 [aria-pressed=true] .frame{outline:3px solid #fff;outline-offset:3px}
 .films b{display:block;margin-top:12px;font-weight:600;font-size:20px}
 .films small{font-size:17px;opacity:.82}
+.filmfail{margin-top:12px;font-size:17px}
 .features{background:#bfe3f2;color:#17123a}.pink{background:#f3d3ea;color:#2b0726}
 .shot{display:grid;place-items:center;aspect-ratio:16/10;border-radius:12px}
 .features>h2,.faq>h2{font-weight:700;font-size:clamp(44px,6vw,88px);line-height:1;letter-spacing:-.02em}
@@ -344,6 +349,9 @@ main>.project{padding-right:calc(var(--gutter) + 96px)}
   .rail{top:auto;bottom:max(12px,env(safe-area-inset-bottom));right:auto;left:50%;transform:translateX(-50%);flex-direction:row}
   .bar.rail a{width:76px;height:58px}.rail svg,.rail img{width:26px;height:26px}
   .down .top{translate:0 calc(-100% - 40px)}
+  .down .rail{translate:0 calc(100% + 40px)}
+  .rail:focus-within{translate:none}
+  .history .project{scroll-padding-bottom:90px}
 }
 @media(max-width:480px){
   .bar.channels{gap:0;width:max-content;max-width:calc(100vw - 20px)}
@@ -367,7 +375,7 @@ main>.project{padding-right:calc(var(--gutter) + 96px)}
   .bar.rail a{height:58px;width:72px;font-size:14px}.rail svg,.rail img{width:24px;height:24px}
 }
 @view-transition{navigation:auto}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}@view-transition{navigation:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}@view-transition{navigation:none}}
 
 /* Mountain silhouettes between the sections */
 :root{
@@ -393,6 +401,7 @@ main>.project{padding-right:calc(var(--gutter) + 96px)}
 .get{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px 6vw;padding:clamp(22px,3.4vw,48px);border-radius:18px;background:#fff;color:#1b1147;box-shadow:0 40px 90px rgba(10,4,30,.4)}
 .get>div:only-child{grid-column:1/-1}
 .get h3{margin:0;font-weight:700;font-size:clamp(30px,3.4vw,50px);line-height:1.06;letter-spacing:-.015em;text-wrap:balance}
+.get h3+p{margin-top:12px}
 .get h4{margin:0 0 10px;font-size:19px}
 .get .needs{margin-top:10px}
 .get .button{background:#1b1147;color:#fff}.get button.button{font-size:19px}
