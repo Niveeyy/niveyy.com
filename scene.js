@@ -1,7 +1,7 @@
-// Six landscapes, drawn live on the graphics card. Evening and aurora come from Vitrea.
+// Seven landscapes, drawn live on the graphics card. Evening and aurora come from Vitrea.
 // The name stands between the mountain ranges, so the water reflects it by itself.
 const Scene = (() => {
-  const NAMES = ["evening", "aurora", "galaxy", "morning", "vaultify", "vitrea"];
+  const NAMES = ["evening", "aurora", "galaxy", "morning", "vaultify", "vitrea", "tablet"];
   const canvas = document.getElementById("scene");
   const WORD = document.querySelector("#start > h1")?.textContent || "";
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -95,7 +95,7 @@ vec3 side(float s,vec3 l,vec3 m,vec3 r){return s<.5?mix(l,m,S(s*2.)):mix(m,r,S(s
 vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
   if(parts==0&&uv.y<ab)return c;
   float x=uv.x*G.x/G.y+x0,halo=0.,lit=0.;vec2 p=vec2(uv.x,(uv.y-ab)/.75);vec4 w=vec4(0.);
-  vec3 th=kind==0?vec3(1.,.7,.4):kind==1?vec3(.35,1.,.78):kind==2?vec3(.85,.55,1.):kind==3?vec3(1.,.9,.72):vec3(1.,.42,.76);
+  vec3 th=kind==0?vec3(1.,.7,.4):kind==1?vec3(.35,1.,.78):kind==2?vec3(.85,.55,1.):kind==3?vec3(1.,.9,.72):kind==6?vec3(.68,.56,1.):vec3(1.,.42,.76);
   if(parts>0){ // the letters are moving: every one has its own position, angle, size and light
     vec2 q=p*W,size=vec2(textureSize(atlas,0));float glow=0.;
     for(int i=0;i<parts;i++){float cs=cos(move[i].z),sn=sin(move[i].z);vec2 v=q-shape[i].xy-move[i].xy;v=vec2(cs*v.x+sn*v.y,cs*v.y-sn*v.x)/shape[i].zw;if(abs(v.x)>box[i].z||abs(v.y)>box[i].w)continue;
@@ -127,6 +127,9 @@ vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
   }else if(kind==5){
     float k=(x-x0)*G.y/G.x,b=k+(.5-y)*.5-(fract(t/9.)*2.4-.7),l=exp(-b*b*60.);vec3 a=side(S((k-.5)*1.5+.5),C(0x22E0F5),C(0xC58CFF),C(0xFFB057));
     n=mix(n,a*1.15,S((y-.38)/.17)*.6*amt);n+=a*(l*.5*amt);c+=a*(halo*(.1+.3*l)*amt);
+  }else if(kind==6){
+    float k=(x-x0)*G.y/G.x,b=k+(y-.4)*.6-(fract(t/8.)*2.4-.7),l=exp(-b*b*70.);vec3 a=mix(C(0x9DB2FF),C(0xFF7AC8),S((k-.5)*1.6+.5));
+    n=mix(n,a*1.15,S((y-.38)/.18)*.55*amt);n+=a*(l*.5*amt);c+=a*(halo*(.12+.3*l)*amt);
   }else{
     float i=floor(x*30.),l=S((y-.44+.2*(.5+.5*sin(t*(.9+.6*H(int(i)+200,3))+H(int(i)+200,9)*6.28)))*7.);
     n=mix(n,mix(C(0xFF9AD6),C(0xFF3FAE),S((y-.36)/.2)),l*.55*amt);c+=vec3(1.,.36,.72)*(halo*.2*amt);
@@ -264,9 +267,39 @@ vec3 vitrea(float x,float y,vec2 uv){
       vec3 m1=side(s,C(0x3C86CC),C(0x7A52C8),C(0xC2568E)),m2=side(s,C(0x1C3F8C),C(0x43247F),C(0x6C2360)),m=q<.45?R(q,0.,m1,.45,m2):R(q,.45,m2,1.,C(0x0A0A24));
       c=mix(m,side(s,C(0x7FE9F7),C(0xD9A6FF),C(0xFFBE94)),S((y-o)/.13)*(1.-q)*.6);c+=side(s,C(0x22C0F5),C(0xB45CFF),C(0xFF8060))*(.16*(1.-q)*exp(-d*3.));c=mix(before,c,edge);}}
   return c;}
+// Vaultify for iPad: a tablet of glass floats over the lake, the five bars of the icon play on it and the sound goes out in rings
+float slab(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+vec3 tablet(float x,float y,vec2 uv){
+  float mx=x0+G.x/G.y*.5,a=x-mx,size=min(1.,G.x/G.y*1.7),bob=.01*sin(t*.6);
+  vec3 c=y<.2?R(y,0.,C(0x070519),.2,C(0x17104A)):y<.38?R(y,.2,C(0x17104A),.38,C(0x3B22A0)):y<.5?R(y,.38,C(0x3B22A0),.5,C(0x8A35B8)):R(y,.5,C(0x8A35B8),.63,C(0xFF6FB4));
+  float cl=F(x*1.4+t*.012+90.,y*8.+t*.005,6);c=mix(c,y<.36?R(y,0.,C(0x1C1868),.36,C(0x7B4FE0)):R(y,.36,C(0x7B4FE0),.6,C(0xFFB0CC)),S((cl-.5)*3.3)*.55*S((y-.05)*5.));
+  c+=stars(x,y,.88)*S((.34-y)*4.5)*vec3(.88,.9,1.);
+  vec2 p=vec2(a,y-.29-(1.-size)*.1-bob)/size;float tilt=-.035;p=vec2(p.x+p.y*tilt,p.y-p.x*tilt);
+  float d=slab(p,vec2(.232,.164),.028),aa=.0015/size,ring=length(vec2(a,(y-.29)*1.15));
+  c+=mix(C(0x6C7CFF),C(0xFF4FB4),S(a*1.6+.5))*(.5*exp(-max(d,0.)*13.)+.22*exp(-ring*3.4));
+  float w=fract(ring*7.-t*.22);c+=mix(C(0x8FA4FF),C(0xFF86CC),S(a*1.2+.5))*(exp(-pow((w-.5)*11.,2.))*.17*S((ring-.24)*9.)*(1.-S((ring-.55)*2.2)));
+  if(d<aa){
+    float body=1.-smoothstep(-aa,aa,d),sd=slab(p,vec2(.214,.146),.014),scr=1.-smoothstep(-aa,aa,sd);
+    vec3 m=C(0x0B0618)+C(0x8E7BD8)*(.7*exp(-abs(d+.0022)*700.));
+    vec3 s=mix(C(0x4A2CE0),C(0x14082E),S((p.x+p.y*1.4+.25)*1.9));
+    s=mix(s,C(0xF0149A),.85*exp(-length(p-vec2(.2,.13))*6.5));s+=C(0x9DB2FF)*(.4*exp(-length(p-vec2(-.19,-.13))*9.));
+    float u=p.x/.05,i=floor(u+.5);
+    if(vee>0.&&abs(i)<2.5){
+      float q=abs(i),top_=q>1.5?-.098:q>.5?-.055:-.004,len=q>1.5?.092:q>.5?.106:.112,
+        beat=1.+.14*sin(t*(2.1+.37*i)+i*1.9)*sin(t*.9+i),mid=top_+len*.5;
+      vec2 v=vec2((u-i)*.05,p.y-mid+.006);float bd=slab(v,vec2(.0185,len*.5*beat),.0184),on=1.-smoothstep(-aa,aa,bd);
+      s+=C(0xFF8FD8)*(.3*exp(-max(bd,0.)*75.)*(1.-on));
+      s=mix(s,mix(C(0xFFFFFF),C(0xFFC4E6),S((p.y+.1)*4.5)),on);}
+    float sh=p.x+p.y*.7-(fract(t/9.)*2.2-1.1);s+=vec3(.16*exp(-sh*sh*260.)+.05*S((-p.y-p.x*.5-.06)*30.));
+    s+=vec3(.55)*(1.-smoothstep(-aa,aa,length(p-vec2(0.,.155))-.003));
+    c=mix(c,mix(m,s,scr),body);}
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0xFBF8FF)*1.35,C(0xEBDDFF)*1.25);
+    float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.25?R(q,0.,C(0x8E5CCB),.25,C(0x6840AE)):q<.55?R(q,.25,C(0x6840AE),.55,C(0x34207A)):R(q,.55,C(0x34207A),1.,C(0x0B0722));
+      c=mix(m,mix(C(0xA9B4FF),C(0xFF92C8),S(a*1.3+.5)),S((y-o)/.12)*(1.-q)*.65*exp(-abs(a)*.7));c+=C(0x7A5CFF)*(.14*(1.-q)*exp(-ring*3.));c=mix(before,c,edge);}}
+  return c;}
 void main(){float y=1.-gl_FragCoord.y/G.y,x=gl_FragCoord.x/G.y+x0;vec2 uv=vec2(gl_FragCoord.x/G.x,y);
   if(y>.68){o=vec4(0,0,0,1);return;}
-  vec3 c=${["dusk", "aurora", "galaxy", "morning", "vault", "vitrea"][k]}(x,y,uv);
+  vec3 c=${["dusk", "aurora", "galaxy", "morning", "vault", "vitrea", "tablet"][k]}(x,y,uv);
   c=mix(c,.8+.2*(1.-exp(-(c-.8)/.2)),step(.8,c));o=vec4(c+(H(int(gl_FragCoord.x),int(gl_FragCoord.y))-.5)/160.,1);}`;
   // Pass 2: water, darker edges, crossfade
   const WATER = HEAD + `
@@ -278,14 +311,14 @@ vec3 frame(sampler2D s,int k){float y=1.-gl_FragCoord.y/G.y,X=gl_FragCoord.x/G.x
   // the water answers to the pointer
   if(M.y>sh&&mf>.01){vec2 e=vec2(x-M.x,(y-M.y)*(2.6-1.2*z));float d=length(e);w+=sin(d*130.-t*7.)*exp(-d*17.)*.009*mf;}
   vec3 c=texture(s,vec2(X+w*.35*G.y/G.x,1.-clamp(sh-(y-sh)*1.55+w,0.,.664))).rgb;
-  c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.05,.03,.15):k==3?vec3(.42,.56,.63):k==4?vec3(.085,.02,.13):vec3(.035,.035,.14),.18+.42*z);// glitter below the light
+  c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.05,.03,.15):k==3?vec3(.42,.56,.63):k==4?vec3(.085,.02,.13):k==5?vec3(.035,.035,.14):vec3(.05,.03,.16),.18+.42*z);// glitter below the light
   float lx=k==0?1.06:k==3?1.04:k==2?x0+G.x/G.y*.73:x0+G.x/G.y*.5;
   if(abs(x-lx)<.45){float gn=N(x*170.+sin(p*3.+t)*.6,p*46.+t*1.1),tw=gn>.77?S((gn-.77)*7.)*S((N(x*37.-t*.7,p*11.+t*.4)-.45)*4.):0.;
     c+=(k==0?vec3(1,.82,.6):k==1?vec3(.65,1,.88):k==3?vec3(1,.96,.9):vec3(1,.8,1))*tw*max(0.,exp(-abs(x-lx)*5.5)-.084)*S(z*7.)*.46;}
-  return c+(k==0?vec3(1,.784,.565):k==1?vec3(.612,1,.878):k==2?vec3(.95,.65,1):k==3?vec3(1,.93,.86):k==4?vec3(1,.6,.84):vec3(.82,.8,1))*(.1*S((w/am-.12)*5.)*(1.-z));}
+  return c+(k==0?vec3(1,.784,.565):k==1?vec3(.612,1,.878):k==2?vec3(.95,.65,1):k==3?vec3(1,.93,.86):k==4?vec3(1,.6,.84):k==5?vec3(.82,.8,1):vec3(.72,.66,1))*(.1*S((w/am-.12)*5.)*(1.-z));}
 // Particles in front of everything, in three depths: fireflies, ice, stardust, pollen. They give way to the pointer
 vec3 motes(float x,float y){vec3 s=vec3(0.);
-  vec3 col=kind==0?vec3(1.,.8,.45):kind==1?vec3(.7,1.,.92):kind==2?vec3(.82,.72,1.):kind==3?vec3(1.,.97,.86):kind==4?vec3(1.,.55,.82):vec3(.66,.86,1.);
+  vec3 col=kind==0?vec3(1.,.8,.45):kind==1?vec3(.7,1.,.92):kind==2?vec3(.82,.72,1.):kind==3?vec3(1.,.97,.86):kind==4?vec3(1.,.55,.82):kind==5?vec3(.66,.86,1.):vec3(.78,.7,1.);
   vec2 vel=kind==0?vec2(.006,-.008):kind==1?vec2(.006,.022):kind==2?vec2(.008,-.004):kind==3?vec2(.018,-.004):vec2(.003,-.018);
   vec2 away=vec2(x,y)-M;away=mf>.01?away*(.05*mf*exp(-dot(away,away)*55.)/(length(away)+.02)):vec2(0.);
   for(int l=0;l<3;l++){float f=float(l),g=l==0?5.:l==1?9.:16.,near=1.-f*.33;
@@ -406,6 +439,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     (x, k) => { const q = k / 5; return .565 + .021 * k - (.2 - .13 * q) * crest(x * (.9 + .3 * k) + 4.3 * k + 23.2, k + 61) - trees(x, k); },
     (x, k) => { const q = k / 5, m = Math.abs(x - 1.166); return .612 + .011 * k - (.19 - .1 * q) * crest(x * (1.05 + .36 * k) + 7.7 * k + 33.1, k + 81) * (.42 + .58 * Math.min(1, m * 1.5)) - (k === 1 ? .03 * Math.exp(-((x - .3) ** 2) * 30) : 0); },
     (x, k) => { const q = k / 5, m = Math.abs(x - 1.166); return .613 + .011 * k - (.21 - .12 * q) * crest(x * (1.1 + .34 * k) + 6.1 * k + 52.7, k + 103) * (.34 + .66 * Math.min(1, m * 1.35)); },
+    (x, k) => { const q = k / 5, m = Math.abs(x - 1.166); return .61 + .012 * k - (.2 - .115 * q) * crest(x * (1.05 + .35 * k) + 5.9 * k + 71.3, k + 127) * (.3 + .7 * Math.min(1, m * 1.25)); },
   ];
 
   let wanted = 0, B = 0, Hh = 0, x0 = 0, span = [0, 1], aspect = 0, quality = 1, shrink = false, built = [];
@@ -598,7 +632,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   // Hidden show: the logo ducks and shoots into the sky, then egg.js takes over. It comes back with a splash
   const splash = (x, y) => rings.set([x0 + B / Hh * x, y, time], ringIndex++ % 4 * 3);
   let show2 = null, away = false;
-  const fetchShow = () => show2 ??= new Promise((done, fail) => { const s = document.createElement("script"); s.src = "egg.js?v=b1d5cca"; s.onload = () => done(window.Egg); s.onerror = () => { show2 = null; s.remove(); fail(); }; document.head.append(s); });
+  const fetchShow = () => show2 ??= new Promise((done, fail) => { const s = document.createElement("script"); s.src = "egg.js?v=4d228ec"; s.onload = () => done(window.Egg); s.onerror = () => { show2 = null; s.remove(); fail(); }; document.head.append(s); });
   function takeOff(dt) {
     egg += dt;
     if (egg < .5) return .05 * Math.sin(egg / .5 * Math.PI / 2);
@@ -671,7 +705,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
       frame(began); document.documentElement.classList.add("live"); run(true);
       addEventListener("resize", () => { measure(); resize(); single(); });
       // Prepare the other landscapes in quiet moments, so switching does not stutter
-      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2, 4, 5].map((n) => (k + n) % 6);
+      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2, 4, 5, 6].map((n) => (k + n) % 7);
       const prepare = async () => { if (rest.length) { const n = rest.shift(); ridge(n); await land(n); idle(prepare); } }; setTimeout(() => idle(prepare), 1800);
       if (still) addEventListener("scroll", single, { passive: true });
       const follow = (e) => { mouse = e.clientX / innerWidth * 2 - 1; mouseY = e.clientY / innerHeight * 2 - 1; pointer = [e.clientX, e.clientY]; moved = performance.now(); };

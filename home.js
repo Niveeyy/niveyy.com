@@ -1,5 +1,5 @@
 // Landscape switch
-const SCENE_TITLES = ["Evening lake", "Northern lights", "Galaxy", "Morning mist", "Vaultify", "Vitrea"];
+const SCENE_TITLES = ["Evening lake", "Northern lights", "Galaxy", "Morning mist", "Vaultify", "Vitrea", "Vaultify iPad"];
 const label = () => { $("scenename").textContent = SCENE_TITLES[scene]; };
 label();
 [["back", -1], ["next", 1]].forEach(([id, d]) => $(id).addEventListener("click", () => { setScene(scene + d); label(); memory.set(Scene.NAMES[scene]); }));
