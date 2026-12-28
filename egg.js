@@ -6,7 +6,8 @@ window.Egg = (() => {
     evening: ["#ffe3a8", "#ff7d6a", "#c04fa8"], aurora: ["#c2ffea", "#35e6c2", "#4f8dff"], galaxy: ["#f7b8ff", "#c94bff", "#6a5cff"],
     morning: ["#ffe6cc", "#f59a82", "#7fb4d6"], vaultify: ["#ffd3ea", "#ff3fae", "#7a4bff"], vitrea: ["#9befff", "#3f9bff", "#f2579a"],
   };
-  const NOTES = [523.25, 587.33, 659.25, 783.99, 880, 1046.5]; // a pentatonic scale, so any order sounds right
+  const NOTES = [493.88, 554.37, 659.25, 739.99, 830.61, 987.77]; // a pentatonic scale in the key of the jingle, so any order sounds right
+  const JINGLE = "jingle.mp3?v=df3b073"; // the logo jingle, with stars
   const CSS = `.egg{position:fixed;inset:0;z-index:100;color:#fff;font:500 19px/1.4 Jost,Futura,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;opacity:0;transition:opacity .6s;overscroll-behavior:contain}
 .egg.open{opacity:1}.egg:focus{outline:none}
 .egg canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
@@ -35,10 +36,20 @@ window.Egg = (() => {
     const focusBefore = document.activeElement, overflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
 
-    // ---------- sound: off until somebody switches it on ----------
-    let audio = null, sound = false;
-    try { sound = localStorage.getItem("egg-sound") === "on"; } catch {}
-    const context = () => { audio ??= new (window.AudioContext || window.webkitAudioContext)(); if (audio.state === "suspended") audio.resume(); return audio; };
+    // ---------- sound: on unless somebody switched it off ----------
+    let audio = null, sound = true, tune = null, playing = null, rung = false;
+    try { sound = localStorage.getItem("egg-sound") !== "off"; } catch {}
+    const file = fetch(JINGLE).then((a) => (a.ok ? a.arrayBuffer() : null)).catch(() => null);
+    const context = () => {
+      if (!audio) { audio = new (window.AudioContext || window.webkitAudioContext)(); file.then((data) => data && audio?.decodeAudioData(data.slice(0))).then((b) => { tune = b || null; }).catch(() => {}); }
+      if (audio.state === "suspended") audio.resume(); return audio;
+    };
+    function jingle() {
+      if (!sound || !tune) return;
+      const a = context(), source = a.createBufferSource(), volume = a.createGain();
+      source.buffer = tune; volume.gain.value = .9; source.connect(volume).connect(a.destination); source.start(); playing = { source, volume };
+    }
+    function hush(time = .4) { if (!playing) return; const at = audio.currentTime; playing.volume.gain.setValueAtTime(.9, at); playing.volume.gain.linearRampToValueAtTime(0, at + time); playing.source.stop(at + time); playing = null; }
     function tone(freq, length = 1.2, volume = .09, delay = 0, type = "sine") {
       if (!sound) return;
       const a = context(), at = a.currentTime + delay, o = a.createOscillator(), v = a.createGain();
@@ -55,7 +66,9 @@ window.Egg = (() => {
     }
     const soundLabel = () => { sndButton.textContent = sound ? "Sound on" : "Sound off"; sndButton.setAttribute("aria-pressed", sound); };
     soundLabel();
-    sndButton.addEventListener("click", () => { sound = !sound; try { localStorage.setItem("egg-sound", sound ? "on" : "off"); } catch {} soundLabel(); if (sound) tone(NOTES[2], .8); });
+    sndButton.addEventListener("click", () => { sound = !sound; try { localStorage.setItem("egg-sound", sound ? "on" : "off"); } catch {} soundLabel(); if (sound) tone(NOTES[2], .8); else hush(.1); });
+    // phones only let sound start from a tap
+    for (const type of ["pointerup", "click", "keydown"]) root.addEventListener(type, () => { if (sound) context(); });
 
     // ---------- size and ready-made glows ----------
     let W = 0, H = 0, U = 0, dpr = 1, targets = null, word2 = null, grain = 1;
@@ -113,6 +126,7 @@ window.Egg = (() => {
     function enter(next) {
       phase = next; since = 0; idle = 0; say.textContent = say.textContent || "";
       if (next === "rise") {
+        hush(.2); if (sound) context();
         caught = 0; dust = []; sparks = []; rings = []; spin = 0; spinSpeed = 0; endBar.hidden = true;
         stars = Array.from({ length: Math.round(Math.min(520, W * H / 2600)) }, () => ({ x: R(-1.4, 1.4) * W, y: R(-1.4, 1.4) * H, z: R(-300, 1700), s: R(1.2, 4.2), c: Math.random() < .75 ? 0 : 1 + Math.floor(R(0, 3)) }));
         orbs = letters.map((letter, i) => ({ letter, i, got: -1, a: i / letters.length * 6.283 + R(-.3, .3), r: R(.55, 1), h: R(-1, 1), z: R(-80, 260), speed: R(.07, .14) * (i % 2 ? 1 : -1), x: 0, y: 0, size: 0 }));
@@ -123,17 +137,18 @@ window.Egg = (() => {
         caption("There you are.");
         const points = word2, step = letters.length;
         dust = points.map((p, i) => { const from = slot(i % step); return { x: from[0] - W / 2 + R(-6, 6), y: from[1] - H / 2 + R(-6, 6), z: 0, tx: p[0], ty: p[1], tz: R(-18, 18), delay: R(0, .9), c: Math.random() < .5 ? 0 : 1 + (i % 3), s: R(2.2, 4.6), vx: 0, vy: 0, vz: 0 }; });
-        NOTES.forEach((f, i) => tone(f, 2.4, .05, .5 + i * .12, "triangle"));
+        NOTES.forEach((f, i) => tone(f, 1.4, .045, .5 + i * .12, "triangle"));
       }
       if (next === "nova") {
-        flash = 1; rush(1.6, 3000, 90, .2); tone(NOTES[0] / 4, 3, .16);
+        flash = 1; rung = false; rush(1.2, 3000, 90, .14);
         const list = targets;
         dust = list.map((t, i) => { const from = dust[i % dust.length] || { x: 0, y: 0, z: 0 }, a = R(0, 6.283), b = Math.acos(R(-1, 1)), v = R(250, 900) * U / 800; return { x: from.x, y: from.y, z: from.z, vx: Math.cos(a) * Math.sin(b) * v, vy: Math.sin(a) * Math.sin(b) * v, vz: Math.cos(b) * v, tx: t.x, ty: t.y, tz: t.z, c: t.c, layer: t.layer, s: t.layer === 3 ? R(2.4, 4.4) : R(2, 3.4), delay: R(0, .5) }; });
         rings.push({ x: W / 2, y: H / 2, t: 0, big: true }); burst(W / 2, H / 2, 260, U * .9);
         caption("");
       }
-      if (next === "hello") { caption("Hello from " + word + "."); endBar.hidden = false; [0, 2, 3, 5].forEach((n, i) => tone(NOTES[n], 2.2, .06, i * .09)); }
+      if (next === "hello") { caption("Hello from " + word + "."); endBar.hidden = false; }
       if (next === "dive") {
+        hush(.9);
         caption(""); endBar.hidden = true; rush(1.1, 2000, 120);
         for (const d of dust) { d.vx = R(-60, 60); d.vy = R(-260, 60); d.delay = R(0, .25); }
       }
@@ -245,6 +260,8 @@ window.Egg = (() => {
           g.stroke();
         }
         if (phase === "sky" && since > 4.4) enter("nova");
+        // the jingle starts so that its last note lands as the logo stands
+        if (phase === "nova" && !rung && since > 1.05) { rung = true; jingle(); }
         if (phase === "nova" && since > 2.6) enter("hello");
         if (phase === "dive" && since > 1.3) return finish();
       }

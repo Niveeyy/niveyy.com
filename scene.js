@@ -19,7 +19,7 @@ float F(float x,float y,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*N(x,y);
 `;
   // Pass 1: sky, mountains and name
   const LAND = (k) => HEAD + `#define kind ${k}
-uniform vec2 G,M; uniform float x0,t,px,py,mf,ab,vee; uniform sampler2D disk,space; uniform int logo; uniform sampler2D ridge,word,atlas; uniform vec2 gr,W; uniform float lod; uniform int parts; uniform vec4 box[8],move[8],shape[8],comet;
+uniform vec2 G,M; uniform float x0,t,px,py,mf,ab,vee; uniform sampler2D disk,space,luna; uniform int logo; uniform sampler2D ridge,word,atlas; uniform vec2 gr,W; uniform float lod; uniform int parts; uniform vec4 box[8],move[8],shape[8],comet;
 #define C(h) vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.
 #define R(t,a,ca,b,cb) mix(ca,cb,S(((t)-(a))/((b)-(a))))
 float stars(float x,float y,float d){float s=0.;for(int l=0;l<2;l++){float g=l==0?90.:170.,u=x*g,v=y*g;int i=int(floor(u)),j=int(floor(v));if(H(i+99*l,j)>d){float a=fract(u)-.2-.6*H(i,j+7),b=fract(v)-.2-.6*H(i+5,j);s+=exp(-(a*a+b*b)*(l==0?700.:260.))*(.4+H(i+3,j+3))*(.82+.18*sin(t*(1.+2.*H(i,j))+40.*H(j,i)));}}
@@ -31,11 +31,15 @@ vec3 falling(float x,float y,float every,float seed){float ta=floor(t/every+seed
   return u>0.&&u<.17?vec3(1.,.95,1.)*(exp(-w*w*900000.)*(1.-u/.17)*S(tb*6.)*S((.9-tb)*4.)):vec3(0.);}
 // The left side of the sky: a companion for every landscape, so the sun and the galaxy on the right have a counterweight
 vec3 moon(vec3 c,vec2 p,float R,vec3 L,vec3 lit,vec3 glow,float earth){
-  float d=length(p);c+=glow*(.2*exp(-max(d-1.,0.)*2.4)+.09*exp(-max(d-1.,0.)*.55))*step(1.,d);
-  if(d>1.+.003/R)return c;vec3 n=vec3(p,sqrt(max(0.,1.-d*d)));
-  float mare=S((F(p.x*1.7+4.,p.y*1.7+1.,5)-.45)*4.),crater=F(p.x*7.+9.,p.y*7.,5),day=S((dot(n,L)+.06)*3.2+(crater-.5)*.16);
-  vec3 v=lit*(.74+.46*crater-.3*mare)*(.42+.58*n.z);v=mix(c*.92+lit*earth*(1.-.5*mare),v,day);
-  return mix(v,c,S((d-1.)*R/.003+.5));}
+  float d=length(p),aa=1.3/(R*G.y);c+=glow*(.17*exp(-max(d-1.,0.)*3.)+.07*exp(-max(d-1.,0.)*.7))*S((d-1.)/aa+.5);
+  if(d>1.+aa)return c;
+  vec3 k=texture(luna,p/max(d,1.)*.5+.5).rgb; // surface, see paintMoon: brightness and the two slopes
+  vec3 n=vec3(p/max(d,1.),sqrt(max(0.,1.-min(d*d,1.)))),m=normalize(n+vec3((k.gb-.502)*.95,0.));
+  float sun=dot(m,L),day=S((dot(n,L)+.08)*4.);
+  float alb=clamp((k.r-.66)*1.25+.7,0.,1.);
+  vec3 bright=lit*alb*(.5+.75*pow(max(sun,0.),.65))*(.72+.28*n.z),dark=c*(.985-.05*alb)+lit*earth*.55*alb;
+  vec3 v=mix(dark,bright,day*S(sun*4.+.15));
+  return mix(v,c,S((d-1.)/aa+.5));}
 vec3 birds(vec3 c,float x,float y,vec2 at){
   for(int i=0;i<9;i++){float f=float(i),row=ceil(f*.5),sd=mod(f,2.)<.5?-1.:1.;
     vec2 b=at+vec2(-row*.03+.004*sin(t*.7+f*2.),sd*row*.0125+.004*sin(t*.9+f*1.7));float s=.011-.0006*row;
@@ -67,14 +71,14 @@ vec3 companion(vec3 c,float x,float y){
   if(kind>3)return c; // Vaultify and Vitrea already fill both sides
   float asp=G.x/G.y;bool tall=asp<1.;
   vec2 at=vec2(x0+asp*(tall?.19:.122)+px*.45,(tall?.2:.215)+py*.45+.004*sin(t*.23));
-  if(kind==3){c=mix(c,moon(c,(vec2(x,y)-at-vec2(.05,-.075))/(tall?.018:.028),tall?.018:.028,normalize(vec3(-.8,-.2,.35)),C(0xFFFFFF)*1.12,vec3(0.),0.),.6);
+  if(kind==3){c=mix(c,moon(c,(vec2(x,y)-at-vec2(.05,-.075))/(tall?.022:.034),tall?.022:.034,normalize(vec3(-.8,-.2,.35)),C(0xFFFFFF)*1.12,vec3(0.),0.),.6);
     return birds(c,x,y,at+vec2(.07+.05*sin(t*.06),.035+.012*sin(t*.11)));}
   if(kind==2){float R=tall?.036:.062;c=planet(c,(vec2(x,y)-at)/R,R);
     float an=t*.045+2.4,mr=R*.2;vec2 mp=at+vec2(cos(an)*R*2.9,sin(an)*R*.9);
     return moon(c,(vec2(x,y)-mp)/mr,mr,normalize(vec3(.78,-.36,.45)),C(0xD9CDEB),vec3(0.),.04);}
-  float R=tall?.028:.046;
-  if(kind==0)return moon(c,(vec2(x,y)-at)/R,R,normalize(vec3(.82,.55,-.14)),C(0xFFF1DA)*1.08,C(0xFFC9A6)*.55,.13);
-  return moon(c,(vec2(x,y)-at)/R,R,normalize(vec3(-.6,-.3,.42)),C(0xD6F2EA),C(0x9FFFE0)*.7,.1);}
+  float R=tall?.034:.054;
+  if(kind==0)return moon(c,(vec2(x,y)-at)/R,R,normalize(vec3(.82,.55,-.14)),C(0xFFF1DA)*1.22,C(0xFFC9A6)*.55,.13);
+  return moon(c,(vec2(x,y)-at)/R,R,normalize(vec3(-.6,-.3,.42)),C(0xE4F4EF),C(0x9FFFE0)*.7,.1);}
 // Single stars in three depths, sharp on every screen. col follows their temperature
 vec3 sparks(float x,float y){vec3 s=vec3(0.);
   for(int l=0;l<3;l++){float g=l==0?11.:l==1?27.:61.,depth=l==0?.3:l==1?.18:.1,u=(x-px*depth+t*.0006*(3.-float(l)))*g,v=(y-py*depth)*g;int i=int(floor(u))+l*131,j=int(floor(v));
@@ -409,6 +413,36 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   // Pointer: m* is where it wants to be, the rest follows gently. Without a mouse the view drifts by itself
   let mouseY = 0, py = 0, mf = 0, moved = -1e9, pointer = [-1e4, -1e4]; const mw = [-9, -9];
 
+  // The moon: seas, craters with raised rims and bright rays, painted once
+  const luna = makeTexture(gl.LINEAR);
+  // seas of the near side: x, y, width, height, darkness
+  const SEAS = [[-.3, -.46, .3, .25, 1], [.18, -.4, .2, .19, .95], [.36, -.13, .23, .2, 1], [.7, -.26, .11, .14, .9], [.6, .14, .17, .22, .8], [.42, .32, .12, .12, .7], [-.6, -.08, .27, .4, .85], [-.22, .34, .22, .18, .75], [-.04, -.16, .12, .1, .6], [-.5, .42, .12, .11, .7]];
+  function paintMoon() {
+    const n = coarse ? 384 : 640, height = new Float32Array(n * n), tone = new Float32Array(n * n), px = new Uint8Array(n * n * 4), at = (i) => (i + .5) / n * 2 - 1;
+    const fbm = (x, y) => noise(x, y) * .5 + noise(x * 2.03 + 17.1, y * 2.03 + 9.7) * .25 + noise(x * 4.1 + 5.3, y * 4.1 + 2.9) * .13 + noise(x * 8.3 + 1.7, y * 8.3 + 8.1) * .07 + noise(x * 17 + 4.2, y * 17 + 6.6) * .04;
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const x = at(i), y = at(j), wx = fbm(x * 3 + 7, y * 3) - .5, wy = fbm(x * 3, y * 3 + 11) - .5; let sea = 0;
+      for (const [sx, sy, rx, ry, dark] of SEAS) { const q = Math.hypot((x + wx * .42 - sx) / rx, (y + wy * .42 - sy) / ry), v = Math.min(1, Math.max(0, (1.12 - q) * 3.2)) * dark; if (v > sea) sea = v; }
+      tone[j * n + i] = .76 - .36 * sea * (.8 + .4 * fbm(x * 5 + 8, y * 5)) + .2 * (fbm(x * 6 + 3, y * 6 + 5) - .5) + .14 * (fbm(x * 22, y * 22) - .5);
+      height[j * n + i] = .012 * fbm(x * 14, y * 14) + .004 * fbm(x * 45, y * 45) - .008 * sea;
+    }
+    for (let c = 0; c < 900; c++) {
+      const ray = c < 2, a = ray ? [1.72, 3.45][c] : hash(c, 1) * 6.2832, far = ray ? [.74, .34][c] : Math.sqrt(hash(c, 2)) * .98, cx = Math.cos(a) * far, cy = Math.sin(a) * far, r = ray ? [.055, .065][c] : .008 + .085 * hash(c, 3) ** 8 + .022 * hash(c, 4) ** 3;
+      const depth = r * (.1 + .09 * hash(c, 5)), fresh = ray || hash(c, 6) > .975, squash = Math.sqrt(1 - far * far * .85), reach = r * (ray ? 9 : fresh ? 6 : 1.8); // craters near the edge look flat
+      for (let j = Math.max(0, ((cy - reach + 1) / 2 * n) | 0); j < Math.min(n, ((cy + reach + 1) / 2 * n + 1) | 0); j++) for (let i = Math.max(0, ((cx - reach + 1) / 2 * n) | 0); i < Math.min(n, ((cx + reach + 1) / 2 * n + 1) | 0); i++) {
+        const dx = at(i) - cx, dy = at(j) - cy, u = (dx * Math.cos(a) + dy * Math.sin(a)) / squash, v = dy * Math.cos(a) - dx * Math.sin(a), q = Math.hypot(u, v) / r, k = j * n + i;
+        if (q < 1.8) { height[k] += depth * (q < 1 ? (q * q - 1) + .45 * q ** 6 : .45 * Math.exp(-(q - 1) * 5)); tone[k] += (q < 1 ? .03 * q : .045 * Math.exp(-(q - 1) * 4)) * (fresh ? 2.6 : 1); }
+        const long = ray ? 9 : 6; if (fresh && q > 1 && q < long) tone[k] += (ray ? .34 : .2) * Math.max(0, noise(Math.atan2(v, u) * 9 + c, q * .6) - .45) * (1 - q / long);
+      }
+    }
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const k = j * n + i, gx = (height[j * n + Math.min(n - 1, i + 1)] - height[j * n + Math.max(0, i - 1)]) * n / 4, gy = (height[Math.min(n - 1, j + 1) * n + i] - height[Math.max(0, j - 1) * n + i]) * n / 4;
+      px[k * 4] = Math.max(0, Math.min(255, tone[k] * 255)); px[k * 4 + 1] = Math.max(0, Math.min(255, 128 - gx * 170)); px[k * 4 + 2] = Math.max(0, Math.min(255, 128 - gy * 170)); px[k * 4 + 3] = 255;
+    }
+    gl.bindTexture(gl.TEXTURE_2D, luna); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, n, n, 0, gl.RGBA, gl.UNSIGNED_BYTE, px); gl.generateMipmap(gl.TEXTURE_2D);
+  }
+  let mooned = false;
   function ridge(k) {
     if (built[k]) return; built[k] = true;
     const n = 4096, d = new Float32Array(n * 6);
@@ -441,10 +475,11 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     gl.viewport(0, 0, B, Hh); name();
   }
   function paint(k, target, ab) {
-    ridge(k); if (k === 2) galaxyTextures(); gl.useProgram(lands[k].p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
+    ridge(k); if (k < 4 && !mooned) { mooned = true; gl.activeTexture(gl.TEXTURE0); paintMoon(); } if (k === 2) galaxyTextures(); gl.useProgram(lands[k].p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ridges[k]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, word); gl.activeTexture(gl.TEXTURE0);
     const u = lands[k].u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
     gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.vee, logo ? 0 : 1); gl.uniform1f(u.py, py); gl.uniform1f(u.mf, mf); gl.uniform2f(u.M, mw[0], mw[1]);
+    gl.uniform1i(u.luna, 5); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, luna); gl.activeTexture(gl.TEXTURE0);
     if (k === 2) { gl.uniform1i(u.disk, 3); gl.uniform1i(u.space, 4); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, disk); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, space); gl.activeTexture(gl.TEXTURE0); }
     const moving = !logo && letters.moving; gl.uniform1i(u.parts, moving ? letters.count : 0); gl.uniform1i(u.atlas, 2); if (moving) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.activeTexture(gl.TEXTURE0); letters.send(u); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -563,7 +598,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   // Hidden show: the logo ducks and shoots into the sky, then egg.js takes over. It comes back with a splash
   const splash = (x, y) => rings.set([x0 + B / Hh * x, y, time], ringIndex++ % 4 * 3);
   let show2 = null, away = false;
-  const fetchShow = () => show2 ??= new Promise((done, fail) => { const s = document.createElement("script"); s.src = "egg.js?v=ea26be8"; s.onload = () => done(window.Egg); s.onerror = () => { show2 = null; s.remove(); fail(); }; document.head.append(s); });
+  const fetchShow = () => show2 ??= new Promise((done, fail) => { const s = document.createElement("script"); s.src = "egg.js?v=b1d5cca"; s.onload = () => done(window.Egg); s.onerror = () => { show2 = null; s.remove(); fail(); }; document.head.append(s); });
   function takeOff(dt) {
     egg += dt;
     if (egg < .5) return .05 * Math.sin(egg / .5 * Math.PI / 2);
