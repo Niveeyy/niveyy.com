@@ -48,6 +48,12 @@ main:focus{outline:0;box-shadow:none}
 .bar button:active,.bar a:active{transform:scale(.96)}
 .bar .soon{cursor:default}
 .bar .soon svg{opacity:.5}
+.soon-note{top:max(84px,calc(env(safe-area-inset-top) + 68px));left:50%;translate:-50% 0;z-index:2;gap:12px;padding:9px 16px 9px 10px;white-space:nowrap;text-decoration:none;font-size:17px}
+.soon-note[hidden]{display:none}
+.soon-note b{font-weight:700}.soon-note .cta{opacity:.82}.soon-note .cta::after{content:" ›"}
+.soon-note:hover .cta{opacity:1;text-decoration:underline}
+@media(max-width:600px){.soon-note{top:128px;gap:9px;font-size:15px}}
+@media(max-height:480px){.soon-note{top:62px;padding-block:4px}}
 .scenes{top:max(16px,env(safe-area-inset-top));right:16px}
 .scenes button{width:40px;min-width:40px;height:36px;padding:0}
 .scenes span{min-width:6.6em;text-align:center;font-weight:500;font-size:16px}

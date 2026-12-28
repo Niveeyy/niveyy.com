@@ -20,12 +20,17 @@ addEventListener("scroll", timeOfDay, { passive: true });
 
 // Next video, from history-data.js
 if (NEXT_VIDEO) {
-  const v = NEXT_VIDEO, channel = LINKS.find((l) => l.name === "YouTube"), expected = v.date && new Date(v.date + "T23:59:59") >= new Date();
+  const v = NEXT_VIDEO, channel = LINKS.find((l) => l.name === "YouTube"), day = nextVideoDay();
   $("nexttitle").textContent = v.title || "Coming soon"; $("nexttext").textContent = v.text || "";
-  $("nextwhen").textContent = "My next video" + (expected ? ", expected " + formatDate(v.date) : v.title ? ", coming soon" : "");
+  $("nextwhen").textContent = "My next video" + (day ? ", coming " + day : v.title ? ", coming soon" : "");
   $("upcoming").querySelector("img").src = v.image; $("upcoming").hidden = false;
   if (channel && channel.url) $("subscribe").href = channel.url + "?sub_confirmation=1"; else $("subscribe").hidden = true;
 }
+
+// Next Vitrea version, at the very top. It goes away once that version is released
+function soon() { $("soon").hidden = !vitreaSoon(); }
+if (NEXT_VITREA) { $("soonname").textContent = "Vitrea " + NEXT_VITREA.title; $("soon").href = NEXT_VITREA.url; }
+soon(); addReleases("vitrea", soon);
 
 // About me, from links.js. Visitors only see it once there is text.
 if (ABOUT.line || local) { const p = $("line"); p.hidden = false; p.textContent = ABOUT.line || "Your sentence goes here (links.js)"; p.classList.toggle("draft", !ABOUT.line); }

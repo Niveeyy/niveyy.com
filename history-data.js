@@ -8,9 +8,13 @@
 
 // The next video, shown on the home page below the newest one.
 // title and date can stay empty: the page then says "Coming soon".
-// date looks like "2026-12-31" and shows as "expected". Once that day has passed, the page leaves it out.
+// date looks like "2026-12-31" and shows as "coming Friday, January 1". Once that day has passed, the page leaves it out.
 // Once the video is out, add it to the list below and write: const NEXT_VIDEO = null;
 const NEXT_VIDEO = { title: "", date: "2027-01-01", text: "It’s about Rainbow Road in Mario Kart World.", image: "images/next-video.jpg" };
+
+// The next Vitrea version: announced at the top of the home page and in the history.
+// Both disappear by themselves once a release with this number is on GitHub.
+const NEXT_VITREA = { title: "1.5", text: "Split songs, sing karaoke, search what was said in a video.", url: "vitrea.html#trailer-1.5" };
 
 const HISTORY = {
   youtube: [
@@ -28,6 +32,7 @@ const HISTORY = {
   ],
 
   vaultify: [
+    { title: "1.1", tag: "v1.1.0", date: "2026-12-27", text: "Add your own lyrics from a file, a Stream Deck plugin, and large covers that need far less memory." },
     { title: "1.0", tag: "v1.0.0", date: "2026-12-26", text: "A new layout with tabs at the top and a floating player. Your own artist profile, a panel for the playing song and a new logo." },
     { title: "0.18.102", tag: "v0.18.102", date: "2026-12-24", text: "The name Vaultify. A magenta login screen and the first version for Linux." },
     { title: "0.18.101", tag: "v0.18.101", date: "2026-12-24", text: "A test for automatic updates." },
@@ -36,7 +41,11 @@ const HISTORY = {
   ],
 
   ipad: [
-    { title: "Version 1", date: "", status: "In progress", text: "Albums, covers and tags in the new design." },
+    { title: "Version 1", date: "", status: "In progress", text: "Albums, covers and tags in the new design, your own artist profile and lyrics that follow the song." },
     { title: "Test app", date: "2026-12-26", text: "Open a music folder, play your own songs and start a Spotify playlist." },
   ],
 };
+
+const vitreaSoon = () => NEXT_VITREA && !HISTORY.vitrea.some((v) => v.title === NEXT_VITREA.title);
+// "Friday, January 1" while that day is still ahead, otherwise empty
+const nextVideoDay = () => NEXT_VIDEO?.date && new Date(NEXT_VIDEO.date + "T23:59:59") >= new Date() ? new Date(NEXT_VIDEO.date + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "";
