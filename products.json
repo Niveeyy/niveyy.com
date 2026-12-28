@@ -83,7 +83,7 @@
       },
       "mac": {
         "experimental": true,
-        "requires": "Apple silicon or Intel. Experimental: nobody has tried it on a Mac yet.",
+        "requires": "Apple silicon or Intel. Experimental: works on a MacBook Neo, Intel Macs have not been tested yet.",
         "files": [{"match": "macos-universal\\.dmg$", "label": "Disk image, experimental"}],
         "install": [
           "Open the file and drag Vaultify into Applications.",
