@@ -20,7 +20,7 @@ function draw(kind) {
   const box = document.querySelector(`[data-list=${kind}]`), open = box.querySelector("details")?.open, all = HISTORY[kind], cut = REPO[kind] && all.length > VISIBLE + 1 ? VISIBLE : all.length;
   const list = (part) => { const ol = make("ol"); ol.append(...part.map((v) => entry(kind, v))); return ol; };
   // What is announced but not out yet stands above the list
-  const day = nextVideoDay(), next = kind === "youtube" && NEXT_VIDEO ? { ...NEXT_VIDEO, title: NEXT_VIDEO.title || "My next video", status: day ? "Coming " + day : "Coming soon", date: "", url: "index.html#upcoming" }
+  const day = nextVideoDay(), next = kind === "youtube" && NEXT_VIDEO ? { ...NEXT_VIDEO, title: NEXT_VIDEO.title || "My next video", status: day ? "Coming " + day : "Coming soon", date: "", url: NEXT_VIDEO.url || "index.html#upcoming" }
     : kind === "vitrea" && vitreaSoon() ? { ...NEXT_VITREA, status: "Coming soon" } : null;
   box.replaceChildren(list(next ? [next, ...all.slice(0, cut)] : all.slice(0, cut)));
   if (cut < all.length) { const d = make("details", "older"); d.append(make("summary", "", `${all.length - cut} older versions`), list(all.slice(cut))); d.open = !!open; box.append(d); }

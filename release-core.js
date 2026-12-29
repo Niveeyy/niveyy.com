@@ -21,9 +21,11 @@ const Releases = (() => {
   // GitHub's answer -> the releases the website may show
   function parse(product, list) {
     const tag = new RegExp(product.tag || "^(?:mac-|linux-)?v(\\d+(?:\\.\\d+)+)$");
+    // A release whose notes are only a headline gets the ones from products.json, until GitHub has more
+    const written = (r) => { const n = notes(r.body); return !n.length || /^New in [\d.]+$/i.test(n[0]) ? product.notes?.[r.tag_name] || n : n; };
     const all = list.filter((r) => !r.draft && tag.test(r.tag_name)).map((r) => ({
       tag: r.tag_name, version: r.tag_name.match(tag)[1], test: !!r.prerelease,
-      date: (r.published_at || "").slice(0, 10), url: r.html_url, notes: notes(r.body),
+      date: (r.published_at || "").slice(0, 10), url: r.html_url, notes: written(r),
       files: (r.assets || []).flatMap((a) => Object.entries(product.platforms).flatMap(([platform, p]) => {
         const kind = (p.files || []).findIndex((f) => new RegExp(f.match).test(a.name));
         return kind < 0 ? [] : [{ platform, kind, label: p.files[kind].label, name: a.name, size: a.size, url: a.browser_download_url }];

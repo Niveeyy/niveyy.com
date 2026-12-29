@@ -24,6 +24,7 @@ if (NEXT_VIDEO) {
   $("nexttitle").textContent = v.title || "Coming soon"; $("nexttext").textContent = v.text || "";
   $("nextwhen").textContent = "My next video" + (day ? ", coming " + day : v.title ? ", coming soon" : "");
   $("upcoming").querySelector("img").src = v.image; $("upcoming").hidden = false;
+  if (v.url) { $("premiere").href = v.url; $("premiere").hidden = false; }
   if (channel && channel.url) $("subscribe").href = channel.url + "?sub_confirmation=1"; else $("subscribe").hidden = true;
 }
 

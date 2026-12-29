@@ -22,6 +22,7 @@ Rules:
   that only gets test versions is shown right away.
 - Stable builds are recommended first. A test version is only recommended for a system that has no stable build.
 - A release that disappears from GitHub stays in the history, without downloads.
+- `notes` in `products.json` (optional, by tag) is used while a release on GitHub has no list of changes.
 - Only files that match `products.json` are offered (no update packages).
 
 ## Add an app

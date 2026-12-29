@@ -6,6 +6,9 @@
     "status": "available",
     "repo": "Niveeyy/Vitrea-Releases",
     "page": "vitrea.html",
+    "notes": {
+      "v1.5.0": ["Separate voice and music", "Subtitles for every video", "Redaction", "Delete while browsing", "Back up your originals"]
+    },
     "icon": "images/vitrea-icon.webp",
     "hero": "images/vitrea-photo.webp",
     "screenshots": [
