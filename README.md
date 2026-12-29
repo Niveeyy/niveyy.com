@@ -1,6 +1,6 @@
 # niveyy.com
 
-Static site, no build step. This file and `tools/` are left out on Cloudflare (`.assetsignore`).
+Static site, no build step. Only `/api/` runs code on Cloudflare (`server/worker.js`). This file, `server/` and `tools/` are not served (`.assetsignore`).
 
 ## Apps and downloads
 
@@ -52,6 +52,29 @@ Add an entry to `products.json`:
 - `tag` (optional) is a pattern for release tags; its first group is the version number.
 
 Home page, menu and history still list apps by hand.
+
+## Reports and feedback
+
+- `report.js` and `report.css` draw the form into every section with `data-report="vitrea"`, `"vaultify"` or `"youtube"`.
+- `dev.html` (niveyy.com/dev) shows everything that came in, one column each. It is the only developer screen, the apps have none.
+- `server/worker.js` stores the reports in a Durable Object. No GitHub key, no other service.
+- The password is the secret `DEV_PASSWORD` (at least 12 characters): Cloudflare, Workers, niveyy-website, Settings, Variables and Secrets. A new one signs everybody out.
+- Limits per day: 8 reports per connection, 100 per column. Internet addresses are not stored.
+
+The apps stay offline and send nothing themselves. They only open one of these fixed addresses in the browser:
+
+| Address | Opens |
+| --- | --- |
+| `https://niveyy.com/feedback/vitrea` | the form on the Vitrea page |
+| `https://niveyy.com/feedback/vaultify` | the form on the Vaultify page |
+| `https://niveyy.com/feedback/vaultify-ipad` | the form on the Vaultify page, with iPad selected |
+| `https://niveyy.com/feedback/youtube` | feedback for the videos |
+
+Version and system can be filled in: `https://niveyy.com/feedback/vitrea?version=1.5&system=Windows` (`Windows`, `Mac`, `Linux`).
+For the iPad with a version: `https://niveyy.com/feedback/vaultify?version=1.0&system=iPad`.
+The addresses are in `_redirects`. They must stay, because released apps use them. Where they lead can change.
+
+Test: `npx wrangler dev` with `DEV_PASSWORD=...` in `.dev.vars`, then `node tools/test-reports.mjs`. Delete `.wrangler` before another run, because of the daily limits.
 
 ## Versions of script and style files
 

@@ -4,3 +4,8 @@
 /vaultify-ipad /vaultify-ipad.html 301
 /history /history.html 301
 /verlauf /verlauf.html 301
+/dev /dev.html 301
+/feedback/vitrea /vitrea.html#report 302
+/feedback/vaultify /vaultify.html#report 302
+/feedback/vaultify-ipad /vaultify.html?system=iPad#report 302
+/feedback/youtube /index.html#feedback 302

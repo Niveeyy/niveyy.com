@@ -1,5 +1,6 @@
 {
   "name": "niveyy-website",
+  "main": "server/worker.js",
   "compatibility_date": "2026-12-01",
   "routes": [
     { "pattern": "niveyy.com/*", "zone_name": "niveyy.com" },
@@ -7,5 +8,9 @@
   ],
   "workers_dev": true,
   "preview_urls": false,
-  "assets": { "directory": ".", "html_handling": "none", "not_found_handling": "404-page" }
+  // Files are served directly, only /api/ goes through the code in server/
+  "assets": { "directory": ".", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
+  // Reports and feedback are kept here. The password for dev.html is the secret DEV_PASSWORD, set only at Cloudflare
+  "durable_objects": { "bindings": [{ "name": "REPORTS", "class_name": "Reports" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reports"] }]
 }
