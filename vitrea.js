@@ -1,6 +1,6 @@
 const film = $("film"), play = $("play");
 
-function current() { const v = HISTORY.vitrea[0]; $("version").textContent = v.title; $("released").textContent = "Latest version, " + formatDate(v.date); }
+function current() { const v = HISTORY.vitrea.find((x) => x.tag.startsWith("v")); /* not a test version for one system */ $("version").textContent = v.title; $("released").textContent = "Latest version, " + formatDate(v.date); }
 current(); addReleases("vitrea", () => { current(); titles(); });
 
 // A trailer can be here before its version: then the title says so

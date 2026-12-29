@@ -18,7 +18,8 @@ The page also asks GitHub itself, so a new release shows up before the next sync
 
 Rules:
 - Drafts are never shown. A test version (prerelease) is only shown once the same or a newer stable version exists,
-  so builds of the next version stay hidden until it is released.
+  so builds of the next version stay hidden until it is released. Exception: a fix (1.4.1 after 1.4.0) for a system
+  that only gets test versions is shown right away.
 - Stable builds are recommended first. A test version is only recommended for a system that has no stable build.
 - A release that disappears from GitHub stays in the history, without downloads.
 - Only files that match `products.json` are offered (no update packages).

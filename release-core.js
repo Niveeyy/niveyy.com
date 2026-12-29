@@ -13,7 +13,9 @@ const Releases = (() => {
     if (start >= 0) english = english.slice(start).replace(/^[^\n]*\n/, "");
     const changes = english.split(/\n\*\*Install\*\*/)[0];
     const points = [...changes.matchAll(/^[-*] +(.+)$/gm)].map((m) => plain(m[1])).filter((p) => !/\.(exe|dmg|deb|AppImage)\b|Full Changelog|^https?:\/\/\S+$/.test(p));
-    return points.length ? points : [plain(changes.trim().split("\n\n")[0])].filter((p) => p && !/Full Changelog/.test(p));
+    // Without a list: the first paragraph that says more than who the test version is for
+    const paragraphs = changes.trim().split("\n\n");
+    return points.length ? points : [plain(paragraphs.find((p) => !/^\**Test version/i.test(p)) || paragraphs[0])].filter((p) => p && !/Full Changelog/.test(p));
   }
 
   // GitHub's answer -> the releases the website may show
@@ -29,7 +31,11 @@ const Releases = (() => {
     }));
     // A test version of something newer than the latest stable release is still being worked on: not shown
     const stable = all.filter((r) => !r.test).map((r) => r.version).sort(compare).pop();
-    return all.filter((r) => r.files.length && (!r.test || (stable && compare(r.version, stable) <= 0)));
+    // Except a fix such as 1.4.1 after 1.4.0, for a system that only gets test versions
+    const settled = new Set(all.filter((r) => !r.test).flatMap((r) => r.files.map((f) => f.platform)));
+    const line = (v) => v.split(".").slice(0, 2).join(".");
+    const fix = (r) => compare(line(r.version), line(stable)) <= 0 && r.files.every((f) => !settled.has(f.platform));
+    return all.filter((r) => r.files.length && (!r.test || (stable && (compare(r.version, stable) <= 0 || fix(r)))));
   }
 
   // Nothing drops out of the history. What GitHub no longer has stays, without downloads

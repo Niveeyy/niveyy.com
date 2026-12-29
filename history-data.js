@@ -14,7 +14,9 @@ const NEXT_VIDEO = { title: "", date: "2027-01-01", text: "It’s about Rainbow 
 
 // The next Vitrea version: announced at the top of the home page and in the history.
 // Both disappear by themselves once a release with this number is on GitHub.
-const NEXT_VITREA = { title: "1.5", text: "Split songs, sing karaoke, search what was said in a video.", url: "vitrea.html#trailer-1.5" };
+// "note" and "released" are for the history entry it gets then.
+const NEXT_VITREA = { title: "1.5", text: "Split songs, sing karaoke, search what was said in a video.", url: "vitrea.html#trailer-1.5",
+  note: "Windows", released: "Separate voice and music, subtitles for every video, redaction, delete while browsing and back up your originals." };
 
 const HISTORY = {
   youtube: [
@@ -24,6 +26,7 @@ const HISTORY = {
   ],
 
   vitrea: [
+    { title: "1.4.1", tag: "mac-v1.4.1", date: "2026-12-29", note: "Mac, test version", text: "A fix for Vitrea not opening on Macs. Not tested on a real Mac yet." },
     { title: "1.4", tag: "v1.4.0", date: "2026-12-27", note: "Windows, Mac and Linux", text: "Lyrics follow the music and can be created from the singing. Copy with a right-click or Ctrl + C. The picture follows while you drag the timeline." },
     { title: "1.3", tag: "v1.3.0", date: "2026-12-26", note: "Windows, Mac and Linux", text: "Playlist, mini player and equalizer. Find duplicate pictures. Large photos open faster." },
     { title: "1.2", tag: "v1.2.0", date: "2026-12-26", note: "Windows, Mac and Linux", text: "Shrink videos to a size you choose, sort and merge PDF pages, remove the background of pictures, resume videos." },

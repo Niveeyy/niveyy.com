@@ -28,11 +28,14 @@
         ]
       },
       "mac": {
-        "requires": "Apple silicon (M1 or newer), macOS 14 or newer. Not for Intel Macs.",
-        "files": [{ "match": "-mac\\.dmg$", "label": "Disk image for Apple silicon" }],
+        "requires": "Apple silicon (M1 or newer), macOS 14 or newer. Not for Intel Macs. Version 1.4.1 has not been tested on a real Mac yet.",
+        "files": [
+          { "match": "-mac\\.zip$", "label": "ZIP for Apple silicon" },
+          { "match": "-mac\\.dmg$", "label": "Disk image for Apple silicon" }
+        ],
         "install": [
-          "Open the file and drag Vitrea into Applications.",
-          "Open Vitrea. macOS says it could not verify the app: click “Done”.",
+          "Delete older versions of Vitrea. Open the downloaded file and drag Vitrea into Applications.",
+          "Open Vitrea. macOS says it could not verify the app: click “Done”, not “Move to Trash”.",
           "Open System Settings, Privacy & Security, scroll down and click “Open Anyway” next to Vitrea. You only do this once."
         ]
       },
