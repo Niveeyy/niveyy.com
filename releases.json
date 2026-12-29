@@ -1,6 +1,52 @@
 {
  "vitrea": [
   {
+   "tag": "v1.5.0",
+   "version": "1.5.0",
+   "test": false,
+   "date": "2026-12-29",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/v1.5.0",
+   "notes": [
+    "Split your songs: The microphone button separates vocals and music, right on your PC. Slide from \"Vocals only\" to \"Music only\", save an acapella or an instrumental, or sing along with karaoke and the lyrics.",
+    "Subtitles for your videos: Press Ctrl + F and Vitrea listens and writes along. Search what was said, jump to the moment, translate into English and save as an SRT file.",
+    "Delete while you browse: Del moves the file to the Recycle Bin and shows the next one. Ctrl + Z brings it back.",
+    "The original stays safe: Before Vitrea overwrites a file, the old version goes to the Recycle Bin.",
+    "Redact: Black out parts of a picture or PDF page. What is underneath is gone from the saved file.",
+    "Image info: Ctrl + I shows date, camera, exposure, size and place of a photo.",
+    "Vitrea remembers your volume and keeps your PC awake while you watch."
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "Vitrea-win-Setup.exe",
+     "size": 214927395,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/v1.5.0/Vitrea-win-Setup.exe"
+    }
+   ]
+  },
+  {
+   "tag": "mac-v1.4.1",
+   "version": "1.4.1",
+   "test": true,
+   "date": "2026-12-29",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/mac-v1.4.1",
+   "notes": [
+    "1.4.1 fixes Vitrea not opening on Macs. Some of its files had an invalid signature, and Apple chips refuse to run those. The repaired version has not been tested on a real Mac yet. If it doesn't open, please open an issue."
+   ],
+   "files": [
+    {
+     "platform": "mac",
+     "kind": 0,
+     "label": "ZIP for Apple silicon",
+     "name": "Vitrea-mac.zip",
+     "size": 122316318,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/mac-v1.4.1/Vitrea-mac.zip"
+    }
+   ]
+  },
+  {
    "tag": "linux-v1.4.0",
    "version": "1.4.0",
    "test": true,
@@ -52,7 +98,7 @@
    "files": [
     {
      "platform": "mac",
-     "kind": 0,
+     "kind": 1,
      "label": "Disk image for Apple silicon",
      "name": "Vitrea-mac.dmg",
      "size": 119307792,
@@ -132,7 +178,7 @@
    "files": [
     {
      "platform": "mac",
-     "kind": 0,
+     "kind": 1,
      "label": "Disk image for Apple silicon",
      "name": "Vitrea-mac.dmg",
      "size": 117545666,
@@ -214,7 +260,7 @@
    "files": [
     {
      "platform": "mac",
-     "kind": 0,
+     "kind": 1,
      "label": "Disk image for Apple silicon",
      "name": "Vitrea-mac.dmg",
      "size": 117501646,
@@ -255,7 +301,7 @@
    "date": "2026-12-25",
    "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/linux-v1.1.0",
    "notes": [
-    "Test version of Vitrea for Linux. Windows users: please take Vitrea 1.1.0."
+    "- Vitrea-1.1.0-x86_64.AppImage runs on most distributions without installing anything. Allow the file to run as a program, then double-click it.\n- vitrea_1.1.0_amd64.deb is for Debian, Ubuntu and systems based on them: sudo apt install ./vitrea_1.1.0_amd64.deb"
    ],
    "files": [
     {
@@ -288,7 +334,7 @@
    "files": [
     {
      "platform": "mac",
-     "kind": 0,
+     "kind": 1,
      "label": "Disk image for Apple silicon",
      "name": "Vitrea-mac.dmg",
      "size": 117363060,
