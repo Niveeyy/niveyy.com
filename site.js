@@ -30,7 +30,9 @@ async function addReleases(kind, done) {
     const known = new Set(HISTORY[kind].map((v) => v.tag));
     const fresh = releases.filter((r) => /^v\d+(\.\d+)+$/.test(r.tag) && !known.has(r.tag)).map((r) => {
       const points = r.points.map((p) => p.replace(/[.,:;]+$/, "")).filter((p) => p && !/\bAI\b/.test(p)).slice(0, 5);
-      return { title: r.tag.slice(1).replace(/^(\d+\.\d+)\.0$/, "$1"), tag: r.tag, date: r.date, text: points.length ? points.join(". ") + "." : "" };
+      const title = r.tag.slice(1).replace(/^(\d+\.\d+)\.0$/, "$1");
+      if (kind === "vitrea" && NEXT_VITREA?.title === title && NEXT_VITREA.released) return { title, tag: r.tag, date: r.date, note: NEXT_VITREA.note, text: NEXT_VITREA.released };
+      return { title, tag: r.tag, date: r.date, text: points.length ? points.join(". ") + "." : "" };
     });
     if (!fresh.length) return;
     const number = (v) => v.tag.replace(/^\D+/, "").split(".").reduce((s, n) => s * 1000 + +n, 0);

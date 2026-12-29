@@ -13,15 +13,19 @@ const Releases = (() => {
     if (start >= 0) english = english.slice(start).replace(/^[^\n]*\n/, "");
     const changes = english.split(/\n\*\*Install\*\*/)[0];
     const points = [...changes.matchAll(/^[-*] +(.+)$/gm)].map((m) => plain(m[1])).filter((p) => !/\.(exe|dmg|deb|AppImage)\b|Full Changelog|^https?:\/\/\S+$/.test(p));
-    return points.length ? points : [plain(changes.trim().split("\n\n")[0])].filter((p) => p && !/Full Changelog/.test(p));
+    // Without a list: the first paragraph that says more than who the test version is for
+    const paragraphs = changes.trim().split("\n\n");
+    return points.length ? points : [plain(paragraphs.find((p) => !/^\**Test version/i.test(p)) || paragraphs[0])].filter((p) => p && !/Full Changelog/.test(p));
   }
 
   // GitHub's answer -> the releases the website may show
   function parse(product, list) {
     const tag = new RegExp(product.tag || "^(?:mac-|linux-)?v(\\d+(?:\\.\\d+)+)$");
+    // A release whose notes are only a headline gets the ones from products.json, until GitHub has more
+    const written = (r) => { const n = notes(r.body); return !n.length || /^New in [\d.]+$/i.test(n[0]) ? product.notes?.[r.tag_name] || n : n; };
     const all = list.filter((r) => !r.draft && tag.test(r.tag_name)).map((r) => ({
       tag: r.tag_name, version: r.tag_name.match(tag)[1], test: !!r.prerelease,
-      date: (r.published_at || "").slice(0, 10), url: r.html_url, notes: notes(r.body),
+      date: (r.published_at || "").slice(0, 10), url: r.html_url, notes: written(r),
       files: (r.assets || []).flatMap((a) => Object.entries(product.platforms).flatMap(([platform, p]) => {
         const kind = (p.files || []).findIndex((f) => new RegExp(f.match).test(a.name));
         return kind < 0 ? [] : [{ platform, kind, label: p.files[kind].label, name: a.name, size: a.size, url: a.browser_download_url }];
@@ -29,7 +33,11 @@ const Releases = (() => {
     }));
     // A test version of something newer than the latest stable release is still being worked on: not shown
     const stable = all.filter((r) => !r.test).map((r) => r.version).sort(compare).pop();
-    return all.filter((r) => r.files.length && (!r.test || (stable && compare(r.version, stable) <= 0)));
+    // Except a fix such as 1.4.1 after 1.4.0, for a system that only gets test versions
+    const settled = new Set(all.filter((r) => !r.test).flatMap((r) => r.files.map((f) => f.platform)));
+    const line = (v) => v.split(".").slice(0, 2).join(".");
+    const fix = (r) => compare(line(r.version), line(stable)) <= 0 && r.files.every((f) => !settled.has(f.platform));
+    return all.filter((r) => r.files.length && (!r.test || (stable && (compare(r.version, stable) <= 0 || fix(r)))));
   }
 
   // Nothing drops out of the history. What GitHub no longer has stays, without downloads
