@@ -1,0 +1,23 @@
+/* "Report a problem" and feedback. Each one wears the colours of what it is about */
+.reporting{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:6vw;align-items:start;background:var(--paper);color:var(--text);scroll-margin-top:0}
+.reporting[data-report=vitrea]{--paper:#bfe3f2;--text:#17123a;--sheet:#e4f4fb;--line:rgba(23,18,58,.45);--strong:#17123a;--on:#fff}
+.reporting[data-report=vaultify]{--paper:#b10f7c;--text:#fff;--sheet:#8d0a62;--line:rgba(255,255,255,.55);--strong:#fff;--on:#6d0550}
+.reporting[data-report=youtube]{--paper:#d3122a;--text:#fff;--sheet:#a90c1f;--line:rgba(255,255,255,.6);--strong:#fff;--on:#a90c1f}
+.reporting h2{font-weight:700;font-size:clamp(44px,6vw,88px);line-height:1;letter-spacing:-.02em;text-wrap:balance}
+.reporting .mark{display:block;width:clamp(60px,6vw,88px);height:auto;margin-bottom:22px}
+.reporting h2+p{max-width:24em;margin-top:22px;font-size:20px;text-wrap:pretty}
+.report{display:grid;gap:22px}
+.field{display:grid;gap:8px;font-weight:600}
+.field small{margin-left:10px;font-weight:400;font-size:16px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.report :is(input,select,textarea){width:100%;padding:13px 15px;border:1.5px solid var(--line);border-radius:10px;background:var(--sheet);color:inherit;font:inherit;font-weight:400}
+.report textarea{display:block;resize:vertical;min-height:150px}
+.report ::placeholder{color:inherit;opacity:.78}
+.report option{background:var(--sheet);color:var(--text)}
+.report [aria-invalid]{border-color:currentColor;border-width:2.5px}
+.report .actions{margin-top:0}.report .actions small{flex:1 1 15em;font-size:16px;line-height:1.35}
+.reporting .button{border:0;background:var(--strong);color:var(--on);font:inherit;font-weight:500;cursor:pointer}.reporting .button:disabled{opacity:.6;cursor:default}
+.report .note{font-weight:600}.report .note:empty{display:none}
+.sent{outline:0;box-shadow:none}.sent>p{margin-bottom:14px;font-weight:700;font-size:clamp(28px,3vw,42px);line-height:1.1}
+@media(max-width:820px){.reporting{display:block}.report{margin-top:34px}}
+@media(max-width:480px){.field small{display:block;margin-left:0}.pair{gap:14px}}

@@ -18,6 +18,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=7004bca">
+<link rel="stylesheet" href="report.css?v=f5eeb64">
 <script src="device.js?v=e742b86"></script>
 </head>
 <body data-scene="evening">
@@ -55,7 +56,7 @@
       <h2 id="video"></h2>
       <p class="when" id="videowhen"></p>
       <p id="videotext"></p>
-      <div class="actions"><a class="button" id="watch">Watch on YouTube</a><a class="textlink" id="allvideos">All videos</a></div>
+      <div class="actions"><a class="button" id="watch">Watch on YouTube</a><a class="textlink" href="#feedback">Give feedback</a><a class="textlink" id="allvideos">All videos</a></div>
     </div>
     <!-- Next video, filled from history-data.js -->
     <div class="upcoming" id="upcoming" hidden>
@@ -67,6 +68,10 @@
         <div class="actions"><a class="button" id="premiere" hidden>Watch the premiere</a><a class="textlink" id="subscribe">Subscribe on YouTube</a></div>
       </div>
     </div>
+  </section>
+
+  <section class="reporting ridge r6" id="feedback" data-report="youtube">
+    <div><svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg><h2>How was the video?</h2><p>Praise, criticism or an idea for the next one: it goes straight to me.</p></div>
   </section>
 
   <section class="vitrea ridge r2" id="vitrea">
@@ -148,6 +153,7 @@
 <script src="scene.js?v=ec5503f"></script>
 <script src="history-data.js?v=e8d350b"></script>
 <script src="site.js?v=58f408a"></script>
+<script src="report.js?v=39f461a"></script>
 <script src="playlist.js?v=5f9415e"></script>
 <script src="home.js?v=61501bf"></script>
 <script src="release-core.js?v=c95f953"></script>

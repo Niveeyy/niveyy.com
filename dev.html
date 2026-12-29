@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Developer-Screen · Nivéyy</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0826">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css?v=7004bca">
+<link rel="stylesheet" href="dev.css?v=b3f1436">
+</head>
+<body data-scene="galaxy">
+
+<form class="login" id="login" hidden>
+  <h1>Developer-Screen</h1>
+  <input type="text" name="username" value="niveyy" autocomplete="username" hidden>
+  <label>Passwort<input type="password" id="password" autocomplete="current-password" required></label>
+  <button class="button">Anmelden</button>
+  <p id="loginnote" role="alert"></p>
+</form>
+
+<main id="board" hidden>
+  <header>
+    <h1>Developer-Screen</h1>
+    <div class="switch" role="group" aria-label="Anzeigen">
+      <button type="button" data-show="open" aria-pressed="true">Offen</button>
+      <button type="button" data-show="done" aria-pressed="false">Erledigt</button>
+    </div>
+    <button type="button" class="plain" id="reload">Neu laden</button>
+    <a class="plain" href="index.html">Zur Website</a>
+    <button type="button" class="plain" id="logout">Abmelden</button>
+  </header>
+  <p id="note" role="alert"></p>
+  <div class="columns" id="columns"></div>
+</main>
+
+<script src="dev.js?v=281777a"></script>
+</body>
+</html>

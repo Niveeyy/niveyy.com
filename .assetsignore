@@ -13,3 +13,7 @@ _*/
 tools
 tools/**
 README.md
+server
+server/**
+.dev.vars
+.gitignore
