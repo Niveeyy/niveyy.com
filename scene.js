@@ -44,7 +44,7 @@ vec3 birds(vec3 c,float x,float y,vec2 at){
   for(int i=0;i<9;i++){float f=float(i),row=ceil(f*.5),sd=mod(f,2.)<.5?-1.:1.;
     vec2 b=at+vec2(-row*.03+.004*sin(t*.7+f*2.),sd*row*.0125+.004*sin(t*.9+f*1.7));float s=.011-.0006*row;
     vec2 q=vec2(x,y)-b;if(abs(q.x)>.02||abs(q.y)>.02)continue;
-    float flap=sin(t*4.2+f*1.9)*S(sin(t*.45+f)*2.+1.2),u=abs(q.x)/s;
+    float flap=sin(t*4.2+dr*5.+f*1.9)*max(en,S(sin(t*.45+f)*2.+1.2)),u=abs(q.x)/s;
     float line=q.y-s*(-.75*flap*u+.55*u*u*(.6+.4*flap));float a=(1.-smoothstep(.0007,.0019,abs(line)+.0006*u))*(1.-smoothstep(.85,1.15,u));
     c=mix(c,C(0x274A5C),a*.85);}
   return c;}
@@ -58,7 +58,8 @@ vec3 companion(vec3 c,float x,float y){
   float asp=G.x/G.y;bool tall=asp<1.;
   vec2 at=vec2(x0+asp*(tall?.19:.122)+px*.45,(tall?.2:.215)+py*.45+.004*sin(t*.23));
   if(kind==3){c=mix(c,moon(c,(vec2(x,y)-at-vec2(.05,-.075))/(tall?.022:.034),tall?.022:.034,normalize(vec3(-.8,-.2,.35)),C(0xFFFFFF)*1.12,vec3(0.),0.),.6);
-    return birds(c,x,y,at+vec2(.07+.05*sin(t*.06),.035+.012*sin(t*.11)));}
+    float lap=6.2832*S(sh/10.5);
+    return birds(c,x,y,at+vec2(.07+.05*sin(t*.06)+.3*asp*(1.-cos(lap))*.5+.05*sin(lap),.035+.012*sin(t*.11)-.045*sin(lap)));}
   float R=tall?.034:.054;
   if(kind==0){float go=hold(1.4,5.4,7.4,11.4);vec2 to=sunAt();at=mix(at,to,go);at.y-=.05*sin(3.1416*go)*step(.001,go);
     float near=1.-S((length(at-to)-.02)/.16);vec3 v=moon(c,(vec2(x,y)-at)/R,R,normalize(vec3(.82,.55,-.14)),C(0xFFF1DA)*1.22,C(0xFFC9A6)*.55*(1.-near),.13);
@@ -146,31 +147,42 @@ vec3 aurora(float x,float y,vec2 uv){
   for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xF4FFFB)*1.35,C(0xBFF5E4)*1.15);
     float r=top(k,x+px*q),edge=clamp((y-r)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x2F8C92),.35,C(0x1B5B70)):q<.7?R(q,.35,C(0x1B5B70),.7,C(0x0D2F49)):R(q,.7,C(0x0D2F49),1.,C(0x050D1D));c=mix(m,C(0x7FF0D0),S((y-r)/.14)*(1.-q)*.55);c*=1.+.2*en*(1.-q);c=mix(before,c,edge);}}
   return c;}
+// A small observatory on the front ridge. It is what you press, see SPOTS
+vec3 observatory(vec3 c,float x,float y){
+  float asp=G.x/G.y,R=.03,ox=x0+asp*(asp<1.?.8:.905);vec2 o_=vec2(ox-px,top(4,ox)-R*.85),p=(vec2(x,y)-o_)/R;
+  float on=hold(.15,1.1,10.4,12.6),beam=hold(.9,1.3,9.9,11.2),aa=1.3/(R*G.y);
+  if(beam>0.){vec2 a=o_+vec2(-.2,-.8)*R,e=normalize(vec2(x0+asp*(asp<1.?.62:.77),-.05)-a),w=vec2(x,y)-a;float al=dot(w,e),ac=dot(w,vec2(-e.y,e.x));
+    if(al>0.&&al<(sh-.9)*1.8)c+=C(0xFFB45A)*(beam*(1.15*exp(-ac*ac*G.y*G.y*.55)+.22*exp(-abs(ac)*150.)+.05*exp(-abs(ac)*30.))*(1.-.45*S(al*1.6))*(.93+.07*sin(al*90.-t*30.)));}
+  c+=C(0xFFB870)*((.05+.2*on)*exp(-length(p-vec2(-.2,-.5))*(1.1-.35*on)));
+  if(abs(p.x)>2.6||p.y>2.2||p.y<-1.3)return c;
+  vec3 wall=mix(C(0x5C5F86),C(0x23253F),S(p.x*.55+.62)),v=c;float m=0.,q;
+  // hall beside it, tower, dome
+  q=max(abs(p.x+1.55)-.85,.3-p.y);v=mix(v,wall*.62,1.-S(q/aa+.5));
+  vec2 g=vec2(abs(p.x+1.55)-.38,p.y-.62);q=max(abs(g.x)-.13,abs(g.y)-.12);v=mix(v,C(0xFFC98A)*(.85+.15*on),1.-S(q/aa+.5));
+  q=max(abs(p.x)-.86,-p.y);v=mix(v,wall*.82,1.-S(q/aa+.5));
+  float d=length(p);q=max(d-1.,p.y);
+  if(q<aa){float z=sqrt(max(0.,1.-d*d)),sun=max(0.,dot(vec3(p,z),normalize(vec3(-.55,-.6,.45))));
+    vec3 dome=mix(C(0x25273F),C(0xA6A8C8),pow(sun,1.5))*(.93+.07*step(.12,fract(atan(p.x,z)*3.2)));
+    float slit=abs(p.x+.2+.12*p.y)-(.07+.13*on);dome=mix(dome,mix(C(0x0B0C18),C(0xFFC983)*(1.05+.25*p.y),max(on,.12)),(1.-S(slit/aa+.5))*S((-p.y-.08)*14.));
+    v=mix(v,dome,1.-S(q/aa+.5));}
+  q=max(abs(p.x)-1.05,abs(p.y-.05)-.075);v=mix(v,wall*1.05,1.-S(q/aa+.5));
+  return v;}
 vec3 galaxy(float x,float y,vec2 uv){
   float asp=G.x/G.y;
   // the Milky Way is painted once at full resolution, see BAKE
-  // pressed: a black hole opens, bends the light of everything behind it and closes with a ripple through space
-  bool tall=asp<1.;vec2 at=vec2(x0+asp*(tall?.5:.62),tall?.25:.135),w=vec2(x,y)-at,l=w;float r=length(w),
-    rs=(tall?.05:.058)*hold(.1,2.8,8.6,9.5),far=max(sh-9.35,0.)*.75,rip=sh>9.35?exp(-pow((r-far)*17.,2.))*(1.-S((sh-9.35)/2.3)):0.;
-  if(rs>0.)l=w*(1.-min(rs*rs*2.6/(r*r+1e-5),3.));
-  if(rs>0.){float sw=1.1*rs/(r+rs*.4)*S(1.-r*2.);l=mat2(cos(sw),sin(sw),-sin(sw),cos(sw))*l;}
-  l+=w/(r+.001)*rip*.055;float lx=at.x+l.x,ly=clamp(at.y+l.y,0.,.6);
-  vec3 c=texture(space,vec2(((lx-x0)/asp+.03-px*.12/asp)/1.06,(ly-py*.12)/.68)).rgb;
-  if(rs>.001){float n=r/rs;c*=1.-.35*exp(-max(n-1.,0.)*.7);
-    vec2 q=vec2(w.x*.966+w.y*.259,w.y*.966-w.x*.259)/rs;float an=atan(q.y,q.x);
-    // the far side of the disk, lifted over the hole by its gravity
-    float hal=exp(-pow((n-1.32)*5.2,2.))*(.55+.9*F(cos(an)*3.+dr*.7+7.,sin(an)*3.-dr*.5+n*5.,4));
-    float dop=.62+.55*S(.5-q.x*.28); // the side that turns towards us is brighter
-    vec3 hot=mix(C(0xFF8A3C),C(0xFFF0D8),S(1.75-n*.5));
-    c+=hot*hal*dop*1.25+C(0xFFF6E6)*exp(-pow((n-1.06)*26.,2.))*.95;
-    c=mix(vec3(.003,.002,.006),c,S((n-.985)*rs*G.y*.7));
-    vec2 e=vec2(q.x,q.y/.15);float m=length(e),da=atan(e.y,e.x),turn=da-dr*2.6/(.6+m*.35);
-    float band=S((m-1.25)*3.)*(1.-S((m-2.2)/1.9)),gas=.35+1.25*F(m*3.2,2.+3.*cos(turn)+m,4)*F(m*5.+3.,8.+5.*sin(turn),4)*2.2;
-    vec3 k=mix(C(0xFFF3DE),C(0xFF7A2E),S((m-1.3)/2.2));if(q.y>0.||n>1.)c=mix(c,k*gas*dop*1.35,clamp(band*gas*.95,0.,1.));
-    c+=C(0xFF9A5A)*(.16*exp(-n*.75)*S((n-.98)*8.));}
-  c+=vec3(1.,.93,.85)*(hold(9.1,9.42,9.42,10.3)*(1.6*exp(-r*r*900.)+.45*exp(-r*8.))+rip*.16);
-  c+=(rs>0.?sparks(lx,ly)*S((r/max(rs,.001)-1.4)*1.5):sparks(x,y))*(1.-S((y-.3)*4.5))+falling(x,y,19.,.43)*.7;
-  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xFBF7F2)*1.25,C(0xD9D6EA)*1.15);
+  // pressed: the observatory opens, its laser points at the Milky Way, and the stars draw their circles like on a long exposure
+  bool tall=asp<1.;float trail=hold(1.8,4.2,9.8,12.6),turn=1.05*clamp((sh-1.8)/9.,0.,1.);
+  vec3 c=texture(space,vec2((uv.x+.03-px*.12/asp)/1.06,(y-py*.12)/.68)).rgb*(1.-.5*trail);
+  if(trail>0.){vec2 w=vec2(x-x0-asp*(tall?.4:.43)+px*.12,y-(tall?.24:.13)+py*.12);float r=length(w),th=atan(w.y,w.x)+3.1416;vec3 arcs=vec3(0.);
+    for(int l=0;l<3;l++){float g=l==0?62.:l==1?101.:167.,f=r*g;int i=int(floor(f))+l*400;if(H(i,3)<.12)continue;
+      float n=1.+floor(H(i,7)*min(4.,.6+r*9.)),cell=6.2832/n,u=th+H(i,11)*6.2832,de=mod(u,cell);int j=int(floor(mod(u,6.2832)/cell));
+      if(H(i,20+j)<.25)continue;float m=H(i,30+j),off=(fract(f)-.3-.4*H(i,13))/g*G.y,wd=.62+.5*m*m;
+      float lit=S(de*r*G.y*.5)*(1.-S((de-turn)*r*G.y*.5+.5));
+      arcs+=mix(mix(vec3(.62,.76,1.),vec3(1.),S(H(i,40+j)*2.)),vec3(1.,.74,.5),S(H(i,40+j)*2.4-1.4))*(exp(-off*off/(wd*wd))*lit*(.45+.55*de/max(turn,.01))*(l==0?.35+.65*m:.14+.5*m*m));}
+    c+=arcs*(trail*(1.-S((y-.33)*5.)));}
+  c+=(falling(x,y,1.7,.31)+falling(x,y,2.3,.77))*(trail*.9);
+  c+=sparks(x,y)*(1.-trail)*(1.-S((y-.3)*4.5))+falling(x,y,19.,.43)*.7;
+  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xFBF7F2)*1.25,C(0xD9D6EA)*1.15);if(k==4)c=observatory(c,x,y);
     float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x47456B),.35,C(0x2F3054)):q<.7?R(q,.35,C(0x2F3054),.7,C(0x191B36)):R(q,.7,C(0x191B36),1.,C(0x080A16));c=mix(m,C(0x8A7484),S((y-o)/.15)*(1.-q)*.55*(.45+.55*exp(-abs(x-x0-asp*.8)*1.5)));c=mix(before,c,edge);}}
   return c;}
 vec3 morning(float x,float y,vec2 uv){
@@ -696,12 +708,12 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   }
   function land2() { egg = 0; away = false; landing = .001; run(!document.hidden); splash(.5, .74); splash(.42, .86); splash(.6, .82); }
   let landing = 0;
-  // Every landscape hides an effect. It starts when you press the right thing: moon, moon, Milky Way, sun or birds, record, glass V, tablet.
+  // Every landscape hides an effect. It starts when you press the right thing: moon, moon, observatory, birds or sun, record, glass V, tablet.
   // time: how long it takes, peak: when the name joins in
   let effect = null, drift = 0;
-  const EFFECTS = [{ time: 13, peak: 5.5 }, { time: 11, peak: .5 }, { time: 12, peak: 9.4 }, { time: 13, peak: 5.6 }, { time: 12, peak: 1.7 }, { time: 10, peak: 1.3 }, { time: 10, peak: 2.3 }];
+  const EFFECTS = [{ time: 13, peak: 5.5 }, { time: 11, peak: .5 }, { time: 13, peak: 1.2 }, { time: 13, peak: 5.6 }, { time: 12, peak: 1.7 }, { time: 10, peak: 1.3 }, { time: 10, peak: 2.3 }];
   const SPOTS = [(a, tall) => [[x0 + a * (tall ? .19 : .122), tall ? .2 : .215, .08], [1.06, .53, .06]], (a, tall) => [[x0 + a * (tall ? .19 : .122), tall ? .2 : .215, .08]],
-    (a, tall) => [[x0 + a * .9 - .54 * a * .42 * Math.min(1, .62 + .38 * a), .27, .13], [x0 + a * (tall ? .5 : .62), tall ? .2 : .12, .12]], (a, tall) => [[x0 + a * (tall ? .19 : .122) + .06, tall ? .19 : .2, .12], [1.04, .4, .06]],
+    (a, tall) => [[x0 + a * (tall ? .8 : .905) - .018, HEIGHT[2](x0 + a * (tall ? .8 : .905), 4) - .02, .062]], (a, tall) => [[x0 + a * (tall ? .19 : .122) + .06, tall ? .19 : .2, .12], [1.04, .4, .06]],
     (a) => [[x0 + a / 2, .342, .215]], (a) => [[x0 + a / 2, .318, .2]], (a) => [[x0 + a / 2, .29, .21]]];
   const onSpot = (x, y) => !logo && SPOTS[kind](aspect, aspect < 1).some(([sx, sy, r]) => Math.hypot(x - sx, y - sy) < r); // x, y in the coordinates of the landscape
   function react(dt) {
