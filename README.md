@@ -63,6 +63,16 @@ Spotify's rules: covers stay uncropped, without anything on top, and every song 
 `NEXT_VITREA` and `NEXT_VAULTIFY` in `history-data.js`. They show on the home page, in the history and below the features on the page of the app (`#next`),
 and go away by themselves: Vitrea once the release with that number is out, Vaultify once any version newer than `after` is out.
 
+## Videos on the home page
+
+- The home page shows two videos: the newest long one, and next to it the announced one (`NEXT_VIDEO`) or the one before. New videos appear by themselves within about 15 minutes, Shorts are left out.
+- On niveyy.com/dev each of the two places can be set to a certain video, also by link. It stays until it is set back to automatic.
+- `server/worker.js` reads the public list of the channel at YouTube (no key needed) and keeps the last good one. `videos.js` puts it together with `history-data.js`, whose texts and pictures win.
+- A premiere without a single view stays hidden. Only `NEXT_VIDEO` announces one.
+- Thumbnails go through `/api/thumb/`, so visitors load nothing from YouTube.
+
+Test: `npx wrangler dev`, then `node tools/test-videos.mjs` (what `.dev.vars` needs is in the file).
+
 ## Reports and feedback
 
 - `report.js` and `report.css` draw the form into every section with `data-report="vitrea"`, `"vaultify"` or `"youtube"`.

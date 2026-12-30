@@ -18,7 +18,7 @@
   if (video) {
     about = select("about", []);
     const fill = () => { const old = about.value; about.replaceChildren(...[...HISTORY.youtube.filter((v) => v.url).map((v) => v.title), "The channel", "An idea for a video"].map((o) => new Option(o, o))); if (old) about.value = old; };
-    fill(); form.append(field("What is it about?", about));
+    fill(); window.fillFeedback = fill; form.append(field("What is it about?", about));
   } else {
     version = select("version", []); system = select("system", ["Windows", "Mac", "Linux"].concat(kind === "vaultify" ? ["iPad"] : []));
     let touched = false; version.addEventListener("change", () => { touched = true; });

@@ -32,3 +32,4 @@ const channel = LINKS.find((l) => l.name === "YouTube");
 if (channel && channel.url) { const a = make("a", "textlink", "To the channel"); a.href = channel.url; $("channel").append(a); }
 
 Object.keys(REPO).forEach((kind) => addReleases(kind, draw));
+loadVideos(() => draw("youtube"));

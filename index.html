@@ -26,7 +26,7 @@
   const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.type = "image/webp"; l.fetchPriority = "high"; l.href = `images/still/${s}.webp`; document.head.append(l);
 }
 </script>
-<link rel="stylesheet" href="style.css?v=89a8754">
+<link rel="stylesheet" href="style.css?v=096ca12">
 <link rel="stylesheet" href="report.css?v=f5eeb64">
 <script src="device.js?v=e742b86"></script>
 </head>
@@ -59,7 +59,7 @@
 </header>
 
 <main>
-  <!-- Newest video, filled from history-data.js -->
+  <!-- Newest video, or the one chosen on the developer screen. Filled by home.js -->
   <section class="latest ridge r1" id="latest">
     <a class="poster reveal" id="poster"><img alt="" width="1280" height="720"><span class="playmark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.500 1.800 1l11.700-7.400c.7-.5.7-1.500 0-2L8.800 3.600C8 3.100 7 3.700 7 4.600Z"/></svg></span></a>
     <div class="about-video">
@@ -68,9 +68,9 @@
       <p id="videotext"></p>
       <div class="actions"><a class="button" id="watch">Watch on YouTube</a><a class="textlink" href="#feedback">Give feedback</a><a class="textlink" id="allvideos">All videos</a></div>
     </div>
-    <!-- Next video, filled from history-data.js -->
+    <!-- Second video: the announced one, otherwise the one before -->
     <div class="upcoming" id="upcoming" hidden>
-      <div class="still reveal"><img alt="" width="1280" height="720" loading="lazy" decoding="async"></div>
+      <a class="still reveal" id="nextposter"><img alt="" width="1280" height="720" loading="lazy" decoding="async"></a>
       <div>
         <h3 id="nexttitle"></h3>
         <p class="when" id="nextwhen"></p>
@@ -163,12 +163,13 @@
 <script src="links.js?v=399250a"></script>
 <script src="logo.js?v=a13cbbb"></script>
 <script src="scene.js?v=879f965"></script>
-<script src="history-data.js?v=6adec30"></script>
+<script src="history-data.js?v=2ab0730"></script>
+<script src="videos.js?v=49df4ab"></script>
 <script src="site.js?v=c1e0aa7"></script>
-<script src="report.js?v=39f461a"></script>
+<script src="report.js?v=12edd3b"></script>
 <script src="songs.js?v=c16eb6e"></script>
 <script src="playlist.js?v=8f1bc4c"></script>
-<script src="home.js?v=443d6dd"></script>
+<script src="home.js?v=af22f72"></script>
 <script src="release-core.js?v=c95f953"></script>
 <script src="download.js?v=2dbaf47"></script>
 </body>

@@ -125,7 +125,7 @@ main>section[hidden]{display:none}
 .upcoming h3{margin:0;font-weight:700;font-size:clamp(30px,3vw,46px);line-height:1.06;letter-spacing:-.015em;text-wrap:balance}
 .upcoming .when{margin-top:12px}
 .upcoming .actions{margin-top:14px}
-.still{border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.42)}
+.still{display:block;border-radius:14px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.42)}
 .still img{width:100%;aspect-ratio:16/9;object-fit:cover}
 
 /* Apps */

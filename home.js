@@ -9,24 +9,28 @@ let later = false;
 function timeOfDay() { const now = scrollY > Scene.middle(); if (now !== later) { later = now; if (scene < 4) { setScene((scene + (now ? 1 : 3)) % 4, true); label(); } } }
 addEventListener("scroll", timeOfDay, { passive: true });
 
-// Newest video
-{
-  const v = HISTORY.youtube[0], channel = LINKS.find((l) => l.name === "YouTube");
-  $("video").textContent = v.title; $("videotext").textContent = v.text || "";
-  $("videowhen").textContent = "My newest video, " + formatDate(v.date) + (v.note ? " · " + v.note : "");
-  $("poster").href = $("watch").href = v.url; $("poster").setAttribute("aria-label", "Watch “" + v.title + "” on YouTube");
-  $("poster").querySelector("img").src = v.image; if (channel) $("allvideos").href = channel.url;
-}
+// The two videos, see videos.js. One of them can be the next one from history-data.js, which is not out yet
+function drawVideos() {
+  const [first, second] = homeVideos(), channel = LINKS.find((l) => l.name === "YouTube"), newest = HISTORY.youtube.find(videoId);
+  const facts = (v) => [v.date && formatDate(v.date), v.note].filter(Boolean).join(" · ");
+  const coming = () => { const day = nextVideoDay(); return "My next video" + (day ? ", coming " + day : NEXT_VIDEO.title ? ", coming soon" : ""); };
+  const picture = (link, v) => {
+    const i = link.querySelector("img"); if (i.getAttribute("src") !== v.image) i.src = v.image;
+    if (v.url) { link.href = v.url; link.setAttribute("aria-label", "Watch “" + v.title + "” on YouTube"); } else { link.removeAttribute("href"); link.removeAttribute("aria-label"); }
+  };
+  $("video").textContent = first.title; $("videotext").textContent = first.text || "";
+  $("videowhen").textContent = first === NEXT_VIDEO ? coming() : first === newest ? "My newest video, " + facts(first) : facts(first);
+  picture($("poster"), first); $("watch").href = first.url; $("watch").textContent = first === NEXT_VIDEO ? "Watch the premiere" : "Watch on YouTube";
+  if (channel) $("allvideos").href = channel.url;
 
-// Next video, from history-data.js
-if (NEXT_VIDEO) {
-  const v = NEXT_VIDEO, channel = LINKS.find((l) => l.name === "YouTube"), day = nextVideoDay();
-  $("nexttitle").textContent = v.title || "Coming soon"; $("nexttext").textContent = v.text || "";
-  $("nextwhen").textContent = "My next video" + (day ? ", coming " + day : v.title ? ", coming soon" : "");
-  $("upcoming").querySelector("img").src = v.image; $("upcoming").hidden = false;
-  if (v.url) { $("premiere").href = v.url; $("premiere").hidden = false; }
+  $("upcoming").hidden = !second; if (!second) return;
+  $("nexttitle").textContent = second.title || "Coming soon"; $("nexttext").textContent = second.text || "";
+  $("nextwhen").textContent = second === NEXT_VIDEO ? coming() : second === newest ? "My newest video, " + facts(second) : facts(second);
+  picture($("nextposter"), second);
+  $("premiere").hidden = !second.url; if (second.url) $("premiere").href = second.url; $("premiere").textContent = second === NEXT_VIDEO ? "Watch the premiere" : "Watch on YouTube";
   if (channel && channel.url) $("subscribe").href = channel.url + "?sub_confirmation=1"; else $("subscribe").hidden = true;
 }
+drawVideos();
 
 // Next Vitrea version, at the very top. It goes away once that version is released
 function soon() { $("soon").hidden = !vitreaSoon(); }
@@ -66,5 +70,5 @@ function news() {
     t.append(make("b", "", [name, v.date && v.title].filter(Boolean).join(" ")), make("small", "", v.date ? formatDate(v.date) : v.status)); a.append(t); li.append(a); return li;
   }));
 }
-news(); Object.keys(REPO).forEach((kind) => addReleases(kind, news));
+news(); loadVideos(() => { drawVideos(); news(); fillFeedback(); }); Object.keys(REPO).forEach((kind) => addReleases(kind, news));
 revealAll();
