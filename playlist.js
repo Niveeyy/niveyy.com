@@ -9,7 +9,7 @@
 
   // Real songs from songs.js. Nothing is loaded from Spotify before somebody presses a song
   const rows = [...list.querySelectorAll("li")], own = rows[2];
-  const trackId = song => (/^https:\/\/open\.spotify\.com\/(?:intl-[\w-]+\/)?track\/(\w{22})(?:[/?#]|$)/.exec(song.spotify || "") || [])[1];
+  const trackId = song => spotifyId(song.spotify);
   const dock = document.createElement("div"); dock.className = "dock"; dock.hidden = true;
   let current = null, sound = null;
   const select = row => { if (current) current.classList.remove("on"); current = row; if (row) row.classList.add("on"); };

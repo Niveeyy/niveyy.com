@@ -1,4 +1,5 @@
 // The developer screen: everything that was sent from the site, one column for each app and one for the videos.
+// The other half, "Website bearbeiten", is in dev-edit.js.
 // The page itself holds no data. The reports only come after signing in, see server/worker.js
 const $ = (id) => document.getElementById(id);
 const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
@@ -19,20 +20,20 @@ async function load() {
   $("note").textContent = "";
   try { reports = (await ask("reports")).reports; }
   catch (e) { if ($("board").hidden || e.code === "sign-in") return signIn(e.code || "offline"); $("note").textContent = "Die Meldungen konnten nicht geladen werden."; return; }
-  $("login").hidden = true; $("board").hidden = false; draw(); loadSlots();
+  $("login").hidden = true; $("board").hidden = false; draw(); loadSlots(); loadEditor();
 }
 
 // Which two videos the home page shows, see videos.js
 const SLOTS = [["Großes Video", "Automatisch (neuestes Video)"], ["Zweites Video", "Automatisch (Premiere oder nächstes)"]];
 const SAVE = { "no-video": "Dieses Video gibt es nicht, oder es ist privat.", youtube: "YouTube antwortet gerade nicht. Versuch es später noch einmal." };
 const linkId = (t) => t.trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/)?.[1];
-let saved = "";
+let savedNote = "", lastVideos = null;
 async function loadSlots() {
-  try { const data = await ask("videos"); mergeVideos(data); drawSlots(data); }
+  try { const data = await ask("videos"); lastVideos = data; mergeVideos(data); drawSlots(data); }
   catch { $("slots").replaceChildren(); $("checked").textContent = "Die Videos konnten nicht geladen werden."; }
 }
 function drawSlots(data) {
-  const shown = homeVideos(), choices = [NEXT_VIDEO, ...HISTORY.youtube].filter(videoId);
+  const shown = homeVideos(), choices = [NEXT_VIDEO, ...visible("youtube")].filter(videoId);
   $("slots").replaceChildren(...SLOTS.map(([name, auto], n) => {
     const box = make("div", "slot"), pic = make("img"), body = make("div"), label = make("label", "", name), select = make("select"), v = shown[n], pick = PICKS[n];
     const list = pick && !choices.some((c) => videoId(c) === pick.id) ? [asVideo(pick), ...choices] : choices;
@@ -43,7 +44,7 @@ function drawSlots(data) {
     link.placeholder = "https://www.youtube.com/watch?v=…"; link.setAttribute("aria-label", "Link zum Video"); link.autocomplete = "off"; form.hidden = true; form.append(link, ok); note.setAttribute("role", "alert");
     const save = async (id, title) => {
       select.disabled = ok.disabled = true; note.textContent = "";
-      try { await ask("video", { slot: n, id, title }); saved = id ? "Gespeichert. Das Video steht jetzt auf der Startseite." : "Gespeichert. Der Platz füllt sich wieder von selbst."; await loadSlots(); }
+      try { await ask("video", { slot: n, id, title }); savedNote = id ? "Gespeichert. Das Video steht jetzt auf der Startseite." : "Gespeichert. Der Platz füllt sich wieder von selbst."; await loadSlots(); }
       catch (e) { if (e.code === "sign-in") return signIn(e.code); note.textContent = SAVE[e.code] || "Das konnte nicht gespeichert werden."; select.disabled = ok.disabled = false; if (form.hidden) select.value = pick ? pick.id : ""; }
     };
     select.addEventListener("change", () => { note.textContent = ""; form.hidden = select.value !== "link"; if (!form.hidden) return link.focus(); save(select.value, list.find((c) => videoId(c) === select.value)?.title); });
@@ -54,7 +55,7 @@ function drawSlots(data) {
     });
     body.append(label, form, note, make("p", "facts", v ? "Zu sehen: " + (v.title || "Coming soon") : "Hier steht gerade nichts.")); box.append(pic, body); return box;
   }));
-  $("checked").textContent = [saved, data.at ? "Zuletzt bei YouTube nachgesehen: " + when(data.at) + "." : "", data.failed ? "YouTube antwortet gerade nicht, deshalb gilt die letzte bekannte Liste." : ""].filter(Boolean).join(" "); saved = "";
+  $("checked").textContent = [savedNote, data.at ? "Zuletzt bei YouTube nachgesehen: " + when(data.at) + "." : "", data.failed ? "YouTube antwortet gerade nicht, deshalb gilt die letzte bekannte Liste." : ""].filter(Boolean).join(" "); savedNote = "";
 }
 
 const when = (at) => new Date(at).toLocaleString("de-DE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });

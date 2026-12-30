@@ -17,7 +17,7 @@ function entry(kind, v) {
   li.append(h, rest); return li;
 }
 function draw(kind) {
-  const box = document.querySelector(`[data-list=${kind}]`), open = box.querySelector("details")?.open, all = HISTORY[kind], cut = REPO[kind] && all.length > VISIBLE + 1 ? VISIBLE : all.length;
+  const box = document.querySelector(`[data-list=${kind}]`), open = box.querySelector("details")?.open, all = visible(kind), cut = REPO[kind] && all.length > VISIBLE + 1 ? VISIBLE : all.length;
   const list = (part) => { const ol = make("ol"); ol.append(...part.map((v) => entry(kind, v))); return ol; };
   // What is announced but not out yet stands above the list
   const day = nextVideoDay(), next = kind === "youtube" && NEXT_VIDEO ? { ...NEXT_VIDEO, title: NEXT_VIDEO.title || "My next video", status: day ? "Coming " + day : "Coming soon", date: "", url: NEXT_VIDEO.url || "index.html#upcoming" }

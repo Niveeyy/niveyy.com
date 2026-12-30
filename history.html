@@ -27,6 +27,7 @@
   const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.type = "image/webp"; l.fetchPriority = "high"; l.href = `images/still/${s}.webp`; document.head.append(l);
 }
 </script>
+<link rel="preload" href="/api/edits.js" as="script">
 <link rel="stylesheet" href="style.css?v=096ca12">
 <script src="device.js?v=e742b86"></script>
 </head>
@@ -54,7 +55,7 @@
     <div data-list="youtube"></div>
   </section>
   <section class="project sky ridge r2" id="vitrea">
-    <div class="side"><img src="images/vitrea-icon.webp" alt="" width="96" height="96"><h2>Vitrea</h2><p>Photos, videos and music, every file in its own window.</p><a class="textlink" href="vitrea.html">Trailers and download</a></div>
+    <div class="side"><img src="images/vitrea-icon.webp" alt="" width="96" height="96"><h2>Vitrea</h2><p data-text="vitrea.slogan">Photos, videos and music, every file in its own window.</p><a class="textlink" href="vitrea.html">Trailers and download</a></div>
     <div data-list="vitrea"></div>
   </section>
   <section class="project magenta ridge r3" id="vaultify">
@@ -62,7 +63,7 @@
     <div data-list="vaultify"></div>
   </section>
   <section class="project plum ridge r4" id="ipad">
-    <div class="side"><img src="images/vaultify-ipad-icon.svg" alt="" width="96" height="96"><h2>Vaultify for iPad</h2><p>Not finished yet.</p><a class="textlink" href="vaultify-ipad.html">What it can do</a></div>
+    <div class="side"><img src="images/vaultify-ipad-icon.svg" alt="" width="96" height="96"><h2>Vaultify for iPad</h2><p data-text="ipad.detail">Not finished yet.</p><a class="textlink" href="vaultify-ipad.html">What it can do</a></div>
     <div data-list="ipad"></div>
   </section>
 </main>
@@ -74,13 +75,15 @@
   </div>
 </footer>
 
-<script src="links.js?v=399250a"></script>
+<script src="links.js?v=479f23d"></script>
 <script src="logo.js?v=a13cbbb"></script>
 <script src="scene.js?v=879f965"></script>
-<script src="history-data.js?v=2ab0730"></script>
-<script src="videos.js?v=49df4ab"></script>
+<script src="history-data.js?v=7a7dc62"></script>
+<script src="videos.js?v=918164b"></script>
 <script src="trailers.js?v=6abd38d"></script>
-<script src="site.js?v=c1e0aa7"></script>
-<script src="history.js?v=6813835"></script>
+<script src="/api/edits.js"></script>
+<script src="content.js?v=9425a9e"></script>
+<script src="site.js?v=92a0576"></script>
+<script src="history.js?v=746be66"></script>
 </body>
 </html>
