@@ -53,6 +53,11 @@ Add an entry to `products.json`:
 
 Home page, menu and history still list apps by hand.
 
+## Songs in the Vaultify playlist
+
+`songs.js`: four top songs with Spotify links and the remix in the middle. Pressing a song opens the Spotify player below the list, nothing is loaded from Spotify before that.
+Spotify's rules: covers stay uncropped, without anything on top, and every song links to Spotify.
+
 ## Announce the next version
 
 `NEXT_VITREA` and `NEXT_VAULTIFY` in `history-data.js`. They show on the home page, in the history and below the features on the page of the app (`#next`),
