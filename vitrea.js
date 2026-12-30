@@ -1,7 +1,10 @@
 const film = $("film"), play = $("play");
 
 function current() { const v = HISTORY.vitrea.find((x) => x.tag.startsWith("v")); /* not a test version for one system */ $("version").textContent = v.title; $("released").textContent = "Latest version, " + formatDate(v.date); }
-current(); addReleases("vitrea", () => { current(); titles(); });
+// What the next version brings, from history-data.js
+if (NEXT_VITREA?.features) { $("nextname").textContent = "Next up: Vitrea " + NEXT_VITREA.title; $("nextlist").append(...comingPoints(NEXT_VITREA)); }
+function coming() { $("next").hidden = !(vitreaSoon() && NEXT_VITREA.features); }
+current(); coming(); addReleases("vitrea", () => { current(); coming(); titles(); });
 
 // A trailer can be here before its version: then the title says so
 let shown;
