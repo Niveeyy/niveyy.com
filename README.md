@@ -66,7 +66,8 @@ and go away by themselves: Vitrea once the release with that number is out, Vaul
 ## Videos on the home page
 
 - The home page shows two videos: the newest long one, and next to it the announced one (`NEXT_VIDEO`) or the one before. New videos appear by themselves within about 15 minutes, Shorts are left out.
-- On niveyy.com/dev each of the two places can be set to a certain video, also by link. It stays until it is set back to automatic.
+- A third and a fourth place can be switched on on niveyy.com/dev (`moreVideos`). Off, they are not shown, and keep what was chosen.
+- On niveyy.com/dev each place can be set to a certain video, also by link. It stays until it is set back to automatic.
 - `server/worker.js` reads the public list of the channel at YouTube (no key needed) and keeps the last good one. `videos.js` puts it together with `history-data.js`, whose texts and pictures win.
 - A premiere without a single view stays hidden. Only `NEXT_VIDEO` announces one.
 - Thumbnails go through `/api/thumb/`, so visitors load nothing from YouTube.

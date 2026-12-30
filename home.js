@@ -11,7 +11,7 @@ addEventListener("scroll", timeOfDay, { passive: true });
 
 // The two videos, see videos.js. One of them can be the next one from history-data.js, which is not out yet
 function drawVideos() {
-  const [first, second] = homeVideos(), channel = LINKS.find((l) => l.name === "YouTube"), newest = visible("youtube").find(videoId);
+  const [first, second, ...others] = homeVideos(), extras = others.filter(Boolean), channel = LINKS.find((l) => l.name === "YouTube"), newest = visible("youtube").find(videoId);
   const facts = (v) => [v.date && formatDate(v.date), v.note].filter(Boolean).join(" · ");
   const coming = () => { const day = nextVideoDay(); return "My next video" + (day ? ", coming " + day : NEXT_VIDEO.title ? ", coming soon" : ""); };
   const picture = (link, v) => {
@@ -22,6 +22,12 @@ function drawVideos() {
   $("videowhen").textContent = first === NEXT_VIDEO ? coming() : first === newest ? "My newest video, " + facts(first) : facts(first);
   picture($("poster"), first); $("watch").href = first.url; $("watch").textContent = first === NEXT_VIDEO ? "Watch the premiere" : "Watch on YouTube";
   if (channel) $("allvideos").href = channel.url;
+
+  $("extras").hidden = !extras.length;
+  $("extras").replaceChildren(...extras.map((v) => {
+    const a = make(v.url ? "a" : "div", "extra"), i = make("img"), t = make("span"); if (v.url) a.href = v.url;
+    i.src = v.image; i.alt = ""; i.loading = "lazy"; t.append(make("b", "", v.title || "Coming soon"), make("small", "", v === NEXT_VIDEO ? coming() : facts(v))); a.append(i, t); return a;
+  }));
 
   $("upcoming").hidden = !second; if (!second) return;
   $("nexttitle").textContent = second.title || "Coming soon"; $("nexttext").textContent = second.text || "";

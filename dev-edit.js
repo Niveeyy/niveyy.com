@@ -227,7 +227,7 @@ function showView() {
   history.replaceState(null, "", editing ? "#website" : location.pathname);
 }
 async function loadEditor() {
-  if (dirty.size) return; // never throw away what is not saved yet
+  if (dirty.size) return loadSlots(); // never throw away what is not saved yet
   $("editnote").textContent = "Wird geladen …";
   try {
     const page = async (p) => new DOMParser().parseFromString(await (await fetch(p)).text(), "text/html");
@@ -238,6 +238,7 @@ async function loadEditor() {
     for (const kind in HISTORY) EVERY[kind] = HISTORY[kind].filter((v) => !v.key.startsWith("own-")).map((v) => ({ ...v, hidden: undefined, ...v.before }));
     for (const [dept] of DEPARTMENTS) document.querySelector(`.cards[data-dept=${dept}]`).replaceChildren(...CARDS.filter((c) => c.dept === dept).map((c) => drawCard(c)));
     $("editnote").textContent = "";
+    if (videos) drawSlots(videos); else loadSlots();
   } catch (e) { if (e.code === "sign-in") return signIn(e.code); console.error(e); $("editnote").textContent = "Der Bereich konnte nicht geladen werden. Lade einmal neu."; }
 }
 {

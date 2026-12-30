@@ -20,11 +20,11 @@ async function load() {
   $("note").textContent = "";
   try { reports = (await ask("reports")).reports; }
   catch (e) { if ($("board").hidden || e.code === "sign-in") return signIn(e.code || "offline"); $("note").textContent = "Die Meldungen konnten nicht geladen werden."; return; }
-  $("login").hidden = true; $("board").hidden = false; draw(); loadSlots(); loadEditor();
+  $("login").hidden = true; $("board").hidden = false; draw(); loadEditor();
 }
 
-// Which two videos the home page shows, see videos.js
-const SLOTS = [["Großes Video", "Automatisch (neuestes Video)"], ["Zweites Video", "Automatisch (Premiere oder nächstes)"]];
+// Which videos the home page shows. The third and the fourth can be switched off, their choice is kept, see videos.js
+const SLOTS = [["Großes Video", "Automatisch (neuestes Video)"], ["Zweites Video", "Automatisch (Premiere oder nächstes)"], ["Drittes Video", "Automatisch (nächstes in der Liste)", "third"], ["Viertes Video", "Automatisch (nächstes in der Liste)", "fourth"]];
 const SAVE = { "no-video": "Dieses Video gibt es nicht, oder es ist privat.", youtube: "YouTube antwortet gerade nicht. Versuch es später noch einmal." };
 const linkId = (t) => t.trim().match(/^(?:https?:\/\/)?(?:(?:www\.|m\.)?youtube\.com\/(?:watch\?(?:[^#]*&)?v=|live\/)|youtu\.be\/)([\w-]{11})(?![\w-])/)?.[1];
 let savedNote = "", lastVideos = null;
@@ -34,7 +34,7 @@ async function loadSlots() {
 }
 function drawSlots(data) {
   const shown = homeVideos(), choices = [NEXT_VIDEO, ...visible("youtube")].filter(videoId);
-  $("slots").replaceChildren(...SLOTS.map(([name, auto], n) => {
+  $("slots").replaceChildren(...SLOTS.map(([name, auto, extra], n) => {
     const box = make("div", "slot"), pic = make("img"), body = make("div"), label = make("label", "", name), select = make("select"), v = shown[n], pick = PICKS[n];
     const list = pick && !choices.some((c) => videoId(c) === pick.id) ? [asVideo(pick), ...choices] : choices;
     select.append(new Option(auto, ""), ...list.map((c) => new Option(c === NEXT_VIDEO ? c.title + " (Premiere)" : c.title, videoId(c))), new Option("Anderes Video per Link …", "link"));
@@ -53,7 +53,18 @@ function drawSlots(data) {
       if (id) return save(id);
       note.textContent = /\/shorts\//.test(link.value) ? "Das ist ein Short. Hier passen nur lange Videos." : "Das ist kein Link zu einem YouTube-Video.";
     });
-    body.append(label, form, note, make("p", "facts", v ? "Zu sehen: " + (v.title || "Coming soon") : "Hier steht gerade nichts.")); box.append(pic, body); return box;
+    const state = make("p", "facts", v ? "Zu sehen: " + (v.title || "Coming soon") : "Hier steht gerade nichts, denn es gibt kein weiteres langes Video.");
+    if (!extra) body.append(label, form, note, state);
+    else {
+      const on = make("label", "check"), tick = make("input"), shows = !!CHANGES.moreVideos?.[extra]; tick.type = "checkbox"; tick.checked = shows; on.append(tick, name + " zeigen");
+      tick.addEventListener("change", async () => {
+        const value = { ...CHANGES.moreVideos, [extra]: tick.checked || undefined }; tick.disabled = true; note.textContent = "";
+        try { await ask("edit", { key: "moreVideos", value }); saved.moreVideos = value; applyEdits(saved); savedNote = tick.checked ? "Gespeichert. Der Platz ist eingeschaltet." : "Gespeichert. Der Platz ist ausgeschaltet."; await loadSlots(); }
+        catch (e) { if (e.code === "sign-in") return signIn(e.code); tick.checked = shows; tick.disabled = false; note.textContent = "Das konnte nicht gespeichert werden."; }
+      });
+      label.firstChild.textContent = "Welches"; body.append(on, ...(shows ? [label, form, note, state] : [note]));
+    }
+    box.append(pic, body); return box;
   }));
   $("checked").textContent = [savedNote, data.at ? "Zuletzt bei YouTube nachgesehen: " + when(data.at) + "." : "", data.failed ? "YouTube antwortet gerade nicht, deshalb gilt die letzte bekannte Liste." : ""].filter(Boolean).join(" "); savedNote = "";
 }

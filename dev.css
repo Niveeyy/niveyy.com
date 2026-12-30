@@ -74,3 +74,4 @@ body{min-height:100vh;background:#0b0b1f url(images/still/galaxy.webp) center/co
 .panel .does .main{background:#fff;color:#1b1147}.does button:disabled{opacity:.45;cursor:default}
 @media(max-width:1000px){.cards{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.panel{padding:18px 16px}.fields{grid-template-columns:minmax(0,1fr)}.switch button{padding:0 11px;font-size:16px}}
+.panel .slot .check{display:flex;margin:0 0 10px}.slot .check input{width:22px;min-height:0;height:22px}
