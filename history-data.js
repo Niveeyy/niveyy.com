@@ -1,5 +1,7 @@
 // Content of the history page. Newest first.
 //
+// The announcements and entries can also be changed on the developer screen (niveyy.com/dev). What was changed there wins over this file.
+//
 // YouTube: new long videos appear by themselves (videos.js), Shorts do not. An entry here is only needed for a Short,
 // or for your own text and length: it wins over YouTube. "date" looks like "2026-12-31". A thumbnail (1280 x 720) goes into the folder "images".
 // Which two videos the home page shows is chosen on the developer screen (niveyy.com/dev). Without a choice: the newest ones.
@@ -20,7 +22,7 @@ let NEXT_VIDEO = { title: "People Cried Over This Track in Mario Kart World!", d
 // "cta" is the link text on the home page, "Watch the trailer" if it is missing.
 // "note" and "released" are for the history entry it gets then.
 // For example: { title: "1.6", text: "What is new.", url: "vitrea.html#trailer-1.6", note: "Windows", released: "What is new, in more words." }
-const NEXT_VITREA = {
+let NEXT_VITREA = {
   title: "1.6", url: "vitrea.html#next", cta: "See what’s new",
   text: "Pictures with layers, making music, converting music and videos, and many more file types. For Windows first, Mac and Linux follow later.",
   features: [
@@ -35,7 +37,7 @@ const NEXT_VITREA = {
 
 // The next Vaultify version. It has no number yet. Shown below the features on the Vaultify page (vaultify.html#next),
 // as one line on the home page and in the history. It disappears once there is a version newer than "after".
-const NEXT_VAULTIFY = {
+let NEXT_VAULTIFY = {
   title: "Next version", after: "1.1", url: "vaultify.html#next",
   text: "Your own songs in Spotify playlists, a smoother app and stronger cover colors.",
   features: [
@@ -79,13 +81,6 @@ const HISTORY = {
     { title: "Test app", date: "2026-12-26", text: "Open a music folder, play your own songs and start a Spotify playlist." },
   ],
 };
-
-// The premiere has started: the next video becomes the newest one
-if (NEXT_VIDEO?.url && NEXT_VIDEO.start && new Date(NEXT_VIDEO.start) <= new Date()) {
-  const { title, date, text, url, image } = NEXT_VIDEO;
-  if (!HISTORY.youtube.some((v) => v.url === url)) HISTORY.youtube.unshift({ title, date, text, url, image });
-  NEXT_VIDEO = null;
-}
 
 const vitreaSoon = () => NEXT_VITREA && !HISTORY.vitrea.some((v) => v.title === NEXT_VITREA.title);
 const vaultifySoon = () => NEXT_VAULTIFY && HISTORY.vaultify[0].title === NEXT_VAULTIFY.after;

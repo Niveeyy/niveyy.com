@@ -16,42 +16,11 @@ const ICONS = {
 };
 const NEUTRAL = "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm1.5 5.5h3v3h-1.2v-.95l-5.9 5.9-.85-.85 5.9-5.9h-.95Z";
 
-const REPO = { vitrea: "Niveeyy/Vitrea-Releases", vaultify: "Niveeyy/Vaultify" };
 const $ = (id) => document.getElementById(id);
 const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
 const formatDate = (d) => new Date(d + "T12:00").toLocaleDateString("en-US", { day: "numeric", month: "long", year: "numeric" });
 const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const local = location.protocol === "file:" || ["localhost", "127.0.0.1"].includes(location.hostname); // placeholders only show on your own computer
-
-// Add new versions from GitHub. If that fails, the list stays as it is.
-async function addReleases(kind, done) {
-  // releases.json first: it is always there. Then GitHub, for a release that is newer still
-  const add = (releases) => {
-    const known = new Set(HISTORY[kind].map((v) => v.tag));
-    const fresh = releases.filter((r) => /^v\d+(\.\d+)+$/.test(r.tag) && !known.has(r.tag)).map((r) => {
-      const points = r.points.map((p) => p.replace(/[.,:;]+$/, "")).filter((p) => p && !/\bAI\b/.test(p)).slice(0, 5);
-      const title = r.tag.slice(1).replace(/^(\d+\.\d+)\.0$/, "$1");
-      if (kind === "vitrea" && NEXT_VITREA?.title === title && NEXT_VITREA.released) return { title, tag: r.tag, date: r.date, note: NEXT_VITREA.note, text: NEXT_VITREA.released };
-      return { title, tag: r.tag, date: r.date, text: points.length ? points.join(". ") + "." : "" };
-    });
-    if (!fresh.length) return;
-    const number = (v) => v.tag.replace(/^\D+/, "").split(".").reduce((s, n) => s * 1000 + +n, 0);
-    HISTORY[kind] = [...fresh, ...HISTORY[kind]].sort((a, b) => b.date.localeCompare(a.date) || number(b) - number(a));
-    done(kind);
-  };
-  const json = async (url) => { const a = await fetch(url); if (!a.ok) throw new Error(a.status); return a.json(); };
-  try {
-    // The first sentence of each note is its short version
-    add(((await json("releases.json"))[kind] || []).filter((r) => !r.test).map((r) => ({ tag: r.tag, date: r.date, points: r.notes.slice(0, 4).map((n) => n.split(/(?<=[.!?]) /)[0]) })));
-  } catch {}
-  try {
-    // The bold words at the start of each point are the short version: "- **Playlist** for your music"
-    add((await json(`https://api.github.com/repos/${REPO[kind]}/releases?per_page=100`)).filter((r) => !r.draft && !r.prerelease).map((r) => ({
-      tag: r.tag_name, date: new Date(r.published_at).toLocaleDateString("sv-SE"),
-      points: [...(r.body || "").matchAll(/^[-*] \*\*(.+?):?\*\*/gm)].map((m) => m[1].replace(/[`*]/g, "")),
-    })));
-  } catch {}
-}
 
 // What the next version of an app brings, from history-data.js
 const comingPoints = (next) => next.features.map(([name, text]) => { const d = make("div"); d.append(make("dt", "", name), make("dd", "", text)); return d; });

@@ -26,6 +26,7 @@
   const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.type = "image/webp"; l.fetchPriority = "high"; l.href = `images/still/${s}.webp`; document.head.append(l);
 }
 </script>
+<link rel="preload" href="/api/edits.js" as="script">
 <link rel="stylesheet" href="style.css?v=096ca12">
 <link rel="stylesheet" href="report.css?v=f5eeb64">
 <script src="device.js?v=e742b86"></script>
@@ -89,7 +90,7 @@
     <div class="intro">
       <img src="images/vitrea-icon.webp" alt="" width="96" height="96">
       <h2>Vitrea</h2>
-      <p>Photos, videos and music on Windows 11, every file in its own window. The content fills the window, the controls float above it and fade away. Free, no account, no ads.</p>
+      <p data-text="vitrea.home">Photos, videos and music on Windows 11, every file in its own window. The content fills the window, the controls float above it and fade away. Free, no account, no ads.</p>
       <div class="actions">
         <a class="button desktop" data-download="vitrea" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Download for Windows</a>
         <a class="textlink desktop" href="vitrea.html">Trailers and more</a>
@@ -108,7 +109,7 @@
     <div class="intro">
       <img src="images/vaultify-icon.svg" alt="" width="96" height="96">
       <h2>Vaultify</h2>
-      <p>Some songs never made it to streaming: remixes, rare versions, your own edits. Vaultify plays them right inside your playlists, between the streamed songs.</p>
+      <p data-text="vaultify.home">Some songs never made it to streaming: remixes, rare versions, your own edits. Vaultify plays them right inside your playlists, between the streamed songs.</p>
       <div class="actions">
         <a class="button" href="vaultify.html#trailer">Watch the trailer</a>
         <a class="textlink" href="vaultify.html">See what it does</a>
@@ -134,7 +135,7 @@
     <div class="intro">
       <img src="images/vaultify-ipad-icon.svg" alt="" width="96" height="96">
       <h2>Vaultify for iPad</h2>
-      <p>Your own songs from a folder and your Spotify playlists, made for touch. It is still in active development and there is no release yet.</p>
+      <p data-text="ipad.home">Your own songs from a folder and your Spotify playlists, made for touch. It is still in active development and there is no release yet.</p>
       <div class="actions"><a class="button" href="vaultify-ipad.html">See what it does</a><a class="textlink" href="history.html#ipad">See how far it is</a></div>
     </div>
     <a class="device reveal" href="vaultify-ipad.html" tabindex="-1" aria-hidden="true"><img src="images/vaultify-ipad-start.webp" alt="" width="900" height="625" loading="lazy"></a>
@@ -160,16 +161,18 @@
   </div>
 </footer>
 
-<script src="links.js?v=399250a"></script>
+<script src="links.js?v=479f23d"></script>
 <script src="logo.js?v=a13cbbb"></script>
 <script src="scene.js?v=879f965"></script>
-<script src="history-data.js?v=2ab0730"></script>
-<script src="videos.js?v=49df4ab"></script>
-<script src="site.js?v=c1e0aa7"></script>
+<script src="history-data.js?v=7a7dc62"></script>
+<script src="videos.js?v=918164b"></script>
+<script src="songs.js?v=384a913"></script>
+<script src="/api/edits.js"></script>
+<script src="content.js?v=9425a9e"></script>
+<script src="site.js?v=92a0576"></script>
 <script src="report.js?v=12edd3b"></script>
-<script src="songs.js?v=c16eb6e"></script>
-<script src="playlist.js?v=8f1bc4c"></script>
-<script src="home.js?v=af22f72"></script>
+<script src="playlist.js?v=ca256f2"></script>
+<script src="home.js?v=6542ec6"></script>
 <script src="release-core.js?v=c95f953"></script>
 <script src="download.js?v=2dbaf47"></script>
 </body>

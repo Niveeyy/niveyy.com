@@ -73,6 +73,19 @@ and go away by themselves: Vitrea once the release with that number is out, Vaul
 
 Test: `npx wrangler dev`, then `node tools/test-videos.mjs` (what `.dev.vars` needs is in the file).
 
+## Changing the site on the developer screen
+
+niveyy.com/dev, "Website bearbeiten": the short, important things of every part. Links, announcements, the next video, short texts, the songs, the first trailer and the history.
+
+- What is changed there is kept in the Durable Object, not in this repository, and **wins over the data files**. "Zurück zum Original" goes back to the files.
+  Before changing one of these things in a file, look at https://niveyy.com/api/edits.js: if it is in there, visitors see that and not the file.
+- `/api/edits.js` hands the changes to every page. `content.js` puts them on top of `links.js`, `history-data.js` and `songs.js`. If that fails, the files are enough.
+- `SHAPES` in `server/worker.js` says what can be changed and how long it may be, `CARDS` in `dev-edit.js` draws the forms.
+- A short text of a page: give the element `data-text="vitrea.name"`, add the name to `SHAPES` and to the card "Kurze Texte". What stands in the HTML is the original.
+- Covers of songs come through `/api/cover/`, the uploaded cover of the remix from `/api/picture/`.
+
+Test: `npx wrangler dev`, then `node tools/test-edits.mjs` (what `.dev.vars` needs is in the file).
+
 ## Reports and feedback
 
 - `report.js` and `report.css` draw the form into every section with `data-report="vitrea"`, `"vaultify"` or `"youtube"`.

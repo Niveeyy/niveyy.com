@@ -11,7 +11,7 @@ addEventListener("scroll", timeOfDay, { passive: true });
 
 // The two videos, see videos.js. One of them can be the next one from history-data.js, which is not out yet
 function drawVideos() {
-  const [first, second] = homeVideos(), channel = LINKS.find((l) => l.name === "YouTube"), newest = HISTORY.youtube.find(videoId);
+  const [first, second] = homeVideos(), channel = LINKS.find((l) => l.name === "YouTube"), newest = visible("youtube").find(videoId);
   const facts = (v) => [v.date && formatDate(v.date), v.note].filter(Boolean).join(" · ");
   const coming = () => { const day = nextVideoDay(); return "My next video" + (day ? ", coming " + day : NEXT_VIDEO.title ? ", coming soon" : ""); };
   const picture = (link, v) => {
@@ -63,11 +63,11 @@ for (const f of document.querySelectorAll("#desk .window")) {
 
 // Just released: the newest entry of each project
 function news() {
-  const rows = [["", "youtube", HISTORY.youtube[0].url, HISTORY.youtube[0].image], ["Vitrea", "vitrea", "vitrea.html", "images/vitrea-icon.webp"], ["Vaultify", "vaultify", "vaultify.html", "images/vaultify-icon.svg"], ["Vaultify for iPad", "ipad", "vaultify-ipad.html", "images/vaultify-ipad-icon.svg"]];
-  $("news").replaceChildren(...rows.map(([name, kind, target, image]) => {
-    const v = HISTORY[kind][0], li = make("li"), a = make("a", "to-" + kind), t = make("span"); a.href = target;
+  const video = visible("youtube")[0], rows = [["", "youtube", video?.url || "history.html#youtube", video?.image], ["Vitrea", "vitrea", "vitrea.html", "images/vitrea-icon.webp"], ["Vaultify", "vaultify", "vaultify.html", "images/vaultify-icon.svg"], ["Vaultify for iPad", "ipad", "vaultify-ipad.html", "images/vaultify-ipad-icon.svg"]];
+  $("news").replaceChildren(...rows.filter(([, kind]) => visible(kind).length).map(([name, kind, target, image]) => {
+    const v = visible(kind)[0], li = make("li"), a = make("a", "to-" + kind), t = make("span"); a.href = target;
     if (image) { const i = make("img"); i.src = image; i.alt = ""; a.append(i); } else a.append(make("span", "slot"));
-    t.append(make("b", "", [name, v.date && v.title].filter(Boolean).join(" ")), make("small", "", v.date ? formatDate(v.date) : v.status)); a.append(t); li.append(a); return li;
+    t.append(make("b", "", [name, (v.date || !name) && v.title].filter(Boolean).join(" ")), make("small", "", v.date ? formatDate(v.date) : v.status || "In progress")); a.append(t); li.append(a); return li;
   }));
 }
 news(); loadVideos(() => { drawVideos(); news(); fillFeedback(); }); Object.keys(REPO).forEach((kind) => addReleases(kind, news));

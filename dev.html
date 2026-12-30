@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#0b0b1f">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css?v=096ca12">
-<link rel="stylesheet" href="dev.css?v=ce1e686">
+<link rel="stylesheet" href="dev.css?v=12cb7c0">
 </head>
 <body data-scene="galaxy">
 
@@ -24,25 +24,48 @@
 <main id="board" hidden>
   <header>
     <h1>Developer-Screen</h1>
-    <div class="switch" role="group" aria-label="Anzeigen">
-      <button type="button" data-show="open" aria-pressed="true">Offen</button>
-      <button type="button" data-show="done" aria-pressed="false">Erledigt</button>
+    <div class="switch" role="group" aria-label="Bereich">
+      <button type="button" data-view="reports" aria-pressed="true">Meldungen</button>
+      <button type="button" data-view="site" aria-pressed="false">Website bearbeiten</button>
     </div>
     <button type="button" class="plain" id="reload">Neu laden</button>
     <a class="plain" href="index.html">Zur Website</a>
     <button type="button" class="plain" id="logout">Abmelden</button>
   </header>
   <p id="note" role="alert"></p>
-  <section class="videos" aria-labelledby="videoshead">
-    <h2 id="videoshead">Videos auf der Startseite</h2>
-    <div class="slots" id="slots"></div>
-    <p class="facts" id="checked" role="status"></p>
-  </section>
-  <div class="columns" id="columns"></div>
+
+  <div id="reportsview">
+    <div class="switch" role="group" aria-label="Anzeigen">
+      <button type="button" data-show="open" aria-pressed="true">Offen</button>
+      <button type="button" data-show="done" aria-pressed="false">Erledigt</button>
+    </div>
+    <div class="columns" id="columns"></div>
+  </div>
+
+  <!-- Drawn by dev-edit.js, one card for each thing that can be changed -->
+  <div id="siteview" hidden>
+    <div class="switch" id="departments" role="group" aria-label="Abteilung"></div>
+    <p class="facts" id="editnote" role="status"></p>
+    <div class="cards" data-dept="home"></div>
+    <section class="panel videos" data-dept="youtube" aria-labelledby="videoshead">
+      <h3 id="videoshead">Videos auf der Startseite</h3>
+      <div class="slots" id="slots"></div>
+      <p class="facts" id="checked" role="status"></p>
+    </section>
+    <div class="cards" data-dept="youtube"></div>
+    <div class="cards" data-dept="vitrea"></div>
+    <div class="cards" data-dept="vaultify"></div>
+    <div class="cards" data-dept="ipad"></div>
+  </div>
 </main>
 
-<script src="history-data.js?v=2ab0730"></script>
-<script src="videos.js?v=49df4ab"></script>
-<script src="dev.js?v=787b27b"></script>
+<script src="links.js?v=479f23d"></script>
+<script src="history-data.js?v=7a7dc62"></script>
+<script src="videos.js?v=918164b"></script>
+<script src="songs.js?v=384a913"></script>
+<script src="trailers.js?v=6abd38d"></script>
+<script src="content.js?v=9425a9e"></script>
+<script src="dev.js?v=e1ab631"></script>
+<script src="dev-edit.js?v=c958a2e"></script>
 </body>
 </html>

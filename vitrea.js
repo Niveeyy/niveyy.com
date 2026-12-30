@@ -2,8 +2,8 @@ const film = $("film"), play = $("play");
 
 function current() { const v = HISTORY.vitrea.find((x) => x.tag.startsWith("v")); /* not a test version for one system */ $("version").textContent = v.title; $("released").textContent = "Latest version, " + formatDate(v.date); }
 // What the next version brings, from history-data.js
-if (NEXT_VITREA?.features) { $("nextname").textContent = "Next up: Vitrea " + NEXT_VITREA.title; $("nextlist").append(...comingPoints(NEXT_VITREA)); }
-function coming() { $("next").hidden = !(vitreaSoon() && NEXT_VITREA.features); }
+if (NEXT_VITREA?.features?.length) { $("nextname").textContent = "Next up: Vitrea " + NEXT_VITREA.title; $("nextlist").append(...comingPoints(NEXT_VITREA)); }
+function coming() { $("next").hidden = !(vitreaSoon() && NEXT_VITREA.features?.length); }
 current(); coming(); addReleases("vitrea", () => { current(); coming(); titles(); });
 
 // A trailer can be here before its version: then the title says so
@@ -28,6 +28,6 @@ $("films").append(...TRAILERS.map((t) => {
   e.append(r, make("b", "", titleOf(t)), make("small", "", [t.length, t.text].filter(Boolean).join(" · "))); li.append(e); return li;
 }));
 const fromHash = () => TRAILERS.find((t) => t.file && ("#" + t.id === location.hash || "#" + t.id === location.hash.replace("lang", "long")));
-load(fromHash() || TRAILERS.find((t) => t.file));
+load(fromHash() || TRAILERS.find((t) => t.file && t.id === FIRST_TRAILER) || TRAILERS.find((t) => t.file));
 addEventListener("hashchange", () => { const t = fromHash(); if (t) load(t); });
 revealAll();

@@ -1,4 +1,4 @@
-// All your links live here. This is the only file you need to change for them.
+// All your links live here. They can also be changed on the developer screen (niveyy.com/dev), which wins over this file.
 //
 // url empty  ->  the page says "Coming soon" on your own computer and hides the entry online.
 // info is the small text next to it, for example your @name.
@@ -9,7 +9,7 @@
 // Twitch, Threads, Bluesky, Spotify, SoundCloud, Ko-fi, Patreon.
 // Any other name works too and gets a neutral icon.
 
-const LINKS = [
+let LINKS = [
   { name: "YouTube",   url: "https://www.youtube.com/@Niiv%C3%A9yy", info: "@Niivéyy" },
   { name: "Instagram", url: "https://www.instagram.com/n.iveyy/", info: "@n.iveyy" },
   { name: "Discord",   url: "https://discord.com/users/560121524217053195", info: "niveeyy" },

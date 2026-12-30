@@ -1,16 +1,31 @@
 // Takes reports and feedback from the forms on the site, keeps them, and shows them on dev.html after signing in.
-// Also reads the newest long videos of the channel, and keeps which ones the home page shows.
+// Also reads the newest long videos of the channel, and keeps which ones the home page shows
+// and everything else that was changed on the developer screen. content.js puts that on top of the data files.
 // Everything else on the site is a plain file and never gets here.
 // Needs one secret, set at Cloudflare and never in a file: DEV_PASSWORD (at least 12 characters).
 import { DurableObject } from "cloudflare:workers";
 
 export const COLUMNS = ["vitrea", "vaultify", "youtube"];
 export const STATES = ["new", "doing", "done"];
-export const LIMITS = { bytes: 20000, textMin: 10, textMax: 4000, perPerson: 8, perColumn: 100, logins: 10, days: 30 };
+export const LIMITS = { bytes: 20000, textMin: 10, textMax: 4000, perPerson: 8, perColumn: 100, logins: 10, days: 30, edit: 100000, picture: 400000 };
 
 // The long videos of the channel: its number with UULF instead of UC in front. Shorts are not in that list
 const FEED = "/feeds/videos.xml?playlist_id=UULFNxQHzylh-SHFPKtuNP0xFg", FRESH = 15 * 6e4, RETRY = 5 * 6e4;
-const VIDEO = /^[\w-]{11}$/;
+const VIDEO = /^[\w-]{11}$/, SONG = /^\w{22}$/;
+
+// What can be changed on the developer screen: a number is the longest text, [shape, n] a list with at most n entries
+const YES = "yes", LINK = (t) => t.length <= 500 && /^(https:\/\/|mailto:)[^\s<>"'\\]+$/.test(t), DAY = (t) => /^20\d\d-[01]\d-[0-3]\d$/.test(t) && !isNaN(new Date(t));
+const WATCH = (t) => /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/.test(t), TRACK = (t) => /^https:\/\/open\.spotify\.com\/track\/\w{22}$/.test(t);
+const VERSION = { off: YES, title: 30, text: 300, cta: 40, after: 20, features: [{ title: 80, text: 300 }, 12] };
+const ENTRIES = { changed: [{ key: 200, title: 150, date: DAY, note: 80, status: 40, text: 400, hidden: YES }, 300], added: [{ key: 40, title: 150, date: DAY, note: 80, status: 40, text: 400, url: LINK, hidden: YES }, 100] };
+const SHAPES = {
+  about: { line: 160 }, footer: { contact: LINK }, links: [{ name: 30, url: LINK, info: 60 }, 12],
+  nextVideo: { off: YES, title: 150, text: 300, date: DAY, start: (t) => /^20[\d:.TZ-]{10,22}$/.test(t) && !isNaN(new Date(t)), url: WATCH },
+  nextVitrea: VERSION, nextVaultify: VERSION, trailer: { first: 40 },
+  "vitrea.texts": { slogan: 160, home: 400, next: 160 }, "vaultify.texts": { slogan: 160, home: 400 }, "ipad.texts": { slogan: 160, home: 400, status: 60, detail: 120 },
+  songs: { list: [{ title: 120, artist: 160, length: 10, spotify: TRACK }, 4], remix: { title: 120, artist: 160, link: LINK, cover: (t) => /^\/api\/picture\/[0-9a-f]{16}$/.test(t) } },
+  "history.youtube": ENTRIES, "history.vitrea": ENTRIES, "history.vaultify": ENTRIES, "history.ipad": ENTRIES,
+};
 
 const COOKIE = "__Host-dev";
 const reply = (status, data, headers) => new Response(JSON.stringify({ ok: status < 400, ...data }), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
@@ -30,7 +45,7 @@ export default {
 
     let body = null;
     if (post) {
-      const raw = await read(request, LIMITS.bytes); if (raw === null) return fail(413, "too-big");
+      const raw = await read(request, { "/api/edit": LIMITS.edit, "/api/picture": LIMITS.picture }[path] || LIMITS.bytes); if (raw === null) return fail(413, "too-big");
       try { body = JSON.parse(raw); } catch {}
       if (!body || typeof body !== "object") return fail(400, "invalid");
     }
@@ -43,6 +58,13 @@ export default {
 
     if (path === "/api/videos" && !post) return reply(200, await box.videos());
     if (path.startsWith("/api/thumb/") && !post) return thumb(path.slice(11), url, box, env, ctx);
+    if (path.startsWith("/api/cover/") && !post) return cover(path.slice(11), url, box, env, ctx);
+    if (path.startsWith("/api/picture/") && !post) { const data = await box.picture(path.slice(13)); return data ? picture(data, "public, max-age=31536000, immutable") : fail(404, "unknown"); }
+    // Every page loads this before it draws anything. It must never hold up a page: then the data files are enough
+    if (path === "/api/edits.js" && !post) {
+      let edits = {}; try { edits = await Promise.race([box.edits(), new Promise((_, no) => setTimeout(no, 1500, new Error("slow")))]); } catch (e) { console.warn("Changes:", String(e)); }
+      return new Response(`var EDITS = ${JSON.stringify(edits)};\n`, { headers: { "content-type": "text/javascript; charset=utf-8", "cache-control": "no-cache", "x-content-type-options": "nosniff" } });
+    }
 
     // From here on only for the owner
     if (!env.DEV_PASSWORD) return fail(503, "not-set-up");
@@ -64,12 +86,67 @@ export default {
       const error = await box.pick(body.slot, body.id, typeof body.title === "string" ? body.title.trim().slice(0, 200) : "");
       return error ? fail(error === "no-video" ? 404 : 502, error) : reply(200);
     }
+    if (path === "/api/edits" && !post) return reply(200, { edits: await box.edits() });
+    if (path === "/api/edit" && post) { // null: back to what the files say
+      if (typeof body.key !== "string" || !Object.hasOwn(SHAPES, body.key)) return fail(400, "invalid");
+      const value = body.value === null ? null : fit(SHAPES[body.key], body.value); if (value === undefined) return fail(400, "invalid");
+      await box.edit(body.key, value); return reply(200);
+    }
+    if (path === "/api/song" && post) {
+      if (typeof body.id !== "string" || !SONG.test(body.id)) return fail(400, "invalid");
+      const song = await spotify(env, body.id); return typeof song === "string" ? fail(song === "no-song" ? 404 : 502, song) : reply(200, { title: String(song.title || "").slice(0, 120) });
+    }
+    if (path === "/api/picture" && post) { // a JPEG, made small by the browser
+      let data; try { data = Uint8Array.from(atob(body.data), (c) => c.charCodeAt(0)); } catch {}
+      if (!data || data[0] !== 0xff || data[1] !== 0xd8 || data[2] !== 0xff) return fail(400, "invalid");
+      return reply(200, { url: "/api/picture/" + (await box.keep(data)) });
+    }
     return fail(404, "unknown");
   },
 };
 
 // Other addresses are only for tests, see tools/test-videos.mjs
 const youtube = (env, path) => fetch((env.YOUTUBE || "https://www.youtube.com") + path, { signal: AbortSignal.timeout(6000) });
+
+const picture = (body, cache) => new Response(body, { headers: { "content-type": "image/jpeg", "cache-control": cache, "x-content-type-options": "nosniff" } });
+
+/** What Spotify says about a song: title and cover. No key needed. */
+async function spotify(env, id) {
+  try {
+    const a = await fetch((env.SPOTIFY || "https://open.spotify.com") + "/oembed?url=" + encodeURIComponent("https://open.spotify.com/track/" + id), { signal: AbortSignal.timeout(6000) });
+    if ([400, 404].includes(a.status)) { await a.body?.cancel(); return "no-song"; }
+    return a.ok ? await a.json() : "spotify";
+  } catch { return "spotify"; }
+}
+/** Covers of the chosen songs come from here, so that visitors load nothing from Spotify before they press a song. */
+async function cover(id, url, box, env, ctx) {
+  if (!SONG.test(id)) return fail(404, "unknown");
+  const key = new Request(url.origin + "/api/cover/" + id), kept = await caches.default.match(key); if (kept) return kept;
+  if (!(await box.plays(id))) return fail(404, "unknown");
+  const song = await spotify(env, id);
+  try {
+    const from = new URL(song.thumbnail_url); if (!env.SPOTIFY && !(from.protocol === "https:" && /\.(spotifycdn\.com|scdn\.co)$/.test(from.hostname))) throw new Error(from.hostname);
+    const a = await fetch(from, { signal: AbortSignal.timeout(6000) }); if (!a.ok) throw new Error(a.status);
+    const answer = picture(a.body, "public, max-age=86400"); ctx.waitUntil(caches.default.put(key, answer.clone())); return answer;
+  } catch (e) { console.warn("Spotify cover:", String(e)); return fail(502, "spotify"); }
+}
+
+/** Keeps only what the shape knows. undefined: something in it is not allowed. */
+export function fit(shape, x) {
+  if (shape === YES) return x === true ? true : undefined;
+  if (typeof shape === "number" || typeof shape === "function") {
+    if (typeof x !== "string") return undefined;
+    const t = tidy(x).replace(/\s+/g, " "); return t === "" || (typeof shape === "number" ? t.length <= shape : shape(t)) ? t : undefined;
+  }
+  if (Array.isArray(shape)) {
+    if (!Array.isArray(x) || x.length > shape[1]) return undefined;
+    const list = x.map((v) => fit(shape[0], v)); return list.includes(undefined) ? undefined : list;
+  }
+  if (!x || typeof x !== "object" || Array.isArray(x)) return undefined;
+  const all = {};
+  for (const name in shape) if (Object.hasOwn(x, name) && x[name] !== undefined) { all[name] = fit(shape[name], x[name]); if (all[name] === undefined) return undefined; }
+  return all;
+}
 
 /** Reads the list of videos. */
 function readFeed(xml) {
@@ -90,7 +167,7 @@ async function thumb(id, url, box, env, ctx) {
   for (const size of ["maxresdefault", "hqdefault"]) {
     let a; try { a = await fetch(`${env.YOUTUBE_IMAGES || "https://i.ytimg.com"}/vi/${id}/${size}.jpg`, { signal: AbortSignal.timeout(6000) }); } catch { break; }
     if (!a.ok) { await a.body?.cancel(); continue; }
-    const answer = new Response(a.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" } });
+    const answer = picture(a.body, "public, max-age=86400");
     ctx.waitUntil(caches.default.put(key, answer.clone())); return answer;
   }
   return fail(502, "youtube");
@@ -105,11 +182,13 @@ async function read(request, max) {
   return new TextDecoder().decode(all);
 }
 
+// Takes out control characters and invisible changes of direction
+const tidy = (t) => t.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").trim();
+
 /** Keeps only known fields in their allowed form. */
 export function check(x) {
   if (!COLUMNS.includes(x.app) || typeof x.text !== "string" || typeof x.id !== "string" || !/^[0-9a-f]{32}$/.test(x.id)) return null;
-  // Take out control characters and invisible changes of direction
-  const clean = (t) => t.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g, "").trim();
+  const clean = tidy;
   const text = clean(x.text);
   if (text.length < LIMITS.textMin || text.length > LIMITS.textMax) return null;
   let good = true;
@@ -147,7 +226,9 @@ export class Reports extends DurableObject {
       CREATE TABLE IF NOT EXISTS used (key TEXT PRIMARY KEY, n INTEGER);
       CREATE TABLE IF NOT EXISTS day (day INTEGER, salt TEXT);
       CREATE TABLE IF NOT EXISTS feed (one INTEGER PRIMARY KEY, at INTEGER, list TEXT);
-      CREATE TABLE IF NOT EXISTS picks (slot INTEGER PRIMARY KEY, id TEXT, title TEXT);`);
+      CREATE TABLE IF NOT EXISTS picks (slot INTEGER PRIMARY KEY, id TEXT, title TEXT);
+      CREATE TABLE IF NOT EXISTS edits (key TEXT PRIMARY KEY, value TEXT);
+      CREATE TABLE IF NOT EXISTS pictures (id TEXT PRIMARY KEY, at INTEGER, data BLOB);`);
     this.tried = 0; this.failed = false; this.reading = null;
   }
 
@@ -169,7 +250,20 @@ export class Reports extends DurableObject {
     if (this.reading && Date.now() - old.at > 36e5) await this.reading;
     return { ...this.#feed(), failed: this.failed, picks: this.#picks() };
   }
-  shows(id) { return this.#feed().videos.some((v) => v.id === id) || this.#picks().some((p) => p?.id === id); }
+  shows(id) {
+    const mine = this.edits(), is = (v) => typeof v?.url === "string" && v.url.endsWith("?v=" + id);
+    return this.#feed().videos.some((v) => v.id === id) || this.#picks().some((p) => p?.id === id) || is(mine.nextVideo) || !!mine["history.youtube"]?.added?.some(is);
+  }
+  plays(id) { const mine = this.edits().songs; return !!mine && [...(mine.list || []).map((s) => s.spotify), mine.remix?.link].some((l) => l?.endsWith("/track/" + id)); }
+
+  edits() { return Object.fromEntries(this.sql.exec("SELECT * FROM edits").toArray().map((r) => [r.key, JSON.parse(r.value)])); }
+  edit(key, value) {
+    if (value === null) this.sql.exec("DELETE FROM edits WHERE key = ?", key); else this.sql.exec("INSERT OR REPLACE INTO edits VALUES (?, ?)", key, JSON.stringify(value));
+    // Pictures nobody uses anymore. A new one gets an hour until it is saved
+    if (key === "songs") this.sql.exec("DELETE FROM pictures WHERE id != ? AND at < ?", value?.remix?.cover?.split("/").pop() || "", Date.now() - 36e5);
+  }
+  async keep(data) { const id = hex(await crypto.subtle.digest("SHA-256", data)).slice(0, 16); this.sql.exec("INSERT OR REPLACE INTO pictures VALUES (?, ?, ?)", id, Date.now(), data); return id; }
+  picture(id) { return this.sql.exec("SELECT data FROM pictures WHERE id = ?", id).toArray()[0]?.data ?? null; }
   /** An empty id: automatic again. A video that is not in the list has to exist. */
   async pick(slot, id, title) {
     if (!id) { this.sql.exec("DELETE FROM picks WHERE slot = ?", slot); return ""; }

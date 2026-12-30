@@ -19,6 +19,7 @@
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/touch-icon.png">
 <link rel="preload" href="images/still/vitrea.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="preload" href="/api/edits.js" as="script">
 <link rel="stylesheet" href="style.css?v=096ca12">
 <link rel="stylesheet" href="report.css?v=f5eeb64">
 <script src="device.js?v=e742b86"></script>
@@ -38,7 +39,7 @@
 
 <header class="start" id="start">
   <div class="hail">
-    <div><h1>Vitrea <span id="version"></span></h1><p>Photos, videos and music, every file in its own window.</p><p id="released"></p></div>
+    <div><h1>Vitrea <span id="version"></span></h1><p data-text="vitrea.slogan">Photos, videos and music, every file in its own window.</p><p id="released"></p></div>
     <a class="textlink" href="#trailer">Watch the trailer</a>
     <a class="button desktop" data-download="vitrea" href="https://github.com/Niveeyy/Vitrea-Releases/releases/latest/download/Vitrea-win-Setup.exe">Download for Windows</a>
     <button type="button" class="button send mobile" data-send="vitrea.html">Send link to my PC</button>
@@ -67,7 +68,7 @@
       <figure class="reveal"><img src="images/can-pdf.webp" alt="" loading="lazy" width="1200" height="740"><figcaption><h3>Sort PDF pages</h3><p>Rotate them, drag them into order, merge several files and save single pages.</p></figcaption></figure>
     </div>
     <!-- Next version, filled from history-data.js. It goes away once that version is released -->
-    <div class="coming" id="next" hidden><h3><span id="nextname"></span> <span class="badge">Coming soon</span></h3><p>For Windows first, Mac and Linux follow later.</p><dl id="nextlist"></dl></div>
+    <div class="coming" id="next" hidden><h3><span id="nextname"></span> <span class="badge">Coming soon</span></h3><p data-text="vitrea.next">For Windows first, Mac and Linux follow later.</p><dl id="nextlist"></dl></div>
   </section>
 
   <section class="downloads ridge r4" id="download" data-rail="Download">
@@ -101,14 +102,16 @@
   </div>
 </footer>
 
-<script src="links.js?v=399250a"></script>
+<script src="links.js?v=479f23d"></script>
 <script src="logo.js?v=a13cbbb"></script>
 <script src="scene.js?v=879f965"></script>
-<script src="history-data.js?v=2ab0730"></script>
+<script src="history-data.js?v=7a7dc62"></script>
 <script src="trailers.js?v=6abd38d"></script>
-<script src="site.js?v=c1e0aa7"></script>
+<script src="/api/edits.js"></script>
+<script src="content.js?v=9425a9e"></script>
+<script src="site.js?v=92a0576"></script>
 <script src="report.js?v=12edd3b"></script>
-<script src="vitrea.js?v=03f0081"></script>
+<script src="vitrea.js?v=87671ad"></script>
 <script src="release-core.js?v=c95f953"></script>
 <script src="download.js?v=2dbaf47"></script>
 </body>

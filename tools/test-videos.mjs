@@ -32,7 +32,7 @@ try {
   // What the home page makes of it, before and after the premiere
   const page = (now, picks, videos = data.videos) => {
     class Then extends Date { constructor(...a) { super(...(a.length ? a : [now])); } }
-    return JSON.parse(vm.runInNewContext(`${["history-data.js", "videos.js"].map((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8")).join("\n")}\nmergeVideos(${JSON.stringify({ videos, picks })}); JSON.stringify([...homeVideos().map(videoId), HISTORY.youtube.filter((v) => videoId(v) === "Ng9Y9BGD0MI").length])`, { Date: Then }));
+    return JSON.parse(vm.runInNewContext(`${["links.js", "history-data.js", "videos.js", "content.js"].map((f) => readFileSync(new URL("../" + f, import.meta.url), "utf8")).join("\n")}\nmergeVideos(${JSON.stringify({ videos, picks })}); JSON.stringify([...homeVideos().map(videoId), HISTORY.youtube.filter((v) => videoId(v) === "Ng9Y9BGD0MI").length])`, { Date: Then, structuredClone, console, document: { querySelectorAll: () => [] } }));
   };
   const today = data.videos.slice(2), premiere = "Ng9Y9BGD0MI", album = "NPoad_bF26w", space = "5GgypE7euVA", before = "2026-12-31T22:59:59Z", after = "2026-12-31T23:00:01Z";
   assert.deepEqual(page(before, [], today), [album, premiere, 0]); assert.deepEqual(page(after, [], today), [premiere, album, 1]); assert.deepEqual(page(after, [], []), [premiere, album, 1]);
