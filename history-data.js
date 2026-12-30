@@ -21,19 +21,8 @@ let NEXT_VIDEO = { title: "People Cried Over This Track in Mario Kart World!", d
 // All of it disappears by itself once a release with this number is on GitHub.
 // "cta" is the link text on the home page, "Watch the trailer" if it is missing.
 // "note" and "released" are for the history entry it gets then.
-// For example: { title: "1.6", text: "What is new.", url: "vitrea.html#trailer-1.6", note: "Windows", released: "What is new, in more words." }
-let NEXT_VITREA = {
-  title: "1.6", url: "vitrea.html#next", cta: "See what’s new",
-  text: "Pictures with layers, making music, converting music and videos, and many more file types. For Windows first, Mac and Linux follow later.",
-  features: [
-    ["Layers for pictures", "Add pictures and SVGs as layers, move them around and remove the background of each one."],
-    ["Photoshop files", "Save as .vtr or .psd and open both with their layers. Blend modes, effects, CMYK and 16-bit files show as one finished picture."],
-    ["Make your own music", "A drum machine, patterns, a timeline and your own sounds."],
-    ["Convert music and videos", "Turn a song or a video into another format."],
-    ["Open and pack more", "Around 190 more file types open in Vitrea, and you can pack files into a ZIP."],
-    ["Save to Vaultify", "Songs you edited go straight into your Vaultify music folder, cover included."],
-  ],
-};
+// For example: { title: "1.7", text: "What is new.", url: "vitrea.html#trailer-1.7", note: "Windows", released: "What is new, in more words." }
+let NEXT_VITREA = null;
 
 // The next Vaultify version. It has no number yet. Shown below the features on the Vaultify page (vaultify.html#next),
 // as one line on the home page and in the history. It disappears once there is a version newer than "after".
@@ -58,6 +47,7 @@ const HISTORY = {
   ],
 
   vitrea: [
+    { title: "1.6", tag: "v1.6.0", date: "2026-12-30", note: "Windows", text: "Pictures with layers, also from Photoshop files. Make your own music, convert music and videos, open around 190 more file types and create ZIP files." },
     { title: "1.5", tag: "v1.5.0", date: "2026-12-29", note: "Windows", text: "Split songs into voice and music and sing karaoke. Subtitles for every video, black out parts of a picture or PDF page, delete while browsing." },
     { title: "1.4.1", tag: "mac-v1.4.1", date: "2026-12-29", note: "Mac, test version", text: "A fix for Vitrea not opening on Macs. Not tested on a real Mac yet." },
     { title: "1.4", tag: "v1.4.0", date: "2026-12-27", note: "Windows, Mac and Linux", text: "Lyrics follow the music and can be created from the singing. Copy with a right-click or Ctrl + C. The picture follows while you drag the timeline." },
