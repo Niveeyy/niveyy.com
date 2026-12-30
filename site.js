@@ -164,3 +164,42 @@ document.querySelectorAll(".player").forEach((player) => {
     wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { open(false); button.focus(); } });
   }
 }
+
+// The bar on the right, the same on every page: YouTube, Vitrea, Vaultify, iPad.
+// Home page and history have a section for each of them, the other pages lead to the page.
+// The page of an app also lists its own sections: every section with data-rail="Name"
+{
+  const on = (id) => document.querySelector(`main>section#${id}`), body = document.body.classList;
+  const overview = body.contains("history") || !!$("latest"); // both show all four
+  const page = body.contains("vpage") ? "vitrea" : body.contains("ipage") ? "ipad" : body.contains("mpage") ? "vaultify" : "";
+  const play = `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`;
+  const items = [
+    ["youtube", "YouTube", play, "history.html#youtube"],
+    ["vitrea", "Vitrea", `<img src="images/vitrea-icon.webp" alt="" width="30" height="30">`, "vitrea.html"],
+    ["vaultify", "Vaultify", `<img src="images/vaultify-icon.svg" alt="" width="30" height="30">`, "vaultify.html"],
+    ["ipad", "iPad", `<svg class="stroke" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>`, "vaultify-ipad.html"],
+  ];
+  const rail = make("nav", "bar rail"), marks = []; // marks: a link and the section it stands for
+  rail.id = "rail"; rail.setAttribute("aria-label", "Sections");
+  for (const [id, name, icon, href] of items) {
+    const a = make("a"), section = overview && (on(id) || id === "youtube" && on("latest"));
+    a.innerHTML = icon; a.append(name); a.href = section ? "#" + section.id : id === page ? "#start" : href; rail.append(a);
+    if (section) marks.push([a, section]);
+    if (id !== page) continue;
+    a.setAttribute("aria-current", "page");
+    const parts = make("div", "parts");
+    for (const s of document.querySelectorAll("main>section[data-rail]")) { const p = make("a", "", s.dataset.rail); p.href = "#" + s.id; parts.append(p); marks.push([p, s]); }
+    rail.append(parts);
+  }
+  $("top").after(rail); body.add("railed");
+  // Shows where you are. Sections without a link of their own count to the one before, except the last ones of the home page
+  const rest = document.querySelector("#me:not([hidden])") || $("recent");
+  const mark = () => {
+    const m = innerHeight * .45, passed = (e) => e.getBoundingClientRect().top <= m; let n = -1;
+    marks.forEach(([, s], i) => { if (passed(s)) n = i; });
+    if (rest && passed(rest)) n = -1;
+    rail.classList.toggle("gone", $("end").getBoundingClientRect().top < innerHeight * .7);
+    marks.forEach(([a], i) => i === n ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  };
+  addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
+}

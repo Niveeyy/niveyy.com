@@ -87,3 +87,7 @@ Test: `npx wrangler dev` with `DEV_PASSWORD=...` in `.dev.vars`, then `node tool
 ## Versions of script and style files
 
 Pages load them with `?v=` and the first 7 characters of the file's SHA-1. Update it after a change. `scene.js` loads `egg.js` the same way.
+
+## The bar on the right
+
+`site.js` draws it on every page. On the page of an app it also lists every section with `data-rail="Name"` and an `id`.
