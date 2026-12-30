@@ -146,3 +146,20 @@ if ($("film")) {
   play.addEventListener("click", () => { if (film.error) { forget(); film.load(); film.play().catch(() => {}); } });
   film.addEventListener("loadstart", forget);
 }
+
+// The lock in the menu offers two ways: the developer screen and the private area. Without this script it leads to the private area
+{
+  const lock = document.querySelector(".top .lock");
+  if (lock) {
+    const wrap = make("span", "locked"), button = make("button", "lock"), menu = make("span", "ways");
+    const way = (text, href) => { const a = make("a", "", text); a.href = href; a.rel = "nofollow"; return a; };
+    button.type = "button"; button.append(...lock.childNodes); button.setAttribute("aria-label", "Private area"); button.setAttribute("aria-controls", "ways"); button.title = "Private area";
+    menu.id = "ways"; menu.append(way("Developer screen", "dev.html"), way("Private area", lock.href));
+    const open = (on) => { menu.hidden = !on; button.setAttribute("aria-expanded", String(on)); };
+    open(false); wrap.append(button, menu); lock.replaceWith(wrap);
+    button.addEventListener("click", () => open(menu.hidden));
+    document.addEventListener("click", (e) => { if (!wrap.contains(e.target)) open(false); });
+    wrap.addEventListener("focusout", (e) => { if (e.relatedTarget && !wrap.contains(e.relatedTarget)) open(false); });
+    wrap.addEventListener("keydown", (e) => { if (e.key === "Escape" && !menu.hidden) { open(false); button.focus(); } });
+  }
+}
