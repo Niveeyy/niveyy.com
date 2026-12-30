@@ -74,6 +74,9 @@ main:focus{outline:0;box-shadow:none}
 .top .brand{padding:0 9px 0 8px;min-width:0}
 .top .logo{width:44px}
 .bar.top .lock{min-width:40px;padding:0}.lock svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;opacity:.8}.lock:hover svg{opacity:1}
+.bar.top button.lock{height:40px}.locked{position:relative;display:flex}
+.ways{position:absolute;top:calc(100% + 12px);right:-6px;width:max-content;display:grid;padding:5px;border:1px solid var(--edge);border-radius:12px;background:var(--bar);box-shadow:0 10px 30px rgba(10,4,20,.28)}
+.bar.top .ways a{justify-content:flex-start;height:44px;padding:0 14px;font-size:17px}
 .top a[aria-current]{background:var(--hover)}
 .bar.top a{gap:0;white-space:pre}
 .logo{display:block;overflow:visible;height:auto}
@@ -374,7 +377,7 @@ main>.project{padding-right:calc(var(--gutter) + 96px)}
 }
 @media(max-width:600px){.scenes{top:72px}}
 @media(max-width:699px){.top .long{display:none}}
-@media(max-width:359px){.bar.top a{padding:0 4px;font-size:15px}.bar.top .brand{padding:0 3px}.bar.top .lock{width:30px;min-width:30px}}
+@media(max-width:359px){.bar.top a{padding:0 4px;font-size:15px}.bar.top .brand{padding:0 3px}.bar.top .lock{width:30px;min-width:30px;padding:0}}
 @media(max-width:359px){.bar.rail a{width:70px}.bar.rail{gap:0}}
 /* Phones held sideways */
 @media(max-height:480px){
