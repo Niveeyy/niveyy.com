@@ -1,7 +1,7 @@
 // Content of the history page. Newest first.
 //
 // YouTube: add a new video as a line at the top. "date" looks like "2026-12-31".
-// The first video also appears large on the home page. Its thumbnail (1280 x 720) goes into the folder "images".
+// The first entry also appears large on the home page, so a Short goes below the newest video. Its thumbnail (1280 x 720) goes into the folder "images".
 //
 // Vitrea and Vaultify: the page fetches new versions from GitHub by itself.
 // An entry here wins over the text from GitHub.
@@ -22,7 +22,10 @@ const NEXT_VITREA = null;
 const HISTORY = {
   youtube: [
     { title: "Mario Kart World is a $80 Album", date: "2026-12-26", note: "13 minutes", text: "How Nintendo made a soundtrack with more than 200 arrangements.", url: "https://www.youtube.com/watch?v=NPoad_bF26w", image: "images/yt-NPoad_bF26w.jpg" },
+    { title: "Mario Kart World is a $80 Album", date: "2026-12-26", note: "Short, 47 seconds", url: "https://www.youtube.com/shorts/H1XoxUCWUfw" },
     { title: "The CRAZY Story of THE SPACE RACE", date: "2026-05-24", note: "15 minutes", text: "From the Cold War and the Moon landing to Artemis II.", url: "https://www.youtube.com/watch?v=5GgypE7euVA", image: "images/yt-5GgypE7euVA.jpg" },
+    { title: "Somebody PLEASE STOP the Epic Games CEO", date: "2026-01-21", note: "Short, 1 minute", url: "https://www.youtube.com/shorts/aIj4TV8JZTk" },
+    { title: "What were they thinking", date: "2025-12-13", note: "Short, 47 seconds", url: "https://www.youtube.com/shorts/UzK_n9IYZj4" },
     { title: "Channel opened", date: "2025-08-22", noImage: true },
   ],
 
