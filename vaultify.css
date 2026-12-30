@@ -16,6 +16,15 @@
 .jump{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:30px}
 .jump a{padding:9px 18px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:17px;font-weight:500;text-decoration:none;transition:background .2s}
 .jump a:hover{background:rgba(255,255,255,.12)}
+/* The guide: the steps below the video jump to their place in it */
+.setup h2{margin-bottom:12px}
+.setup>p:not(.filmfail){margin:0 0 24px;text-align:center}
+.steps{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:26px 0 0;padding:0;list-style:none;counter-reset:step}
+.steps li{counter-increment:step}
+.steps button{padding:9px 18px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:none;color:inherit;font:inherit;font-size:17px;font-weight:500;cursor:pointer;transition:background .2s}
+.steps button::before{content:counter(step);margin-right:9px;opacity:.65}
+.steps button:hover{background:rgba(255,255,255,.12)}
+.steps [aria-current]{background:#fff;color:#6d0550}.steps [aria-current]:hover{background:#fff}
 .solo .between{background:#4a0d44}
 .solo main>section[id]{scroll-margin-top:16px}
 .solo main>section#trailer{scroll-margin-top:24px}

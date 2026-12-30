@@ -19,7 +19,7 @@
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/touch-icon.png">
 <link rel="stylesheet" href="style.css?v=d5819e2">
-<link rel="stylesheet" href="vaultify.css?v=d7da902">
+<link rel="stylesheet" href="vaultify.css?v=6ef7c2d">
 <link rel="stylesheet" href="report.css?v=f5eeb64">
 <script src="device.js?v=e742b86"></script>
 </head>
@@ -57,7 +57,7 @@
       <video id="film" playsinline preload="none" poster="trailers/vaultify-1.1.jpg" src="https://niveeyy.github.io/Vitrea-Releases/trailers/vaultify-1.1.mp4"></video>
       <button type="button" class="play" id="play" aria-label="Watch the trailer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.500 1.800 1l11.700-7.400c.7-.5.7-1.500 0-2L8.800 3.600C8 3.100 7 3.700 7 4.600Z"/></svg><span>Watch the trailer</span></button>
     </div>
-    <nav class="jump reveal" aria-label="On this page"><a href="#features">What it can do</a><a href="#download">Download</a><a href="#questions">Good to know</a></nav>
+    <nav class="jump reveal" aria-label="On this page"><a href="#features">What it can do</a><a href="#download">Download</a><a href="#setup">Setting it up</a><a href="#questions">Good to know</a></nav>
   </section>
 
   <section class="between ridge r4">
@@ -94,6 +94,23 @@
     <button type="button" class="older-toggle" id="older" aria-expanded="false" hidden>Show older versions</button>
   </section>
 
+  <!-- The guide. Its video lies next to the trailer. The numbers are the seconds at which a step starts -->
+  <section class="setup screening ridge r1" id="setup" data-rail="Setup">
+    <h2 class="reveal">Setting it up</h2>
+    <p class="reveal">From the download to your first song, in a minute and a half.</p>
+    <div class="player reveal">
+      <video id="guide" playsinline preload="none" poster="trailers/vaultify-setup.jpg" src="https://niveeyy.github.io/Vitrea-Releases/trailers/vaultify-setup.mp4"></video>
+      <button type="button" class="play" aria-label="Watch the setup guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .9 1 1.500 1.800 1l11.700-7.400c.7-.5.7-1.500 0-2L8.800 3.600C8 3.100 7 3.700 7 4.600Z"/></svg><span>Watch the guide</span></button>
+    </div>
+    <ol class="steps reveal" id="steps">
+      <li><button type="button" data-at="7.2">Download</button></li>
+      <li><button type="button" data-at="14.4">Install</button></li>
+      <li><button type="button" data-at="24">Connect Spotify</button></li>
+      <li><button type="button" data-at="48">Set up Soloist</button></li>
+      <li><button type="button" data-at="67.2">Add your music</button></li>
+    </ol>
+  </section>
+
   <section class="reporting ridge r3" id="report" data-rail="Report" data-report="vaultify">
     <div><img class="mark" src="images/vaultify-icon.svg" alt="" width="96" height="96"><h2>Something doesn’t work?</h2><p>Tell me what went wrong in Vaultify. It goes straight to me, you don’t need an account.</p></div>
   </section>
@@ -101,7 +118,7 @@
   <section class="faq ridge r6" id="questions" data-rail="Questions">
     <h2 class="reveal">Good to know</h2>
     <div>
-      <details open><summary>What do I need?</summary><p>A Windows PC. To stream you also need Spotify Premium and your own free app in the Spotify developer dashboard. The <a href="https://github.com/Niveeyy/Vaultify#readme">guide on GitHub</a> shows every step.</p></details>
+      <details open><summary>What do I need?</summary><p>A Windows PC. To stream you also need Spotify Premium and your own free app in the Spotify developer dashboard. The <a href="#setup">video guide</a> shows every step, and so does the <a href="https://github.com/Niveeyy/Vaultify#readme">guide on GitHub</a>.</p></details>
       <details><summary>Does it work on Mac and Linux?</summary><p>There are experimental builds for both. The Mac version works on a MacBook Neo, including signing in to Spotify, and should work on other newer Macs with an Apple chip. Intel Macs have not been tested yet, and neither has Linux.</p></details>
       <details><summary>Does Vaultify change my music files?</summary><p>No. It only reads them. MP3, WAV, FLAC and M4A all work.</p></details>
       <details><summary>Why are my songs not grouped into albums?</summary><p>Vaultify goes by the tags in your files. Album and album artist have to be the same for every song of an album. My own free app <a href="vitrea.html">Vitrea</a> can fix that: pick the folder, select the songs and change album, album artist and cover for all of them at once. <a href="https://www.mp3tag.de/en/">Mp3tag</a> is a good choice too.</p></details>
@@ -125,10 +142,10 @@
 <script src="scene.js?v=879f965"></script>
 <script src="history-data.js?v=f2d3330"></script>
 <script src="vaultify-data.js?v=1b56e9b"></script>
-<script src="site.js?v=8cf9131"></script>
+<script src="site.js?v=2565a1a"></script>
 <script src="playlist.js?v=5f9415e"></script>
 <script src="report.js?v=39f461a"></script>
-<script src="vaultify.js?v=9c3ccab"></script>
+<script src="vaultify.js?v=2c423ed"></script>
 <script src="release-core.js?v=c95f953"></script>
 <script src="download.js?v=2dbaf47"></script>
 </body>
