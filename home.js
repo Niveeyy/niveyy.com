@@ -30,8 +30,20 @@ if (NEXT_VIDEO) {
 
 // Next Vitrea version, at the very top. It goes away once that version is released
 function soon() { $("soon").hidden = !vitreaSoon(); }
-if (NEXT_VITREA) { $("soonname").textContent = "Vitrea " + NEXT_VITREA.title; $("soon").href = NEXT_VITREA.url; }
+if (NEXT_VITREA) { $("soonname").textContent = "Vitrea " + NEXT_VITREA.title; $("soon").href = NEXT_VITREA.url; if (NEXT_VITREA.cta) $("soon").querySelector(".cta").textContent = NEXT_VITREA.cta; }
 soon(); addReleases("vitrea", soon);
+function vaultifyNext() { $("vaultifynext").hidden = !vaultifySoon(); }
+vaultifyNext(); addReleases("vaultify", vaultifyNext);
+
+// The feedback form stays folded away until somebody wants it. niveyy.com/feedback/youtube leads to #feedback and opens it
+{
+  const box = $("feedback"), button = $("openfeedback");
+  const open = () => { box.classList.add("open"); button.hidden = true; button.setAttribute("aria-expanded", "true"); };
+  button.addEventListener("click", () => { open(); box.querySelector("textarea").focus({ preventScroll: true }); });
+  document.querySelectorAll('a[href="#feedback"]').forEach((a) => a.addEventListener("click", open));
+  const asked = () => { if (location.hash === "#feedback") open(); };
+  asked(); addEventListener("hashchange", asked);
+}
 
 // About me, from links.js. Visitors only see it once there is text.
 if (ABOUT.line || local) { const p = $("line"); p.hidden = false; p.textContent = ABOUT.line || "Your sentence goes here (links.js)"; p.classList.toggle("draft", !ABOUT.line); }

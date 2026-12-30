@@ -1,5 +1,7 @@
 function current() { const v = HISTORY.vaultify[0]; $("version").textContent = v.title; $("released").textContent = formatDate(v.date); }
-current(); addReleases("vaultify", current);
+function coming() { $("next").hidden = !vaultifySoon(); }
+if (NEXT_VAULTIFY) $("nextlist").append(...comingPoints(NEXT_VAULTIFY));
+current(); coming(); addReleases("vaultify", () => { current(); coming(); });
 
 // What it can do: on wide screens the picture on the left follows the entry on the right, on small ones every entry has its own
 const picture = (f) => { const i = make("img"); i.src = f.image; i.alt = f.alt || ""; i.loading = "lazy"; return i; };

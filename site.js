@@ -53,6 +53,9 @@ async function addReleases(kind, done) {
   } catch {}
 }
 
+// What the next version of an app brings, from history-data.js
+const comingPoints = (next) => next.features.map(([name, text]) => { const d = make("div"); d.append(make("dt", "", name), make("dd", "", text)); return d; });
+
 // Elements with the class "reveal" glide in gently while scrolling
 function revealAll() {
   if (calm || !("IntersectionObserver" in window)) return;

@@ -13,11 +13,36 @@
 // After that, add it to the list below and write: let NEXT_VIDEO = null;
 let NEXT_VIDEO = { title: "People Cried Over This Track in Mario Kart World!", date: "2027-01-01", start: "2027-01-01T00:00:00+01:00", text: "It’s about Rainbow Road in Mario Kart World.", url: "https://www.youtube.com/watch?v=Ng9Y9BGD0MI", image: "images/next-video.jpg" };
 
-// The next Vitrea version: announced at the top of the home page and in the history.
-// Both disappear by themselves once a release with this number is on GitHub.
+// The next Vitrea version: announced at the top of the home page, in the history and,
+// with "features", below the features on the Vitrea page (vitrea.html#next).
+// All of it disappears by itself once a release with this number is on GitHub.
+// "cta" is the link text on the home page, "Watch the trailer" if it is missing.
 // "note" and "released" are for the history entry it gets then.
 // For example: { title: "1.6", text: "What is new.", url: "vitrea.html#trailer-1.6", note: "Windows", released: "What is new, in more words." }
-const NEXT_VITREA = null;
+const NEXT_VITREA = {
+  title: "1.6", url: "vitrea.html#next", cta: "See what’s new",
+  text: "Pictures with layers, making music, converting music and videos, and many more file types. For Windows first, Mac and Linux follow later.",
+  features: [
+    ["Layers for pictures", "Add pictures and SVGs as layers, move them around and remove the background of each one."],
+    ["Photoshop files", "Save as .vtr or .psd and open both with their layers. Blend modes, effects, CMYK and 16-bit files show as one finished picture."],
+    ["Make your own music", "A drum machine, patterns, a timeline and your own sounds."],
+    ["Convert music and videos", "Turn a song or a video into another format."],
+    ["Open and pack more", "Around 190 more file types open in Vitrea, and you can pack files into a ZIP."],
+    ["Save to Vaultify", "Songs you edited go straight into your Vaultify music folder, cover included."],
+  ],
+};
+
+// The next Vaultify version. It has no number yet. Shown below the features on the Vaultify page (vaultify.html#next),
+// as one line on the home page and in the history. It disappears once there is a version newer than "after".
+const NEXT_VAULTIFY = {
+  title: "Next version", after: "1.1", url: "vaultify.html#next",
+  text: "Your own songs in Spotify playlists, a smoother app and stronger cover colors.",
+  features: [
+    ["Your own songs in Spotify playlists", "Add local songs to a Spotify playlist. They show up there on your other devices too, and play once the file is copied to that device. Nothing is uploaded."],
+    ["A smoother, leaner app", "Less weight, smoother scrolling and animations. I’m working on it right now."],
+    ["Stronger cover colors", "The background picks up more of the cover’s colors. That comes after it."],
+  ],
+};
 
 const HISTORY = {
   youtube: [
@@ -62,5 +87,6 @@ if (NEXT_VIDEO?.url && NEXT_VIDEO.start && new Date(NEXT_VIDEO.start) <= new Dat
 }
 
 const vitreaSoon = () => NEXT_VITREA && !HISTORY.vitrea.some((v) => v.title === NEXT_VITREA.title);
+const vaultifySoon = () => NEXT_VAULTIFY && HISTORY.vaultify[0].title === NEXT_VAULTIFY.after;
 // "Friday, January 1" while that day is still ahead, otherwise empty
 const nextVideoDay = () => NEXT_VIDEO?.date && new Date(NEXT_VIDEO.date + "T23:59:59") >= new Date() ? new Date(NEXT_VIDEO.date + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }) : "";
