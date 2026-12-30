@@ -16,8 +16,8 @@ let NEXT_VIDEO = { title: "People Cried Over This Track in Mario Kart World!", d
 // The next Vitrea version: announced at the top of the home page and in the history.
 // Both disappear by themselves once a release with this number is on GitHub.
 // "note" and "released" are for the history entry it gets then.
-const NEXT_VITREA = { title: "1.5", text: "Split songs, sing karaoke, search what was said in a video.", url: "vitrea.html#trailer-1.5",
-  note: "Windows", released: "Separate voice and music, subtitles for every video, redaction, delete while browsing and back up your originals." };
+// For example: { title: "1.6", text: "What is new.", url: "vitrea.html#trailer-1.6", note: "Windows", released: "What is new, in more words." }
+const NEXT_VITREA = null;
 
 const HISTORY = {
   youtube: [
@@ -27,6 +27,7 @@ const HISTORY = {
   ],
 
   vitrea: [
+    { title: "1.5", tag: "v1.5.0", date: "2026-12-29", note: "Windows", text: "Split songs into voice and music and sing karaoke. Subtitles for every video, black out parts of a picture or PDF page, delete while browsing." },
     { title: "1.4.1", tag: "mac-v1.4.1", date: "2026-12-29", note: "Mac, test version", text: "A fix for Vitrea not opening on Macs. Not tested on a real Mac yet." },
     { title: "1.4", tag: "v1.4.0", date: "2026-12-27", note: "Windows, Mac and Linux", text: "Lyrics follow the music and can be created from the singing. Copy with a right-click or Ctrl + C. The picture follows while you drag the timeline." },
     { title: "1.3", tag: "v1.3.0", date: "2026-12-26", note: "Windows, Mac and Linux", text: "Playlist, mini player and equalizer. Find duplicate pictures. Large photos open faster." },
@@ -36,7 +37,7 @@ const HISTORY = {
   ],
 
   vaultify: [
-    { title: "1.1", tag: "v1.1.0", date: "2026-12-27", text: "Add your own lyrics from a file, a Stream Deck plugin, and large covers that need far less memory." },
+    { title: "1.1", tag: "v1.1.0", date: "2026-12-27", text: "Add your own lyrics from a file, a Stream Deck plugin, and large covers that need far less memory.", trailer: { image: "trailers/vaultify-1.1.jpg", length: "1:04" } },
     { title: "1.0", tag: "v1.0.0", date: "2026-12-26", text: "A new layout with tabs at the top and a floating player. Your own artist profile, a panel for the playing song and a new logo." },
     { title: "0.18.102", tag: "v0.18.102", date: "2026-12-24", text: "The name Vaultify. A magenta login screen and the first version for Linux." },
     { title: "0.18.101", tag: "v0.18.101", date: "2026-12-24", text: "A test for automatic updates." },
