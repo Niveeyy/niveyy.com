@@ -38,17 +38,23 @@
     row.querySelector("b").textContent = song.title; row.querySelector("small").textContent = song.artist;
     if (song.cover) cover.style.background = `url("${song.cover}") center/contain no-repeat`;
     if (time) time.textContent = song.length || "";
+    row.classList.add("real");
+    if (!id && !song.audio && song.link) {
+      const link = document.createElement("a");
+      link.className = "pick"; link.href = song.link; link.target = "_blank"; link.rel = "noopener"; link.setAttribute("aria-label", `Open ${song.title} by ${song.artist}`);
+      row.append(link);
+    }
     if (!id && !song.audio) return;
     const button = document.createElement("button");
-    button.type = "button"; button.className = "pick"; button.setAttribute("aria-label", `Play ${song.title} by ${song.artist}`);
+    button.type = "button"; button.className = "pick"; button.title = `${song.title} · ${song.artist}`; button.setAttribute("aria-label", `Play ${song.title} by ${song.artist}`);
     button.addEventListener("click", () => id ? spotify(row, song, id) : file(row, song));
-    row.append(button); row.classList.add("real");
+    row.append(button);
   };
   if (TOP_SONGS.length === 4) TOP_SONGS.forEach((song, i) => fill(rows[i < 2 ? i : i + 1], song));
   if (REMIX) fill(own, REMIX);
   if (list.querySelector(".pick")) {
     list.removeAttribute("role"); list.setAttribute("aria-label", "Playlist"); list.querySelector("ol").removeAttribute("aria-hidden");
-    for (const row of rows) if (!row.querySelector(".pick")) row.setAttribute("aria-hidden", "true");
+    for (const row of rows) if (!row.classList.contains("real")) row.setAttribute("aria-hidden", "true");
     list.append(dock);
   }
 

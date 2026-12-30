@@ -182,6 +182,7 @@ main>section[hidden]{display:none}
 .playlist .pick{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:11px;background:none;cursor:pointer}
 .playlist .pick:focus-visible{outline:2px solid #fff;outline-offset:-3px}
 .playlist .real i{border-radius:4px}
+.playlist .real small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .playlist .on,.playlist .real:has(.pick:hover){background:rgba(255,255,255,.12)}
 .playlist .own.on,.playlist .own.real:has(.pick:hover){background:rgba(255,255,255,.24)}
 .playing .paused .beat em{animation:none}
