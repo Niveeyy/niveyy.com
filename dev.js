@@ -12,7 +12,7 @@ async function ask(path, body) {
   if (!a.ok) throw Object.assign(new Error(data.error || String(a.status)), { code: data.error });
   return data;
 }
-const LOGIN = { wrong: "Das Passwort stimmt nicht.", "too-many": "Zu viele Versuche. Morgen geht es wieder.", "not-set-up": "Bei Cloudflare fehlt noch das Geheimnis DEV_PASSWORD (mindestens 12 Zeichen)." };
+const LOGIN = { wrong: "Das Passwort stimmt nicht.", "too-many": "Zu viele Versuche. Morgen geht es wieder.", "not-set-up": "Bei Cloudflare fehlt DEV_PASSWORD. Leg es beim Worker niveyy-website als Secret an.", "too-short": "DEV_PASSWORD bei Cloudflare ist zu kurz. Es braucht mindestens 12 Zeichen." };
 function signIn(code) { reports = []; $("columns").replaceChildren(); $("board").hidden = true; $("login").hidden = false; $("loginnote").textContent = LOGIN[code] || (code && code !== "sign-in" ? "Das hat gerade nicht geklappt. Versuch es gleich noch einmal." : ""); $("password").focus(); }
 
 async function load() {
