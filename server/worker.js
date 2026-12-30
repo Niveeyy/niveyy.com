@@ -1,4 +1,5 @@
 // Takes reports and feedback from the forms on the site, keeps them, and shows them on dev.html after signing in.
+// Also reads the newest long videos of the channel, and keeps which ones the home page shows.
 // Everything else on the site is a plain file and never gets here.
 // Needs one secret, set at Cloudflare and never in a file: DEV_PASSWORD (at least 12 characters).
 import { DurableObject } from "cloudflare:workers";
@@ -7,12 +8,16 @@ export const COLUMNS = ["vitrea", "vaultify", "youtube"];
 export const STATES = ["new", "doing", "done"];
 export const LIMITS = { bytes: 20000, textMin: 10, textMax: 4000, perPerson: 8, perColumn: 100, logins: 10, days: 30 };
 
+// The long videos of the channel: its number with UULF instead of UC in front. Shorts are not in that list
+const FEED = "/feeds/videos.xml?playlist_id=UULFNxQHzylh-SHFPKtuNP0xFg", FRESH = 15 * 6e4, RETRY = 5 * 6e4;
+const VIDEO = /^[\w-]{11}$/;
+
 const COOKIE = "__Host-dev";
 const reply = (status, data, headers) => new Response(JSON.stringify({ ok: status < 400, ...data }), { status, headers: { "content-type": "application/json", "cache-control": "no-store", ...headers } });
 const fail = (status, error) => reply(status, { error });
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url), path = url.pathname, post = request.method === "POST";
     if (!path.startsWith("/api/")) return env.ASSETS.fetch(request);
     const box = env.REPORTS.get(env.REPORTS.idFromName("all")), from = network(request.headers.get("cf-connecting-ip") ?? "");
@@ -36,6 +41,9 @@ export default {
       return result === "ok" ? reply(200) : fail(429, result);
     }
 
+    if (path === "/api/videos" && !post) return reply(200, await box.videos());
+    if (path.startsWith("/api/thumb/") && !post) return thumb(path.slice(11), url, box, env, ctx);
+
     // From here on only for the owner
     if (!env.DEV_PASSWORD) return fail(503, "not-set-up");
     if (env.DEV_PASSWORD.length < 12) return fail(503, "too-short");
@@ -51,9 +59,42 @@ export default {
     if (path === "/api/reports" && !post) return reply(200, { reports: await box.list() });
     if (path === "/api/state" && post) return typeof body.id === "string" && STATES.includes(body.state) && (await box.move(body.id, body.state)) ? reply(200) : fail(404, "unknown");
     if (path === "/api/delete" && post) return typeof body.id === "string" && (await box.remove(body.id)) ? reply(200) : fail(404, "unknown");
+    if (path === "/api/video" && post) {
+      if (![0, 1].includes(body.slot) || typeof body.id !== "string" || (body.id && !VIDEO.test(body.id))) return fail(400, "invalid");
+      const error = await box.pick(body.slot, body.id, typeof body.title === "string" ? body.title.trim().slice(0, 200) : "");
+      return error ? fail(error === "no-video" ? 404 : 502, error) : reply(200);
+    }
     return fail(404, "unknown");
   },
 };
+
+// Other addresses are only for tests, see tools/test-videos.mjs
+const youtube = (env, path) => fetch((env.YOUTUBE || "https://www.youtube.com") + path, { signal: AbortSignal.timeout(6000) });
+
+/** Reads the list of videos. */
+function readFeed(xml) {
+  const plain = (t) => t.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&").trim();
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
+    const get = (p) => plain(e.match(p)?.[1] ?? ""), at = new Date(get(/<published>(.*?)<\/published>/));
+    // The first sentences of the description, as long as they fit
+    let text = ""; for (const s of get(/<media:description>([\s\S]*?)<\/media:description>/).split("\n")[0].split(/(?<=[.!?]) /)) { if ((text + " " + s).length > 170) break; text = (text + " " + s).trim(); }
+    return { id: get(/<yt:videoId>(.*?)<\/yt:videoId>/), title: get(/<title>(.*?)<\/title>/), date: isNaN(at) ? "" : at.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" }), text: /https?:|#\w/.test(text) ? "" : text, views: +(e.match(/<media:statistics views="(\d+)"/)?.[1] ?? 0), short: /href="[^"]*\/shorts\//.test(e) };
+  }).filter((v) => VIDEO.test(v.id) && v.title && !v.short).map(({ short, ...v }) => v);
+}
+
+/** Thumbnails come from here, so that visitors load nothing from YouTube. Only for videos the site shows. */
+async function thumb(id, url, box, env, ctx) {
+  if (!VIDEO.test(id)) return fail(404, "unknown");
+  const key = new Request(url.origin + "/api/thumb/" + id), kept = await caches.default.match(key); if (kept) return kept;
+  if (!(await box.shows(id))) return fail(404, "unknown");
+  for (const size of ["maxresdefault", "hqdefault"]) {
+    let a; try { a = await fetch(`${env.YOUTUBE_IMAGES || "https://i.ytimg.com"}/vi/${id}/${size}.jpg`, { signal: AbortSignal.timeout(6000) }); } catch { break; }
+    if (!a.ok) { await a.body?.cancel(); continue; }
+    const answer = new Response(a.body, { headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400", "x-content-type-options": "nosniff" } });
+    ctx.waitUntil(caches.default.put(key, answer.clone())); return answer;
+  }
+  return fail(502, "youtube");
+}
 
 /** Reads at most this many bytes, whatever content-length claims. */
 async function read(request, max) {
@@ -104,7 +145,44 @@ export class Reports extends DurableObject {
     super(state, env); this.sql = state.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, app TEXT, at INTEGER, state TEXT DEFAULT 'new', text TEXT, about TEXT, version TEXT, system TEXT, language TEXT, contact TEXT);
       CREATE TABLE IF NOT EXISTS used (key TEXT PRIMARY KEY, n INTEGER);
-      CREATE TABLE IF NOT EXISTS day (day INTEGER, salt TEXT);`);
+      CREATE TABLE IF NOT EXISTS day (day INTEGER, salt TEXT);
+      CREATE TABLE IF NOT EXISTS feed (one INTEGER PRIMARY KEY, at INTEGER, list TEXT);
+      CREATE TABLE IF NOT EXISTS picks (slot INTEGER PRIMARY KEY, id TEXT, title TEXT);`);
+    this.tried = 0; this.failed = false; this.reading = null;
+  }
+
+  #feed() { const row = this.sql.exec("SELECT * FROM feed").toArray()[0]; return { at: row?.at ?? 0, videos: row ? JSON.parse(row.list) : [] }; }
+  #picks() { const rows = this.sql.exec("SELECT * FROM picks").toArray(); return [0, 1].map((n) => { const p = rows.find((r) => r.slot === n); return p ? { id: p.id, title: p.title } : null; }); }
+  /** YouTube sometimes fails for a while. The last list then stays. */
+  async #read() {
+    this.tried = Date.now();
+    try {
+      const a = await youtube(this.env, FEED); if (!a.ok) throw new Error(a.status);
+      const list = readFeed(await a.text()); if (!list.length) throw new Error("empty");
+      this.sql.exec("INSERT OR REPLACE INTO feed VALUES (1, ?, ?)", Date.now(), JSON.stringify(list)); this.failed = false;
+    } catch (e) { this.failed = true; console.warn("YouTube list:", String(e)); }
+  }
+  async videos() {
+    const old = this.#feed();
+    if (Date.now() - old.at > FRESH && Date.now() - this.tried > RETRY) this.reading ??= this.#read().finally(() => { this.reading = null; });
+    // Only wait when the list is missing or older than an hour, otherwise the next visitor gets the new one
+    if (this.reading && Date.now() - old.at > 36e5) await this.reading;
+    return { ...this.#feed(), failed: this.failed, picks: this.#picks() };
+  }
+  shows(id) { return this.#feed().videos.some((v) => v.id === id) || this.#picks().some((p) => p?.id === id); }
+  /** An empty id: automatic again. A video that is not in the list has to exist. */
+  async pick(slot, id, title) {
+    if (!id) { this.sql.exec("DELETE FROM picks WHERE slot = ?", slot); return ""; }
+    title = this.#feed().videos.find((v) => v.id === id)?.title || title;
+    if (!title) {
+      try {
+        const a = await youtube(this.env, "/oembed?format=json&url=" + encodeURIComponent("https://www.youtube.com/watch?v=" + id));
+        if ([400, 401, 403, 404].includes(a.status)) return "no-video";
+        if (!a.ok) return "youtube";
+        title = String((await a.json()).title || "").slice(0, 200); if (!title) return "no-video";
+      } catch { return "youtube"; }
+    }
+    this.sql.exec("INSERT OR REPLACE INTO picks VALUES (?, ?, ?)", slot, id, title); return "";
   }
 
   async #key(kind, from) {

@@ -1,12 +1,13 @@
 // Content of the history page. Newest first.
 //
-// YouTube: add a new video as a line at the top. "date" looks like "2026-12-31".
-// The first entry also appears large on the home page, so a Short goes below the newest video. Its thumbnail (1280 x 720) goes into the folder "images".
+// YouTube: new long videos appear by themselves (videos.js), Shorts do not. An entry here is only needed for a Short,
+// or for your own text and length: it wins over YouTube. "date" looks like "2026-12-31". A thumbnail (1280 x 720) goes into the folder "images".
+// Which two videos the home page shows is chosen on the developer screen (niveyy.com/dev). Without a choice: the newest ones.
 //
 // Vitrea and Vaultify: the page fetches new versions from GitHub by itself.
 // An entry here wins over the text from GitHub.
 
-// The next video, shown on the home page below the newest one.
+// The next video, shown on the home page below the newest one, unless the developer screen says otherwise.
 // title and date can stay empty: the page then says "Coming soon".
 // date looks like "2026-12-31" and shows as "coming Friday, January 1". Once that day has passed, the page leaves it out.
 // With "url" and "start" (the exact time of the premiere) the video moves to the top of the list by itself once it is out.
