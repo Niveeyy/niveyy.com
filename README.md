@@ -76,6 +76,13 @@ The addresses are in `_redirects`. They must stay, because released apps use the
 
 Test: `npx wrangler dev` with `DEV_PASSWORD=...` in `.dev.vars`, then `node tools/test-reports.mjs`. Delete `.wrangler` before another run, because of the daily limits.
 
+## Hidden visitors and memory
+
+- `visitors.js` holds one hidden visitor per landscape. It is loaded when somebody taps the right spot (`SPOTS` in `scene.js`):
+  moon (evening, northern lights), heart of the Milky Way, birds (morning), record, glass V, tablet. Not with reduced motion.
+- `scene.js` keeps only the current landscape and its two neighbours ready, and a second picture only while crossfading.
+- Small covers in lists use `images/cover-*.jpg`, not the large landscapes. If a landscape changes, render both again.
+
 ## Versions of script and style files
 
-Pages load them with `?v=` and the first 7 characters of the file's SHA-1. Update it after a change.
+Pages load them with `?v=` and the first 7 characters of the file's SHA-1. Update it after a change. `scene.js` loads `egg.js` and `visitors.js` the same way.

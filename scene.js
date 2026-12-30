@@ -7,7 +7,7 @@ const Scene = (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const now = () => { const h = new Date().getHours(); return h >= 5 && h < 13 ? 3 : h >= 13 && h < 21 ? 0 : h >= 21 || h < 1 ? 1 : 2; }; // morning, evening, aurora, galaxy
   const none = { NAMES, now, start() {}, show() {}, middle: () => { return document.getElementById("end").offsetTop / 2; } };
-  const gl = canvas.getContext("webgl2", { antialias: false });
+  const gl = canvas.getContext("webgl2", { antialias: false, alpha: false, depth: false, stencil: false });
   if (!gl) return none;
 
   const HEAD = `#version 300 es
@@ -19,7 +19,7 @@ float F(float x,float y,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*N(x,y);
 `;
   // Pass 1: sky, mountains and name
   const LAND = (k) => HEAD + `#define kind ${k}
-uniform vec2 G,M; uniform float x0,t,px,py,mf,ab,vee; uniform sampler2D space,luna; uniform int logo; uniform sampler2D ridge,word,atlas; uniform vec2 gr,W; uniform float lod; uniform int parts; uniform vec4 box[8],move[8],shape[8],comet;
+uniform vec2 G,M; uniform float x0,t,px,py,mf,ab,vee,off; uniform sampler2D space,luna; uniform int logo; uniform sampler2D ridge,word,atlas; uniform vec2 gr,W; uniform float lod; uniform int parts; uniform vec4 box[8],move[8],shape[8],comet; uniform sampler2D guest; uniform vec4 at; uniform float cover; uniform int layer;
 #define C(h) vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.
 #define R(t,a,ca,b,cb) mix(ca,cb,S(((t)-(a))/((b)-(a))))
 float stars(float x,float y,float d){float s=0.;for(int l=0;l<2;l++){float g=l==0?90.:170.,u=x*g,v=y*g;int i=int(floor(u)),j=int(floor(v));if(H(i+99*l,j)>d){float a=fract(u)-.2-.6*H(i,j+7),b=fract(v)-.2-.6*H(i+5,j);s+=exp(-(a*a+b*b)*(l==0?700.:260.))*(.4+H(i+3,j+3))*(.82+.18*sin(t*(1.+2.*H(i,j))+40.*H(j,i)));}}
@@ -107,6 +107,8 @@ vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
     n=mix(n,mix(C(0xFF9AD6),C(0xFF3FAE),S((y-.36)/.2)),l*.55*amt);c+=vec3(1.,.36,.72)*(halo*.2*amt);
   }
   return mix(c,n+th*min(lit,1.5)*(kind==3?.1:.4),w.a);}
+// The hidden visitor of the landscape, see visitors.js
+vec3 visit(vec3 c,float x,float y){vec2 q=(vec2(x,y)-at.xy)/at.zw;if(max(abs(q.x),abs(q.y))>=1.)return c;vec4 v=texture(guest,q*.5+.5);return c*(1.-v.a*cover)+v.rgb;}
 vec3 dusk(float x,float y,vec2 uv){
   float sx=1.06,d=length(vec2(x-sx,y-.545));
   vec3 c=y<.18?R(y,0.,C(0x141237),.18,C(0x3A2166)):y<.34?R(y,.18,C(0x3A2166),.34,C(0x8A3A83)):y<.47?R(y,.34,C(0x8A3A83),.47,C(0xE4686F)):y<.56?R(y,.47,C(0xE4686F),.56,C(0xFFB26B)):R(y,.56,C(0xFFB26B),.64,C(0xFFD79A));
@@ -115,7 +117,7 @@ vec3 dusk(float x,float y,vec2 uv){
   c+=C(0xFFB070)*(.55*exp(-d*5.5))+C(0xFFF0C8)*(.9*exp(-d*d*260.));if(d<.034)c=mix(C(0xFFF7DF),c,S((d-.031)/.003));
   c+=stars(x,y,.93)*S((.26-y)*5.)+falling(x,y,23.,.2)*S((.3-y)*6.);
   c=companion(c,x,y);
-  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0xFFF6E8)*1.35,C(0xFFE3BF)*1.2);
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==layer)c=visit(c,x,y);if(k==3)c=name(c,uv,y,C(0xFFF6E8)*1.35,C(0xFFE3BF)*1.2);
     float r=top(k,x+px*q),edge=clamp((y-r)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.25?R(q,0.,C(0xE08A86),.25,C(0xA95A83)):q<.55?R(q,.25,C(0xA95A83),.55,C(0x5E3470)):R(q,.55,C(0x5E3470),1.,C(0x1C1436));float hz=S((y-r)/.12)*(1.-q)*.8;c=mix(m,C(0xFFC08A),hz*exp(-abs(x-sx)*.9));c+=C(0xFF9A60)*(.2*(1.-q)*exp(-d*4.));c=mix(before,c,edge);}}
   return c;}
 vec3 aurora(float x,float y,vec2 uv){
@@ -124,7 +126,7 @@ vec3 aurora(float x,float y,vec2 uv){
   for(int k=0;k<3;k++){float f=float(k),b=.44-.07*f+.13*sin(x*(2.+f*.7)+f*2.1+T)+.1*(F(x*2.2+f*9.,T+f,4)-.5),h=b-y;if(h<-.05)continue;
     float ray=.45+.9*F(x*26.+4.*sin(y*3.),f*7.+T*2.,4),g=S((h+.05)/.06)*exp(-max(0.,h)*(4.6+f))*ray;
     c+=(h<.12?R(h,0.,C(0x3CFFB0),.12,C(0x2BE3C0)):h<.28?R(h,.12,C(0x2BE3C0),.28,C(0x4A7BFF)):R(h,.28,C(0x4A7BFF),.45,C(0xB04BFF)))*(g*(.62-.13*f));}
-  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xF4FFFB)*1.35,C(0xBFF5E4)*1.15);
+  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==layer)c=visit(c,x,y);if(k==3)c=name(c,uv,y,C(0xF4FFFB)*1.35,C(0xBFF5E4)*1.15);
     float r=top(k,x+px*q),edge=clamp((y-r)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x2F8C92),.35,C(0x1B5B70)):q<.7?R(q,.35,C(0x1B5B70),.7,C(0x0D2F49)):R(q,.7,C(0x0D2F49),1.,C(0x050D1D));c=mix(m,C(0x7FF0D0),S((y-r)/.14)*(1.-q)*.55);c=mix(before,c,edge);}}
   return c;}
 vec3 galaxy(float x,float y,vec2 uv){
@@ -132,7 +134,7 @@ vec3 galaxy(float x,float y,vec2 uv){
   // the Milky Way is painted once at full resolution, see BAKE
   vec3 c=texture(space,vec2((uv.x+.03-px*.12/asp)/1.06,(y-py*.12)/.68)).rgb;
   c+=sparks(x,y)*(1.-S((y-.3)*4.5))+falling(x,y,19.,.43)*.7;
-  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xFBF7F2)*1.25,C(0xD9D6EA)*1.15);
+  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==layer)c=visit(c,x,y);if(k==3)c=name(c,uv,y,C(0xFBF7F2)*1.25,C(0xD9D6EA)*1.15);
     float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x47456B),.35,C(0x2F3054)):q<.7?R(q,.35,C(0x2F3054),.7,C(0x191B36)):R(q,.7,C(0x191B36),1.,C(0x080A16));c=mix(m,C(0x8A7484),S((y-o)/.15)*(1.-q)*.55*(.45+.55*exp(-abs(x-x0-asp*.8)*1.5)));c=mix(before,c,edge);}}
   return c;}
 vec3 morning(float x,float y,vec2 uv){
@@ -141,7 +143,7 @@ vec3 morning(float x,float y,vec2 uv){
   c=mix(c,C(0xFFF3E6),S((F(x*1.3+t*.008,y*7.+4.,6)-.5)*3.2)*.6*S((y-.04)*5.));
   c+=C(0xFFD3A0)*(.42*exp(-d*4.6))*(1.+.08*sin(atan(y-.4,x-1.04)*14.+t*.12)*sin(atan(y-.4,x-1.04)*9.-t*.08));c=mix(C(0xFFFBF0)*1.6,c,S((d-.03)/.014));
   c=companion(c,x,y);
-  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0x17394D),C(0x2B566B));
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==layer)c=visit(c,x,y);if(k==3)c=name(c,uv,y,C(0x17394D),C(0x2B566B));
     float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.4?R(q,0.,C(0xA3B9C6),.4,C(0x5F889B)):q<.75?R(q,.4,C(0x5F889B),.75,C(0x2A5566)):R(q,.75,C(0x2A5566),1.,C(0x0E2A34));
       float ne=S((y-.5-.022*float(k))/(.13-.03*q))*(1.-.62*q)*(.55+.75*F(x*2.6+t*.018*(1.+q)+q*9.,y*9.+q*4.,4));c=mix(m,C(0xFBE3D2),min(ne,.96));c=mix(before,c,edge);}}
   return c;}
@@ -162,7 +164,7 @@ vec3 vault(float x,float y,vec2 uv){
     v*=1.-.45*(S((g-.70)*60.)-S((g-.72)*60.));
     float lb=1.-S((g-.335)*90.);v=mix(v,mix(C(0xF0149A),C(0x7A0A72),S(.5+p.y*5.)),lb);v=mix(v,C(0x14031F),1.-S((g-.028)*150.));
     c=mix(v,c,S((d-R0+.0015)/.003));}
-  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0xFFF6FB)*1.35,C(0xFFD3EA)*1.2);
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==layer)c=visit(c,x,y);if(k==3)c=name(c,uv,y,C(0xFFF6FB)*1.35,C(0xFFD3EA)*1.2);
     float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.25?R(q,0.,C(0xC94A9C),.25,C(0x95308C)):q<.55?R(q,.25,C(0x95308C),.55,C(0x54176A)):R(q,.55,C(0x54176A),1.,C(0x14061F));
       c=mix(m,C(0xFF8FC4),S((y-o)/.12)*(1.-q)*.7*exp(-abs(ax)*.8));c+=C(0xFF3FA0)*(.16*(1.-q)*exp(-d*3.));c=mix(before,c,edge);}}
   return c;}
@@ -222,7 +224,7 @@ vec3 vitrea(float x,float y,vec2 uv){
     if(in_){vec3 v=glass(c,q0,e.y,g);float both=1.-smoothstep(-aa,aa,max(l,m0));
       vec3 w=mix(v,mix(C(0xEAB0FF),C(0xDB52FF),S((p.y-.02)/.13)),.72)+vec3(1.,.9,1.)*(.35*exp(max(l,m0)*260.));
       c=mix(c,mix(v,w,both),cover);}}
-  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0xFBF8FF)*1.35,C(0xF1E4FF)*1.25);
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==layer)c=visit(c,x,y);if(k==3)c=name(c,uv,y,C(0xFBF8FF)*1.35,C(0xF1E4FF)*1.25);
     float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;
       vec3 m1=side(s,C(0x3C86CC),C(0x7A52C8),C(0xC2568E)),m2=side(s,C(0x1C3F8C),C(0x43247F),C(0x6C2360)),m=q<.45?R(q,0.,m1,.45,m2):R(q,.45,m2,1.,C(0x0A0A24));
       c=mix(m,side(s,C(0x7FE9F7),C(0xD9A6FF),C(0xFFBE94)),S((y-o)/.13)*(1.-q)*.6);c+=side(s,C(0x22C0F5),C(0xB45CFF),C(0xFF8060))*(.16*(1.-q)*exp(-d*3.));c=mix(before,c,edge);}}
@@ -253,24 +255,26 @@ vec3 tablet(float x,float y,vec2 uv){
     float sh=p.x+p.y*.7-(fract(t/9.)*2.2-1.1);s+=vec3(.16*exp(-sh*sh*260.)+.05*S((-p.y-p.x*.5-.06)*30.));
     s+=vec3(.55)*(1.-smoothstep(-aa,aa,length(p-vec2(0.,.155))-.003));
     c=mix(c,mix(m,s,scr),body);}
-  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==3)c=name(c,uv,y,C(0xFBF8FF)*1.35,C(0xEBDDFF)*1.25);
+  for(int k=0;k<6;k++){float q=float(k)/5.;if(k==layer)c=visit(c,x,y);if(k==3)c=name(c,uv,y,C(0xFBF8FF)*1.35,C(0xEBDDFF)*1.25);
     float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.25?R(q,0.,C(0x8E5CCB),.25,C(0x6840AE)):q<.55?R(q,.25,C(0x6840AE),.55,C(0x34207A)):R(q,.55,C(0x34207A),1.,C(0x0B0722));
       c=mix(m,mix(C(0xA9B4FF),C(0xFF92C8),S(a*1.3+.5)),S((y-o)/.12)*(1.-q)*.65*exp(-abs(a)*.7));c+=C(0x7A5CFF)*(.14*(1.-q)*exp(-ring*3.));c=mix(before,c,edge);}}
   return c;}
-void main(){float y=1.-gl_FragCoord.y/G.y,x=gl_FragCoord.x/G.y+x0;vec2 uv=vec2(gl_FragCoord.x/G.x,y);
+void main(){float y=1.-(gl_FragCoord.y+off)/G.y,x=gl_FragCoord.x/G.y+x0;vec2 uv=vec2(gl_FragCoord.x/G.x,y);
   if(y>.68){o=vec4(0,0,0,1);return;}
-  vec3 c=${["dusk", "aurora", "galaxy", "morning", "vault", "vitrea", "tablet"][k]}(x,y,uv);
+  vec3 c=${["dusk", "aurora", "galaxy", "morning", "vault", "vitrea", "tablet"][k]}(x,y,uv);if(layer==9)c=visit(c,x,y);
   c=mix(c,.8+.2*(1.-exp(-(c-.8)/.2)),step(.8,c));o=vec4(c+(H(int(gl_FragCoord.x),int(gl_FragCoord.y))-.5)/160.,1);}`;
   // Pass 2: water, darker edges, crossfade
   const WATER = HEAD + `
-uniform vec2 G,M; uniform float x0,t,blend,mf,px,py; uniform int kind,prev; uniform sampler2D a,b; uniform vec3 rings[4];
+uniform vec2 G,M; uniform float x0,t,blend,mf,px,py,off; uniform int kind,prev; uniform sampler2D a,b; uniform vec3 rings[4];
+// The surfaces end at the shore, off is the height of the water below
+vec3 land(sampler2D s,float X,float y){return texture(s,vec2(X,(G.y*(1.-y)-off)/(G.y-off))).rgb;}
 vec3 frame(sampler2D s,int k){float y=1.-gl_FragCoord.y/G.y,X=gl_FragCoord.x/G.x,x=gl_FragCoord.x/G.y+x0,sh=.665;
-  if(y<sh)return texture(s,vec2(X,1.-y)).rgb;
+  if(y<sh)return land(s,X,y);
   float z=(y-sh)/(1.-sh),p=1./(.06+z),am=.012+.075*z,w=(F(x*2.5*p+t*.05,p*26.+t*.22,4)-.47)*am;
   for(int i=0;i<4;i++){float al=t-rings[i].z;if(al<0.||al>4.)continue;vec2 e=vec2(x-rings[i].x,(y-rings[i].y)*(2.6-1.2*z));float d=length(e),fr=al*.16;w+=sin((d-fr)*95.)*exp(-pow((d-fr)*13.,2.))*.022*(1.-al/4.);}
   // the water answers to the pointer
   if(M.y>sh&&mf>.01){vec2 e=vec2(x-M.x,(y-M.y)*(2.6-1.2*z));float d=length(e);w+=sin(d*130.-t*7.)*exp(-d*17.)*.009*mf;}
-  vec3 c=texture(s,vec2(X+w*.35*G.y/G.x,1.-clamp(sh-(y-sh)*1.55+w,0.,.664))).rgb;
+  vec3 c=land(s,X+w*.35*G.y/G.x,clamp(sh-(y-sh)*1.55+w,0.,.664));
   c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.035,.04,.095):k==3?vec3(.42,.56,.63):k==4?vec3(.085,.02,.13):k==5?vec3(.035,.035,.14):vec3(.05,.03,.16),.18+.42*z);// glitter below the light
   float lx=k==0?1.06:k==3?1.04:k==2?x0+G.x/G.y*.76:x0+G.x/G.y*.5;
   if(abs(x-lx)<.45){float gn=N(x*170.+sin(p*3.+t)*.6,p*46.+t*1.1),tw=gn>.77?S((gn-.77)*7.)*S((N(x*37.-t*.7,p*11.+t*.4)-.45)*4.):0.;
@@ -368,6 +372,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   const word = makeTexture(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); // smaller versions make the glow
   const atlas = makeTexture(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); // the letters one by one, for their animations
   const ridges = NAMES.map(() => makeTexture(gl.NEAREST));
+  const guest = makeTexture(gl.LINEAR); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
   const surfaces = [0, 1].map(() => ({ tex: makeTexture(gl.LINEAR), fb: gl.createFramebuffer() }));
   const space = makeTexture(gl.LINEAR), oven = gl.createFramebuffer(); let baked = "";
   function paintOnce(tex, w, h) {
@@ -454,27 +459,41 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
       g.fillStyle = "#fff"; [...WORD].forEach((ch, i) => g.fillText(ch, at[i], base));
       if (WORD && !still) letters.cut(g, at, base, gr, w, h, unit);
     }
-    upload(word, c);
+    upload(word, c, logo ? gl.RGBA : gl.ALPHA);
   }
-  function upload(tex, c) {
-    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  // Letters are white, so their shape is enough. Only the logo needs colours
+  function upload(tex, c, format = gl.ALPHA) {
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, format, format, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); c.width = c.height = 0;
+  }
+  // Memory for a surface, or none
+  const shore = () => Math.ceil(Hh * .68);
+  function room(f, on) {
+    const w = on ? B : 1, h = on ? shore() : 1; if (f.w === w && f.h === h) return; f.w = w; f.h = h;
+    gl.bindTexture(gl.TEXTURE_2D, f.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.tex, 0);
+  }
+  // Gives back what only the last landscape needed
+  function tidy() {
+    room(surfaces[1], false);
+    if (kind !== 2 && baked) { baked = ""; gl.bindTexture(gl.TEXTURE_2D, space); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); }
   }
   function resize() {
-    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75, Math.sqrt(2.4e6 / (r.width * r.height))) * quality, b = Math.round(r.width * d), h = Math.round(r.height * d);
+    const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, coarse ? 1.5 : 1.75, Math.sqrt(2.1e6 / (r.width * r.height))) * quality, b = Math.round(r.width * d), h = Math.round(r.height * d);
     if (b === B && h === Hh) return;
     B = canvas.width = b; Hh = canvas.height = h;
     const a = r.width / r.height;
     if (a !== aspect) { aspect = a; x0 = 1.06 - a * .6; span = [x0 - .1, 1 / (a + .8)]; built = []; } // if only the sharpness changed, the ridges stay valid
-    for (const f of surfaces) { gl.bindTexture(gl.TEXTURE_2D, f.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, B, Hh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.bindFramebuffer(gl.FRAMEBUFFER, f.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, f.tex, 0); }
+    room(surfaces[0], true); room(surfaces[1], blend < 1);
     gl.viewport(0, 0, B, Hh); name();
   }
   function paint(k, target, ab) {
-    ridge(k); if (k < 4 && !mooned) { mooned = true; gl.activeTexture(gl.TEXTURE0); paintMoon(); } if (k === 2) galaxyTextures(); gl.useProgram(lands[k].p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb);
+    ridge(k); if (k < 4 && k !== 2 && !mooned) { mooned = true; gl.activeTexture(gl.TEXTURE0); paintMoon(); } if (k === 2) galaxyTextures(); gl.useProgram(lands[k].p); gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb); gl.viewport(0, 0, B, shore());
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, ridges[k]); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, word); gl.activeTexture(gl.TEXTURE0);
     const u = lands[k].u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
-    gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.vee, logo ? 0 : 1); gl.uniform1f(u.py, py); gl.uniform1f(u.mf, mf); gl.uniform2f(u.M, mw[0], mw[1]);
+    gl.uniform1f(u.x0, x0); gl.uniform1f(u.off, Hh - shore()); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.vee, logo ? 0 : 1); gl.uniform1f(u.py, py); gl.uniform1f(u.mf, mf); gl.uniform2f(u.M, mw[0], mw[1]);
     gl.uniform1i(u.luna, 5); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, luna); gl.activeTexture(gl.TEXTURE0);
     if (k === 2) { gl.uniform1i(u.space, 4); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, space); gl.activeTexture(gl.TEXTURE0); }
+    gl.uniform1i(u.guest, 6); const v = visitor?.kind === k ? visitor : null; gl.uniform1i(u.layer, v ? v.z : -1);
+    if (v) { gl.uniform4f(u.at, ...v.at(v.t), ...v.half); gl.uniform1f(u.cover, v.cover ?? 1); gl.activeTexture(gl.TEXTURE6); gl.bindTexture(gl.TEXTURE_2D, guest); gl.activeTexture(gl.TEXTURE0); }
     const moving = !logo && letters.moving; gl.uniform1i(u.parts, moving ? letters.count : 0); gl.uniform1i(u.atlas, 2); if (moving) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.activeTexture(gl.TEXTURE0); letters.send(u); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -541,7 +560,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
           for (let y = 0, on = false; y < one.height; y++) { let l = -1, r = -1; for (let x = 0; x < one.width; x++) if (a[(y * one.width + x) * 4 + 3] > 0) { if (l < 0) l = x; r = x; } if (l < 0) { on = false; continue; } if (!on) { bands.push([l, y, r, y]); on = true; } const b = bands.at(-1); b[0] = Math.min(b[0], l); b[2] = Math.max(b[2], r); b[3] = y; }
           bands.sort((p, q) => q[3] - p[3]).slice(0, 2).forEach(([l, y, r, b], n) => found.push({ letter: i, child: n === 1, image: o.getImageData(l, y, r - l + 1, b - y + 1), cx: at[i] - ox + (l + r + 1) / 2, cy: base - oy + (y + b + 1) / 2, hw: (r - l + 1) / 2, hh: (b - y + 1) / 2 }));
         });
-        parts = found.slice(0, 8);
+        parts = found.slice(0, 8); one.width = one.height = 0;
         const cw = Math.ceil(Math.max(...parts.map((p) => p.hw))) * 2 + PAD * 2, ch = Math.ceil(Math.max(...parts.map((p) => p.hh))) * 2 + PAD * 2, sheet = document.createElement("canvas"); sheet.width = cw * 4; sheet.height = ch * 2; const s = sheet.getContext("2d");
         parts.forEach((p, i) => { const x = i % 4 * cw + PAD, y = (i >> 2) * ch + PAD; s.putImageData(p.image, x, y); p.image = null; box.set([x + p.hw, y + p.hh, p.hw + PAD - 1, p.hh + PAD - 1], i * 4); });
         upload(atlas, sheet); deep = (unit * .74 - Math.min(...parts.map((p) => p.cy - p.hh))) / gr;
@@ -609,6 +628,25 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   }
   function land2() { egg = 0; away = false; landing = .001; run(!document.hidden); splash(.5, .74); splash(.42, .86); splash(.6, .82); }
   let landing = 0;
+  // Every landscape hides a visitor. It comes when you tap the right spot: the moon (twice), heart of the Milky Way, birds, record, glass V, tablet
+  let visitor = null, calling = false;
+  const SPOTS = [(a, tall) => [x0 + a * (tall ? .19 : .122), tall ? .2 : .215, .08], (a, tall) => [x0 + a * (tall ? .19 : .122), tall ? .2 : .215, .08], (a) => [x0 + a * .9 - .54 * a * .42 * Math.min(1, .62 + .38 * a), .27, .13], (a, tall) => [x0 + a * (tall ? .19 : .122) + .06, tall ? .19 : .2, .12],
+    (a) => [x0 + a / 2, .342, .215], (a) => [x0 + a / 2, .318, .2], (a) => [x0 + a / 2, .29, .21]];
+  const fetchVisitors = () => window.Visitors ? Promise.resolve(window.Visitors) : new Promise((done, fail) => { const s = document.createElement("script"); s.src = "visitors.js?v=ec4bc91"; s.onload = () => done(window.Visitors); s.onerror = () => { s.remove(); fail(); }; document.head.append(s); });
+  async function call(x, y) { // x, y: the tapped point in the coordinates of the landscape
+    const k = kind, tall = aspect < 1, [sx, sy, r] = SPOTS[k](aspect, tall);
+    if (visitor || calling || Math.hypot(x - sx, y - sy) > r) return;
+    calling = true;
+    try { const all = await fetchVisitors(); if (k === kind) visitor = { ...all[NAMES[k]]({ x0, a: aspect, mid: x0 + aspect / 2, tall }), kind: k, t: 0, page: document.createElement("canvas") }; } catch {}
+    calling = false;
+  }
+  function visit(dt) {
+    const v = visitor; v.t += dt; if (v.t >= v.time || v.kind !== kind && blend >= 1) { visitor = null; gl.bindTexture(gl.TEXTURE_2D, guest); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); v.page.width = 0; return; }
+    const unit = Math.min(Hh, 1100), w = Math.ceil(v.half[0] * 2 * unit), h = Math.ceil(v.half[1] * 2 * unit), g = v.page.getContext("2d");
+    if (v.page.width !== w || v.page.height !== h) { v.page.width = w; v.page.height = h; }
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(unit, 0, 0, unit, w / 2, h / 2); g.save(); v.draw(g, v.t); g.restore();
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, guest); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, v.page); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+  }
   function comeBack(dt) { landing += dt; if (landing > 2) { landing = 0; return 0; } if (landing < .6) { const p = landing / .6; return -.85 * (1 - p) * (1 - p); } const p = landing - .6; return .13 * Math.exp(-p * 2.6) * Math.sin(p * 7.5); }
   function frame(now) {
     if (running) requestAnimationFrame(frame);
@@ -631,15 +669,16 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
       if (mf < .05) { mw[0] = to[0]; mw[1] = to[1]; } else { mw[0] += (to[0] - mw[0]) * Math.min(1, dt * 9); mw[1] += (to[1] - mw[1]) * Math.min(1, dt * 9); }
     }
     sy = still || Math.abs(scrollY - sy) > viewH ? scrollY : sy + (scrollY - sy) * (1 - Math.exp(-dt * 16));
-    blend = still ? 1 : Math.min(1, blend + dt / 1.1);
+    if (blend < 1) { blend = still ? 1 : Math.min(1, blend + dt / 1.1); if (blend === 1) tidy(); }
     // The name rises on load and sinks behind the mountains again while scrolling
     const e = still ? 1 : Math.min(1, (now - began) / 1700), ab = logo ? .5 * (1 - Math.min(1, Math.max(0, 1 - (yEnd - sy) / viewH) * 1.5)) ** 2 : (show ? 0 : .42 * (1 - e) ** 4) + Math.max(0, sy / viewH) * .62;
     if (WORD && !still && !logo) letters.step(dt);
+    if (visitor) visit(dt);
     lift = egg ? takeOff(dt) : landing ? comeBack(dt) : 0;
     paint(kind, surfaces[0], ab + lift); if (blend < 1) paint(prev, surfaces[1], ab + lift);
-    gl.useProgram(water.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.useProgram(water.p); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, B, Hh);
     gl.bindTexture(gl.TEXTURE_2D, surfaces[0].tex); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, surfaces[1].tex); gl.activeTexture(gl.TEXTURE0);
-    const u = water.u; gl.uniform1i(u.a, 0); gl.uniform1i(u.b, 1); gl.uniform1i(u.kind, kind); gl.uniform1i(u.prev, prev); gl.uniform1f(u.blend, blend); gl.uniform3fv(u["rings[0]"], rings); gl.uniform2f(u.G, B, Hh); gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.mf, mf); gl.uniform2f(u.M, mw[0], mw[1]); gl.uniform1f(u.px, px); gl.uniform1f(u.py, py);
+    const u = water.u; gl.uniform1i(u.a, 0); gl.uniform1i(u.b, 1); gl.uniform1f(u.off, Hh - shore()); gl.uniform1i(u.kind, kind); gl.uniform1i(u.prev, prev); gl.uniform1f(u.blend, blend); gl.uniform3fv(u["rings[0]"], rings); gl.uniform2f(u.G, B, Hh); gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.mf, mf); gl.uniform2f(u.M, mw[0], mw[1]); gl.uniform1f(u.px, px); gl.uniform1f(u.py, py);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     // Lower the resolution on slow devices
     slow = dt > Math.max(.024, beat * 1.5) ? slow + 1 : Math.max(0, slow - 1);
@@ -648,6 +687,15 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   const single = () => { if (!running) frame(performance.now()); };
   function run(on) { if (still) return single(); if (on && away) return; if (on && !running) { running = true; last = prevT = performance.now(); requestAnimationFrame(frame); } else if (!on) running = false; }
 
+  // Prepares the next and the previous landscape in quiet moments, so switching does not stutter, and lets go of the others
+  const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+  function near(k) {
+    idle(async () => {
+      for (const n of [(k + 1) % 7, (k + 6) % 7]) { if (k !== wanted) return; ridge(n); await land(n); }
+      if (k !== kind || k !== wanted || blend < 1) return void (k === wanted && setTimeout(() => near(k), 1500));
+      lands.forEach((l, n) => { if (l?.u && ![k, (k + 1) % 7, (k + 6) % 7].includes(n)) { gl.deleteProgram(l.p); delete lands[n]; } });
+    });
+  }
   const api = {
     NAMES, now,
     // Middle of the stretch where the landscape is covered
@@ -664,9 +712,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
       if (WORD && !still && !seen && scrollY < viewH * .5) { show = true; letters.start(); }
       frame(began); document.documentElement.classList.add("live"); run(true);
       addEventListener("resize", () => { measure(); resize(); single(); });
-      // Prepare the other landscapes in quiet moments, so switching does not stutter
-      const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), rest = [1, 3, 2, 4, 5, 6].map((n) => (k + n) % 7);
-      const prepare = async () => { if (rest.length) { const n = rest.shift(); ridge(n); await land(n); idle(prepare); } }; setTimeout(() => idle(prepare), 1800);
+      setTimeout(() => near(kind), 1800);
       if (still) addEventListener("scroll", single, { passive: true });
       const follow = (e) => { mouse = e.clientX / innerWidth * 2 - 1; mouseY = e.clientY / innerHeight * 2 - 1; pointer = [e.clientX, e.clientY]; moved = performance.now(); };
       for (const type of ["pointermove", "pointerdown"]) addEventListener(type, follow, { passive: true });
@@ -686,6 +732,11 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
           startEl.addEventListener("pointerleave", () => letters.point(-1));
         }
       }
+      if (!still) addEventListener("click", (e) => {
+        if (logo || covered() || e.target.closest("a,button,video") || !e.target.closest("#start")) return;
+        const r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        if (!WORD || letters.find(x, y) < 0) call(x * aspect + x0, y);
+      });
       // Clicking the water makes ripples
       if (!still) addEventListener("pointerdown", (e) => {
         if (e.target.closest("a,button,video") || covered() || !e.target.closest("#start,#end")) return;
@@ -698,7 +749,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     async show(k, instant) {
       wanted = k; if (!B || k === kind) return;
       if (!(lands[k]?.u && (k !== 2 || bake?.u)) && !(await land(k)) || wanted !== k || k === kind) return;
-      prev = kind; kind = k; blend = instant ? 1 : 0; if (logo) name(); single();
+      prev = kind; kind = k; blend = instant ? 1 : 0; if (blend) tidy(); else room(surfaces[1], true); if (logo) name(); single(); near(k);
     },
   };
   return api;

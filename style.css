@@ -28,6 +28,8 @@ main:focus{outline:0;box-shadow:none}
 [data-scene=vaultify] #scene{background-image:url(images/vaultify-scene.jpg);background-position:50% 50%}
 [data-scene=tablet] #scene{background-image:url(images/vaultify-ipad-scene.jpg);background-position:50% 50%}
 [data-scene=vitrea] #scene{background-image:url(images/vitrea-scene.jpg);background-position:50% 50%}
+/* The live picture runs: the still one need not stay in memory */
+.live #scene{background-image:none!important}
 
 .start{position:relative;height:100vh;height:100svh;min-height:280px}
 .start h1{position:absolute;inset:24% 0 auto;text-align:center;font-weight:700;font-size:min(25vw,32vh);line-height:1;letter-spacing:-.02em;color:#fff3e2}
