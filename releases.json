@@ -1,6 +1,38 @@
 {
  "vitrea": [
   {
+   "tag": "v1.6.0",
+   "version": "1.6.0",
+   "test": false,
+   "date": "2026-12-30",
+   "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/tag/v1.6.0",
+   "notes": [
+    "Layers: Put several pictures on top of each other, move and resize them. Save as a Vitrea project (.vtr) to keep everything editable, or as a Photoshop file (.psd) with separate layers.",
+    "Opens Photoshop files with their layers, if they use RGB with 8 bits per color.",
+    "Make music: A small drum machine with a timeline, with built-in sounds or your own. Save as WAV, MP3 or a beat file.",
+    "Convert music and videos: Turn whole lists or folders into another format, such as MP4 to MOV or WebM, or WAV to MP3. The originals stay unchanged.",
+    "Opens almost anything: About 190 more file types. Files with a wrong or missing extension are recognized by their content.",
+    "Create ZIP files from files and folders.",
+    "Save to Vaultify: Put edited songs straight into the music folder of Vaultify. You only see this if Vaultify is installed. Its portable version isn't found yet.",
+    "Vitrea can't rebuild some Photoshop effects, blend modes and adjustment layers. You then see the finished picture, with the layers hidden.",
+    "In a saved Photoshop file every layer is finished pixels. Text and filters can't be changed there anymore.",
+    "A Vitrea project also contains the picture without your redactions. Share a finished picture instead.",
+    "Converting to AVI, WebM, WMV or MPG drops subtitles stored inside the video. WAV and WMA lose the cover.",
+    "Copy-protected files, GIMP (XCF), large Photoshop files (PSB), EPS, CorelDRAW and RED camera files (R3D) don't open.",
+    "1.6 is only for Windows for now. Mac and Linux stay on 1.4 and get the new features later."
+   ],
+   "files": [
+    {
+     "platform": "windows",
+     "kind": 0,
+     "label": "Windows installer",
+     "name": "Vitrea-win-Setup.exe",
+     "size": 215334459,
+     "url": "https://github.com/Niveeyy/Vitrea-Releases/releases/download/v1.6.0/Vitrea-win-Setup.exe"
+    }
+   ]
+  },
+  {
    "tag": "v1.5.0",
    "version": "1.5.0",
    "test": false,
