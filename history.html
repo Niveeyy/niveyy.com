@@ -18,10 +18,20 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="images/touch-icon.png">
-<link rel="stylesheet" href="style.css?v=d5819e2">
+<script>
+// Before the styles, so the landscape loads first. The same choice as in site.js: the one you picked, otherwise the time of day
+{
+  const h = new Date().getHours(); let s; try { s = sessionStorage.getItem("scene"); } catch {}
+  if (!["evening", "aurora", "galaxy", "morning", "vaultify", "vitrea", "tablet"].includes(s)) s = h >= 5 && h < 13 ? "morning" : h >= 13 && h < 21 ? "evening" : h >= 21 || h < 1 ? "aurora" : "galaxy";
+  window.firstScene = s;
+  const l = document.createElement("link"); l.rel = "preload"; l.as = "image"; l.type = "image/webp"; l.fetchPriority = "high"; l.href = `images/still/${s}.webp`; document.head.append(l);
+}
+</script>
+<link rel="stylesheet" href="style.css?v=ad17a37">
 <script src="device.js?v=e742b86"></script>
 </head>
 <body data-scene="evening" class="history">
+<script>document.body.dataset.scene = firstScene;</script>
 
 <canvas id="scene" aria-hidden="true"></canvas>
 
