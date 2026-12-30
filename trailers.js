@@ -8,7 +8,7 @@
 const FILES = "https://niveeyy.github.io/Vitrea-Releases/trailers/";
 const FULL = "https://github.com/Niveeyy/Vitrea-Releases/releases/download/trailers/";
 const TRAILERS = [
-  { id: "trailer-1.5", version: "1.5", title: "Version 1.5", soon: "coming soon", text: "Split songs, sing karaoke, search what was said in a video.", length: "1:12", file: FILES + "vitrea-1.5.mp4", image: "trailers/vitrea-1.5.jpg", full: FULL + "Vitrea-Trailer-1.5.mp4" },
+  { id: "trailer-1.5", version: "1.5", title: "Version 1.5", soon: "coming soon", text: "Split songs, sing karaoke, search what was said in a video.", length: "1:13", file: FILES + "vitrea-1.5.mp4", image: "trailers/vitrea-1.5.jpg", full: FULL + "Vitrea-Trailer-1.5.mp4" },
   { id: "trailer-1.4", version: "1.4", title: "Version 1.4", text: "More music, more speed.", length: "1:00", file: FILES + "vitrea-1.4.mp4", image: "trailers/vitrea-1.4.jpg", full: FULL + "Vitrea-Trailer-1.4.mp4" },
   { id: "trailer-1.4-long", version: "1.4 long", title: "Version 1.4, long cut", text: "Almost all of Vitrea in two and a half minutes.", length: "2:30", file: FILES + "vitrea-1.4-long.mp4", image: "trailers/vitrea-1.4-long.jpg", full: FULL + "Vitrea-Trailer-1.4-long.mp4" },
   { id: "trailer-1.3", version: "1.3", title: "Version 1.3", text: "Playlist, equalizer and mini player.", length: "1:25", file: FILES + "vitrea-1.3.mp4", image: "trailers/vitrea-1.3.jpg", full: FULL + "Vitrea-Trailer-1.3.mp4" },
