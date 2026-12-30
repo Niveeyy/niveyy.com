@@ -79,7 +79,7 @@ Test: `npx wrangler dev` with `DEV_PASSWORD=...` in `.dev.vars`, then `node tool
 ## Hidden effects and memory
 
 - Every landscape reacts when the right thing is pressed (`SPOTS` and `EFFECTS` in `scene.js`, drawn in the shader of the landscape):
-  evening (moon): solar eclipse, northern lights (moon): storm, galaxy (Milky Way): black hole, morning (birds or sun): mist and rainbow,
+  evening (moon): solar eclipse, northern lights (moon): storm, galaxy (observatory): laser and star trails, morning (birds or sun): mist and rainbow,
   Vaultify (record): scratch and drop, Vitrea (glass V): prism, Vaultify iPad (tablet): turns, light bars. Not with reduced motion. They need no extra textures.
 - `scene.js` keeps only the current landscape and its two neighbours ready, and a second picture only while crossfading.
 - Small covers in lists use `images/cover-*.jpg`, not the large landscapes. If a landscape changes, render both again.
