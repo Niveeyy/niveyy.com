@@ -83,6 +83,9 @@ Test: `npx wrangler dev` with `DEV_PASSWORD=...` in `.dev.vars`, then `node tool
   Vaultify (record): scratch and drop, Vitrea (glass V): prism, Vaultify iPad (tablet): turns, light bars. Not with reduced motion. They need no extra textures.
 - `scene.js` keeps only the current landscape and its two neighbours ready, and a second picture only while crossfading.
 - Small covers in lists use `images/cover-*.jpg`, not the large landscapes. If a landscape changes, render both again.
+- `images/still/*.webp` is what you see until the live landscape runs. Every page asks for its picture first (preload in the head),
+  and `style.css` holds a tiny blurred copy (80 x 45) that shows together with the text. Browsers keep these pictures for a week (`_headers`).
+  On pages without `data-own` the script in the head picks the landscape. It must choose like `site.js`.
 
 ## Versions of script and style files
 

@@ -1,4 +1,4 @@
-body{min-height:100vh;background:#0b0b1f url(images/galaxy.jpg) center/cover fixed}
+body{min-height:100vh;background:#0b0b1f url(images/still/galaxy.webp) center/cover fixed}
 .login{display:grid;gap:18px;width:min(380px,100% - 40px);margin:0 auto;padding-top:28vh}
 .login h1,#board h1{font-weight:700;font-size:38px;line-height:1;letter-spacing:-.02em}
 .login label{display:grid;gap:8px;font-weight:600}

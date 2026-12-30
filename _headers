@@ -1,0 +1,5 @@
+# Pictures of the landscapes and the font stay in the browser. New picture: give it a new name
+/images/still/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
+/fonts/*
+  Cache-Control: public, max-age=604800, stale-while-revalidate=2592000
