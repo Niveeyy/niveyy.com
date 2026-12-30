@@ -12,5 +12,7 @@
   "assets": { "directory": ".", "binding": "ASSETS", "html_handling": "none", "not_found_handling": "404-page", "run_worker_first": ["/api/*"] },
   // Reports and feedback are kept here. The password for dev.html is the secret DEV_PASSWORD, set only at Cloudflare
   "durable_objects": { "bindings": [{ "name": "REPORTS", "class_name": "Reports" }] },
+  // What is set by hand at Cloudflare stays when the site is published, even if it was saved as plain text
+  "keep_vars": true,
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Reports"] }]
 }

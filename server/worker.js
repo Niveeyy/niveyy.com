@@ -37,7 +37,8 @@ export default {
     }
 
     // From here on only for the owner
-    if ((env.DEV_PASSWORD ?? "").length < 12) return fail(503, "not-set-up");
+    if (!env.DEV_PASSWORD) return fail(503, "not-set-up");
+    if (env.DEV_PASSWORD.length < 12) return fail(503, "too-short");
     if (path === "/api/login" && post) {
       if (!(await box.mayTry(from))) return fail(429, "too-many");
       if (typeof body.password !== "string" || !(await same(body.password, env.DEV_PASSWORD))) return fail(401, "wrong");
