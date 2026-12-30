@@ -20,3 +20,15 @@ older.addEventListener("click", () => {
   const all = downloads.classList.toggle("all");
   older.setAttribute("aria-expanded", all); older.textContent = all ? "Hide older versions" : "Show older versions";
 });
+
+// The setup guide: a step starts the video at its place, and the step that is playing is marked
+const guide = $("guide"), steps = [...$("steps").querySelectorAll("button")];
+steps.forEach((b) => b.addEventListener("click", () => {
+  const go = () => { guide.currentTime = Number(b.dataset.at); };
+  if (guide.readyState) go(); else guide.addEventListener("loadedmetadata", go, { once: true });
+  guide.play().catch(() => {});
+}));
+guide.addEventListener("timeupdate", () => {
+  const now = guide.ended ? null : steps.findLast((b) => guide.currentTime >= Number(b.dataset.at) - .1);
+  steps.forEach((b) => { if (b === now) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current"); });
+});

@@ -128,11 +128,12 @@ if ("IntersectionObserver" in window) {
   document.querySelectorAll(".start .channels").forEach((e) => io.observe(e));
 }
 
-// Trailer on the Vitrea and Vaultify pages: the large button starts it and comes back at the end
-if ($("film")) {
-  const film = $("film"), play = $("play");
+// Videos on the Vitrea and Vaultify pages: the large button starts it and comes back at the end. Only one plays at a time
+document.querySelectorAll(".player").forEach((player) => {
+  const film = player.querySelector("video"), play = player.querySelector(".play");
+  if (!film || !play) return;
   play.addEventListener("click", () => film.play().catch(() => {}));
-  film.addEventListener("play", () => { play.hidden = true; film.controls = true; });
+  film.addEventListener("play", () => { play.hidden = true; film.controls = true; document.querySelectorAll(".player video").forEach((v) => { if (v !== film) v.pause(); }); });
   film.addEventListener("ended", () => { play.hidden = false; });
   // The video cannot be loaded: say so, offer it directly and keep the button for another try
   let failed;
@@ -141,11 +142,11 @@ if ($("film")) {
     if (failed || !film.getAttribute("src")) return;
     play.hidden = false; film.controls = false;
     failed = make("p", "filmfail", "The video did not load. "); const a = make("a", "", "Open it directly"); a.href = film.src; failed.append(a);
-    failed.setAttribute("role", "alert"); film.parentElement.after(failed);
+    failed.setAttribute("role", "alert"); player.after(failed);
   });
   play.addEventListener("click", () => { if (film.error) { forget(); film.load(); film.play().catch(() => {}); } });
   film.addEventListener("loadstart", forget);
-}
+});
 
 // The lock in the menu offers two ways: the developer screen and the private area. Without this script it leads to the private area
 {
