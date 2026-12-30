@@ -7,11 +7,11 @@ function entry(kind, v) {
   if (v.date) { const t = make("time", "", formatDate(v.date)); t.dateTime = v.date; line.append(t); } else line.append(v.status || "Date to follow");
   if (v.note) line.append(" · " + v.note);
   rest.append(line); if (v.text) rest.append(make("p", "", v.text));
-  // YouTube: thumbnail. Vitrea: trailer of that version
-  const film = kind === "vitrea" && TRAILERS.find((t) => t.version === v.title && t.file), image = film ? film.image : v.image;
+  // YouTube: thumbnail. Vitrea and Vaultify: trailer of that version
+  const film = kind === "vitrea" ? TRAILERS.find((t) => t.version === v.title && t.file) : v.trailer && { ...v.trailer, page: "vaultify.html#trailer" }, image = film ? film.image : v.image;
   if (image) {
     li.className = "withimage"; const a = make("a", "preview"), i = make("img");
-    a.href = film ? "vitrea.html#" + film.id : v.url; a.setAttribute("aria-label", film ? `Watch the trailer for ${v.title}` : v.status ? v.title : `Watch “${v.title}” on YouTube`);
+    a.href = film ? film.page || "vitrea.html#" + film.id : v.url; a.setAttribute("aria-label", film ? `Watch the trailer for ${v.title}` : v.status ? v.title : `Watch “${v.title}” on YouTube`);
     i.src = image; i.alt = ""; i.loading = "lazy"; a.append(i); if (film) a.append(make("span", "", "Trailer · " + film.length)); li.append(a);
   }
   li.append(h, rest); return li;
@@ -31,12 +31,3 @@ const channel = LINKS.find((l) => l.name === "YouTube");
 if (channel && channel.url) { const a = make("a", "textlink", "To the channel"); a.href = channel.url; $("channel").append(a); }
 
 Object.keys(REPO).forEach((kind) => addReleases(kind, draw));
-
-// Side bar: shows where you are
-const goals = [...document.querySelectorAll("#rail a")], parts = goals.map((a) => document.querySelector(a.getAttribute("href")));
-function mark() {
-  const m = innerHeight * .45; let n = -1; parts.forEach((t, i) => { if (t.getBoundingClientRect().top <= m) n = i; });
-  $("rail").classList.toggle("gone", $("end").getBoundingClientRect().top < innerHeight * .7);
-  goals.forEach((a, i) => i === n ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-}
-addEventListener("scroll", mark, { passive: true }); addEventListener("resize", mark); mark();
