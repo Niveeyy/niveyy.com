@@ -19,7 +19,7 @@ float F(float x,float y,int n){float s=0.,a=.5;for(int i=0;i<n;i++){s+=a*N(x,y);
 `;
   // Pass 1: sky, mountains and name
   const LAND = (k) => HEAD + `#define kind ${k}
-uniform vec2 G,M; uniform float x0,t,px,py,mf,ab,vee; uniform sampler2D disk,space,luna; uniform int logo; uniform sampler2D ridge,word,atlas; uniform vec2 gr,W; uniform float lod; uniform int parts; uniform vec4 box[8],move[8],shape[8],comet;
+uniform vec2 G,M; uniform float x0,t,px,py,mf,ab,vee; uniform sampler2D space,luna; uniform int logo; uniform sampler2D ridge,word,atlas; uniform vec2 gr,W; uniform float lod; uniform int parts; uniform vec4 box[8],move[8],shape[8],comet;
 #define C(h) vec3(float((h>>16)&255),float((h>>8)&255),float(h&255))/255.
 #define R(t,a,ca,b,cb) mix(ca,cb,S(((t)-(a))/((b)-(a))))
 float stars(float x,float y,float d){float s=0.;for(int l=0;l<2;l++){float g=l==0?90.:170.,u=x*g,v=y*g;int i=int(floor(u)),j=int(floor(v));if(H(i+99*l,j)>d){float a=fract(u)-.2-.6*H(i,j+7),b=fract(v)-.2-.6*H(i+5,j);s+=exp(-(a*a+b*b)*(l==0?700.:260.))*(.4+H(i+3,j+3))*(.82+.18*sin(t*(1.+2.*H(i,j))+40.*H(j,i)));}}
@@ -29,7 +29,7 @@ float top(int k,float x){float u=(x-gr.x)*gr.y*4096.-.5;int i=int(floor(u));retu
 vec3 falling(float x,float y,float every,float seed){float ta=floor(t/every+seed),tb=fract(t/every+seed)*every;if(tb>.9)return vec3(0.);
   float h=H(int(ta),3+int(seed*97.));vec2 s0=vec2(x0+G.x/G.y*(.12+.66*h),.05+.16*H(int(ta),5)),ri=vec2(.93,.36),q=vec2(x,y)-s0-ri*tb*.62;float u=dot(q,-ri),w=dot(q,vec2(-ri.y,ri.x));
   return u>0.&&u<.17?vec3(1.,.95,1.)*(exp(-w*w*900000.)*(1.-u/.17)*S(tb*6.)*S((.9-tb)*4.)):vec3(0.);}
-// The left side of the sky: a companion for every landscape, so the sun and the galaxy on the right have a counterweight
+// The left side of the sky: a companion for every landscape, so the sun on the right has a counterweight
 vec3 moon(vec3 c,vec2 p,float R,vec3 L,vec3 lit,vec3 glow,float earth){
   float d=length(p),aa=1.3/(R*G.y);c+=glow*(.17*exp(-max(d-1.,0.)*3.)+.07*exp(-max(d-1.,0.)*.7))*S((d-1.)/aa+.5);
   if(d>1.+aa)return c;
@@ -48,54 +48,30 @@ vec3 birds(vec3 c,float x,float y,vec2 at){
     float line=q.y-s*(-.75*flap*u+.55*u*u*(.6+.4*flap));float a=(1.-smoothstep(.0007,.0019,abs(line)+.0006*u))*(1.-smoothstep(.85,1.15,u));
     c=mix(c,C(0x274A5C),a*.85);}
   return c;}
-vec3 planet(vec3 c,vec2 p,float R){
-  if(dot(p,p)>16.)return c;
-  vec3 L=normalize(vec3(.78,-.36,.5));vec2 q=vec2(p.x*.94-p.y*.34,p.x*.34+p.y*.94);
-  float rr=length(vec2(q.x,q.y/.27)),aa=1.2/(R*G.y);
-  float band=(.45+.8*F(rr*17.,3.,3))*S((rr-1.32)*14.)*S((2.25-rr)*8.)*(1.-.85*S((rr-1.79)*40.)*S((1.87-rr)*40.));
-  float shade=1.;vec2 sh=q-vec2(-.55,.2);if(q.y<0.)shade=1.-.72*(1.-S((length(sh)-.95)*2.2));
-  vec3 ring=mix(C(0xC98ACB),C(0xFFE3D0),F(rr*9.,7.,3))*shade*(.62+.38*S(q.x*.4+.5));
-  c+=C(0x9A6BFF)*.16*exp(-max(length(p)-1.,0.)*4.)*step(1.,length(p));
-  if(q.y<0.)c=mix(c,ring,clamp(band*.62,0.,1.));
-  float d=length(p);if(d<1.+aa){vec3 n=vec3(p,sqrt(max(0.,1.-d*d)));
-    vec3 nq=vec3(q,n.z);float lat=nq.y*.96+nq.z*.26,lon=atan(nq.x,nq.z)+t*.02;
-    float swirl=F(lon*2.6,lat*5.,5),b=F(lat*7.5+swirl*1.7,2.+swirl*.6,5),storm=exp(-dot(vec2((mod(lon,6.283)-3.)*1.6,(lat-.34)*7.),vec2((mod(lon,6.283)-3.)*1.6,(lat-.34)*7.))*2.);
-    vec3 v=mix(C(0x3B1E66),C(0xB4569E),S((b-.3)*2.6));v=mix(v,C(0xF2B9A8),S((b-.55)*3.2));v=mix(v,C(0xFFE6CF),storm*.8);v*=.86+.28*F(lon*9.,lat*26.,3);
-    float day=S((dot(n,L)+.22)/1.12);v=v*(.06+1.12*day)+C(0x1B0F45)*.5*(1.-day);
-    v*=1.-.45*S((q.y+.02)*9.)*S((.2-q.y)*9.)*S((dot(n,L))*3.);
-    v+=mix(C(0x7D6BFF),C(0xFF9AD6),day)*pow(1.-n.z,2.6)*(.35+.75*day);
-    c=mix(v,c,S((d-1.)/aa*.5+.5));}
-  if(q.y>=0.)c=mix(c,ring,clamp(band*.78,0.,1.));
-  return c;}
 vec3 companion(vec3 c,float x,float y){
-  if(kind>3)return c; // Vaultify and Vitrea already fill both sides
+  if(kind>3||kind==2)return c; // Vaultify and Vitrea already fill both sides, the Milky Way needs a dark sky
   float asp=G.x/G.y;bool tall=asp<1.;
   vec2 at=vec2(x0+asp*(tall?.19:.122)+px*.45,(tall?.2:.215)+py*.45+.004*sin(t*.23));
   if(kind==3){c=mix(c,moon(c,(vec2(x,y)-at-vec2(.05,-.075))/(tall?.022:.034),tall?.022:.034,normalize(vec3(-.8,-.2,.35)),C(0xFFFFFF)*1.12,vec3(0.),0.),.6);
     return birds(c,x,y,at+vec2(.07+.05*sin(t*.06),.035+.012*sin(t*.11)));}
-  if(kind==2){float R=tall?.036:.062;c=planet(c,(vec2(x,y)-at)/R,R);
-    float an=t*.045+2.4,mr=R*.2;vec2 mp=at+vec2(cos(an)*R*2.9,sin(an)*R*.9);
-    return moon(c,(vec2(x,y)-mp)/mr,mr,normalize(vec3(.78,-.36,.45)),C(0xD9CDEB),vec3(0.),.04);}
   float R=tall?.034:.054;
   if(kind==0)return moon(c,(vec2(x,y)-at)/R,R,normalize(vec3(.82,.55,-.14)),C(0xFFF1DA)*1.22,C(0xFFC9A6)*.55,.13);
   return moon(c,(vec2(x,y)-at)/R,R,normalize(vec3(-.6,-.3,.42)),C(0xE4F4EF),C(0x9FFFE0)*.7,.1);}
-// Single stars in three depths, sharp on every screen. col follows their temperature
+// The few bright stars that twinkle. All others are painted once, see BAKE
 vec3 sparks(float x,float y){vec3 s=vec3(0.);
-  for(int l=0;l<3;l++){float g=l==0?11.:l==1?27.:61.,depth=l==0?.3:l==1?.18:.1,u=(x-px*depth+t*.0006*(3.-float(l)))*g,v=(y-py*depth)*g;int i=int(floor(u))+l*131,j=int(floor(v));
-    float h=H(i,j+11);if(h<(l==0?.62:l==1?.55:.5))continue;
-    vec2 o=vec2(fract(u),fract(v))-.25-.5*vec2(H(i+3,j),H(i,j+5));float d=length(o)/g*G.y,size=(l==0?1.5:l==1?1.05:.75)*(.6+.8*H(i+9,j+2));
-    vec3 col=mix(vec3(.66,.8,1.),vec3(1.,.82,.62),H(i+1,j+4));col=mix(col,vec3(1.),.45);
-    float tw=.72+.28*sin(t*(.7+2.3*H(i+2,j))+40.*H(j,i+6));tw*=1.+1.4*mf*exp(-dot(vec2(x,y)-M,vec2(x,y)-M)*40.);
-    float v2=exp(-d*d/(size*size))+.16*exp(-d/(size*2.6));
-    if(l==0&&h>.9){vec2 a=abs(o)/g*G.y;v2+=.5*(exp(-a.x*a.x*1.4-a.y*.11)+exp(-a.y*a.y*1.4-a.x*.11));}
-    s+=col*v2*tw*(l==0?1.:l==1?.8:.6);}
+  for(int l=0;l<2;l++){float g=l==0?7.:19.,u=(x-px*.12)*g,v=(y-py*.12)*g;int i=int(floor(u))+l*131,j=int(floor(v));
+    float h=H(i,j+11);if(h<(l==0?.7:.62))continue;
+    vec2 o=vec2(fract(u),fract(v))-.2-.6*vec2(H(i+3,j),H(i,j+5));float m=H(i+9,j+2),d=length(o)/g*G.y,size=(l==0?1.:.75)*(.75+.45*m)*max(1.,G.y/1100.);
+    vec3 col=mix(vec3(.74,.84,1.),vec3(1.,.86,.7),S(H(i+1,j+4)));
+    float tw=.8+.2*sin(t*(.7+1.9*H(i+2,j))+40.*H(j,i+6));tw*=1.+.8*mf*exp(-dot(vec2(x,y)-M,vec2(x,y)-M)*40.);
+    s+=col*(exp(-d*d/(size*size))+.05*exp(-d/(size*2.2)))*tw*(l==0?.45+.55*m:.2+.45*m);}
   return s;}
 vec3 side(float s,vec3 l,vec3 m,vec3 r){return s<.5?mix(l,m,S(s*2.)):mix(m,r,S(s*2.-1.));}
-// The name lives with its landscape: sunlight sweeps over it, the aurora flows through it, stars glitter in it, mist drifts past
+// The name lives with its landscape: sunlight sweeps over it, the aurora flows through it, starlight passes over it, mist drifts past
 vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
   if(parts==0&&uv.y<ab)return c;
   float x=uv.x*G.x/G.y+x0,halo=0.,lit=0.;vec2 p=vec2(uv.x,(uv.y-ab)/.75);vec4 w=vec4(0.);
-  vec3 th=kind==0?vec3(1.,.7,.4):kind==1?vec3(.35,1.,.78):kind==2?vec3(.85,.55,1.):kind==3?vec3(1.,.9,.72):kind==6?vec3(.68,.56,1.):vec3(1.,.42,.76);
+  vec3 th=kind==0?vec3(1.,.7,.4):kind==1?vec3(.35,1.,.78):kind==2?vec3(.72,.7,.95):kind==3?vec3(1.,.9,.72):kind==6?vec3(.68,.56,1.):vec3(1.,.42,.76);
   if(parts>0){ // the letters are moving: every one has its own position, angle, size and light
     vec2 q=p*W,size=vec2(textureSize(atlas,0));float glow=0.;
     for(int i=0;i<parts;i++){float cs=cos(move[i].z),sn=sin(move[i].z);vec2 v=q-shape[i].xy-move[i].xy;v=vec2(cs*v.x+sn*v.y,cs*v.y-sn*v.x)/shape[i].zw;if(abs(v.x)>box[i].z||abs(v.y)>box[i].w)continue;
@@ -115,12 +91,8 @@ vec3 name(vec3 c,vec2 uv,float y,vec3 upper,vec3 lower){
     vec3 a=mix(C(0x2BFFB4),mix(C(0x35C8FF),C(0x8E6BFF),h),S((.5-y)*3.5+h*.4));
     n=mix(n,a*1.12,g*.8*amt);c+=a*(halo*(.16+.4*g)*amt);
   }else if(kind==2){
-    float f=F(x*3.+t*.05,y*4.-t*.035,4),h=F(x*2.2-t*.04+9.,y*3.+4.,3);
-    vec3 a=mix(C(0xFF7AD0),C(0x7D7CFF),S((h-.32)*3.6));n=mix(n,a*1.08,S((f-.34)*4.5)*.85*amt);
-    vec2 u=vec2(x,y)*46.;int i=int(floor(u.x)),j=int(floor(u.y));vec2 o2=fract(u)-.25-.5*vec2(H(i,j+3),H(i+7,j));
-    float tw=pow(.5+.5*sin(t*(1.2+2.*H(i,j))+40.*H(j,i)),7.)*step(.52,H(i+2,j+9)),d2=dot(o2,o2);
-    n+=vec3(1.,.96,1.)*(tw*(exp(-d2*190.)+.55*exp(-abs(o2.x)*30.-abs(o2.y)*5.)+.55*exp(-abs(o2.y)*30.-abs(o2.x)*5.))*2.2);
-    c+=a*(halo*.24*amt);
+    float f=F(x*2.2+t*.04,y*3.-t*.03,4);
+    n=mix(n,mix(C(0xF3DCC8),C(0xB9BEE6),S((y-.27)/.26)),S((f-.32)*3.4)*.6*amt);c+=th*(halo*.09*amt);
   }else if(kind==3){
     float f=F(x*1.9+t*.055,y*6.+t*.012,4),m=S((f-.34)*4.2)*S((y-.2)/.27);
     n=mix(n,C(0xF4DDD0),m*.8*amt);c+=vec3(1.,.93,.85)*(halo*.07);
@@ -157,23 +129,11 @@ vec3 aurora(float x,float y,vec2 uv){
   return c;}
 vec3 galaxy(float x,float y,vec2 uv){
   float asp=G.x/G.y;
-  // nebulae and faint stars are painted once at full resolution, see BAKE
+  // the Milky Way is painted once at full resolution, see BAKE
   vec3 c=texture(space,vec2((uv.x+.03-px*.12/asp)/1.06,(y-py*.12)/.68)).rgb;
-  float size=min(.93,.36+asp*.55);
-  vec2 d0=vec2(x-x0-asp*.73-px*.26,y-.215-py*.26)/size,p=vec2(d0.x*.9-d0.y*.436,(d0.x*.436+d0.y*.9)/.4);
-  float an=t*.011,ca=cos(an),sa=sin(an),r=length(p);
-  if(r<.75){vec4 k=texture(disk,vec2(p.x*ca-p.y*sa,p.x*sa+p.y*ca)/1.5+.5);
-    // a second, flat layer just above gives the disk some thickness
-    vec4 h=texture(disk,vec2(p.x*ca-(p.y+.035)*sa,p.x*sa+(p.y+.035)*ca)/1.5+.5,3.);
-    c=c*(1.-.7*k.a)+k.rgb*1.12+h.rgb*.22;}
-  float br=dot(d0,d0);c+=C(0xFFE9CC)*(.4*exp(-br*1800.)+.13*exp(-sqrt(br)*18.))+C(0xB98CFF)*.07*exp(-br*9.);
-  // a small neighbour far away
-  vec2 n0=vec2(x-x0-asp*.36-px*.2,y-.085-py*.2);vec2 n1=vec2(n0.x*.8+n0.y*.6,(n0.y*.8-n0.x*.6)*2.6);
-  c+=C(0xC9B8FF)*(.35*exp(-dot(n1,n1)*5200.)*(.7+.6*F(n1.x*90.,n1.y*90.,3))+.4*exp(-dot(n0,n0)*90000.));
-  c+=sparks(x,y)*(1.-S((y-.46)*7.))+falling(x,y,7.,0.)+falling(x,y,13.,.43);
-  c=companion(c,x,y);
-  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xFFF7FF)*1.35,C(0xF6D3F2)*1.2);
-    float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x7D3D8C),.35,C(0x4E2A76)):q<.7?R(q,.35,C(0x4E2A76),.7,C(0x271A52)):R(q,.7,C(0x271A52),1.,C(0x0A0720));c=mix(m,C(0xF07FB8),S((y-o)/.14)*(1.-q)*.5*exp(-abs(x-1.02)*.7));c=mix(before,c,edge);}}
+  c+=sparks(x,y)*(1.-S((y-.3)*4.5))+falling(x,y,19.,.43)*.7;
+  for(int k=0;k<5;k++){float q=float(k)/4.;if(k==3)c=name(c,uv,y,C(0xFBF7F2)*1.25,C(0xD9D6EA)*1.15);
+    float o=top(k,x+px*q),edge=clamp((y-o)*G.y+.5,0.,1.);if(edge>0.){vec3 before=c;vec3 m=q<.35?R(q,0.,C(0x47456B),.35,C(0x2F3054)):q<.7?R(q,.35,C(0x2F3054),.7,C(0x191B36)):R(q,.7,C(0x191B36),1.,C(0x080A16));c=mix(m,C(0x8A7484),S((y-o)/.15)*(1.-q)*.55*(.45+.55*exp(-abs(x-x0-asp*.8)*1.5)));c=mix(before,c,edge);}}
   return c;}
 vec3 morning(float x,float y,vec2 uv){
   float d=length(vec2(x-1.04,y-.4));
@@ -311,14 +271,14 @@ vec3 frame(sampler2D s,int k){float y=1.-gl_FragCoord.y/G.y,X=gl_FragCoord.x/G.x
   // the water answers to the pointer
   if(M.y>sh&&mf>.01){vec2 e=vec2(x-M.x,(y-M.y)*(2.6-1.2*z));float d=length(e);w+=sin(d*130.-t*7.)*exp(-d*17.)*.009*mf;}
   vec3 c=texture(s,vec2(X+w*.35*G.y/G.x,1.-clamp(sh-(y-sh)*1.55+w,0.,.664))).rgb;
-  c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.05,.03,.15):k==3?vec3(.42,.56,.63):k==4?vec3(.085,.02,.13):k==5?vec3(.035,.035,.14):vec3(.05,.03,.16),.18+.42*z);// glitter below the light
-  float lx=k==0?1.06:k==3?1.04:k==2?x0+G.x/G.y*.73:x0+G.x/G.y*.5;
+  c=mix(c,k==0?vec3(.102,.071,.22):k==1?vec3(.016,.063,.122):k==2?vec3(.035,.04,.095):k==3?vec3(.42,.56,.63):k==4?vec3(.085,.02,.13):k==5?vec3(.035,.035,.14):vec3(.05,.03,.16),.18+.42*z);// glitter below the light
+  float lx=k==0?1.06:k==3?1.04:k==2?x0+G.x/G.y*.76:x0+G.x/G.y*.5;
   if(abs(x-lx)<.45){float gn=N(x*170.+sin(p*3.+t)*.6,p*46.+t*1.1),tw=gn>.77?S((gn-.77)*7.)*S((N(x*37.-t*.7,p*11.+t*.4)-.45)*4.):0.;
-    c+=(k==0?vec3(1,.82,.6):k==1?vec3(.65,1,.88):k==3?vec3(1,.96,.9):vec3(1,.8,1))*tw*max(0.,exp(-abs(x-lx)*5.5)-.084)*S(z*7.)*.46;}
-  return c+(k==0?vec3(1,.784,.565):k==1?vec3(.612,1,.878):k==2?vec3(.95,.65,1):k==3?vec3(1,.93,.86):k==4?vec3(1,.6,.84):k==5?vec3(.82,.8,1):vec3(.72,.66,1))*(.1*S((w/am-.12)*5.)*(1.-z));}
+    c+=(k==0?vec3(1,.82,.6):k==1?vec3(.65,1,.88):k==3?vec3(1,.96,.9):k==2?vec3(.5,.45,.42):vec3(1,.8,1))*tw*max(0.,exp(-abs(x-lx)*5.5)-.084)*S(z*7.)*.46;}
+  return c+(k==0?vec3(1,.784,.565):k==1?vec3(.612,1,.878):k==2?vec3(.6,.6,.8):k==3?vec3(1,.93,.86):k==4?vec3(1,.6,.84):k==5?vec3(.82,.8,1):vec3(.72,.66,1))*(.1*S((w/am-.12)*5.)*(1.-z));}
 // Particles in front of everything, in three depths: fireflies, ice, stardust, pollen. They give way to the pointer
 vec3 motes(float x,float y){vec3 s=vec3(0.);
-  vec3 col=kind==0?vec3(1.,.8,.45):kind==1?vec3(.7,1.,.92):kind==2?vec3(.82,.72,1.):kind==3?vec3(1.,.97,.86):kind==4?vec3(1.,.55,.82):kind==5?vec3(.66,.86,1.):vec3(.78,.7,1.);
+  vec3 col=kind==0?vec3(1.,.8,.45):kind==1?vec3(.7,1.,.92):kind==2?vec3(.3,.3,.36):kind==3?vec3(1.,.97,.86):kind==4?vec3(1.,.55,.82):kind==5?vec3(.66,.86,1.):vec3(.78,.7,1.);
   vec2 vel=kind==0?vec2(.006,-.008):kind==1?vec2(.006,.022):kind==2?vec2(.008,-.004):kind==3?vec2(.018,-.004):vec2(.003,-.018);
   vec2 away=vec2(x,y)-M;away=mf>.01?away*(.05*mf*exp(-dot(away,away)*55.)/(length(away)+.02)):vec2(0.);
   for(int l=0;l<3;l++){float f=float(l),g=l==0?5.:l==1?9.:16.,near=1.-f*.33;
@@ -332,49 +292,51 @@ vec3 motes(float x,float y){vec3 s=vec3(0.);
   // fireflies stay near the shore, the rest keeps clear of the lower menu
   return s*(kind==0?S((y-.45)*5.)*S((.99-y)*9.):.75)*(kind==3?.55:.8);}
 void main(){vec3 c=frame(a,kind);if(blend<1.)c=mix(frame(b,prev),c,S(blend));float y=1.-gl_FragCoord.y/G.y,x=gl_FragCoord.x/G.y+x0;
-  vec2 m=vec2(x,y)-M;c+=(kind==0?vec3(1.,.75,.55):kind==1?vec3(.5,1.,.85):kind==3?vec3(1.,.95,.85):vec3(.75,.6,1.))*(.075*mf*exp(-dot(m,m)*28.));
+  vec2 m=vec2(x,y)-M;c+=(kind==0?vec3(1.,.75,.55):kind==1?vec3(.5,1.,.85):kind==3?vec3(1.,.95,.85):kind==2?vec3(.45,.45,.65):vec3(.75,.6,1.))*(.075*mf*exp(-dot(m,m)*28.));
   c+=motes(x,y);float v=abs(2.*gl_FragCoord.x/G.x-1.);o=vec4(c*(1.-.16*v*v*v),1);}`;
-  // Galaxy: the spiral (seen from above) and the nebulae are painted once, with far more detail than could be drawn every frame
+  // Galaxy: the Milky Way as a camera sees it on a clear night. Painted once, with far more detail than could be drawn every frame
   const BAKE = HEAD + `
-uniform vec2 S2; uniform float x0,asp; uniform int what;
-float ridged(float x,float y,int n){return 1.-abs(2.*F(x,y,n)-1.);}
+uniform vec2 S2; uniform float x0,asp;
+// Gradient noise, turned a little with every octave, so no grid shows
+float D(vec2 p){vec2 i=floor(p),f=p-i,u=f*f*f*(f*(f*6.-15.)+10.);ivec2 k=ivec2(i);float v[4];
+  for(int n=0;n<4;n++){ivec2 e=ivec2(n&1,n>>1);float a=6.2832*H(k.x+e.x,k.y+e.y);v[n]=dot(vec2(cos(a),sin(a)),f-vec2(e));}
+  return mix(mix(v[0],v[1],u.x),mix(v[2],v[3],u.x),u.y);}
+const mat2 T=mat2(1.616,1.212,-1.212,1.616);
+float fbm(vec2 p,int n,float gain){float s=0.,a=1.;for(int i=0;i<n;i++){s+=a*D(p);p=T*p+7.3;a*=gain;}return s;}
+float veins(vec2 p,int n){float s=0.,a=.55,w=1.;for(int i=0;i<n;i++){float r=1.-abs(D(p)*1.9);r*=r;s+=a*r*w;w=clamp(r*1.5,0.,1.);p=T*p+3.1;a*=.55;}return s;}
 void main(){
-  if(what==0){ // the spiral
-    vec2 p=(gl_FragCoord.xy/S2-.5)*1.5;float r=length(p),l=log(r+.04),tw=-2.3*l,a=atan(p.y,p.x);
-    vec2 q=mat2(cos(tw),sin(tw),-sin(tw),cos(tw))*p; // twisted, so that all detail runs along the arms
-    float w=F(q.x*5.+3.,q.y*5.+8.,6)-.5,w2=F(q.x*11.+17.,q.y*11.+2.,5)-.5,ph=2.*a-l*4.6+w*2.8+w2;
-    float arm=pow(.5+.5*cos(ph),2.3),spur=pow(.5+.5*cos(3.*a-l*9.+w*7.),3.),mid=F(q.x*13.+40.,q.y*13.+7.,6),fine=F(q.x*44.,q.y*44.,4);
-    float fall=exp(-r*3.1)*S((.72-r)*4.5),dens=(.1+1.3*arm+.3*spur*(1.-arm))*fall*(.15+1.75*mid*mid*1.6)*(.65+.7*fine);
-    float lane=pow(.5+.5*cos(ph+1.25+w2*3.),4.),fil=S((ridged(q.x*19.+9.,q.y*19.+31.,6)-.7)*4.),dust=clamp(lane*(.25+1.1*fil)*(.4+mid)+fil*arm*.55,0.,1.)*S(r*9.-.15)*S((.62-r)*4.);
-    vec3 col=mix(vec3(1.,.87,.68),mix(vec3(.93,.45,.8),vec3(.36,.48,1.),S((r-.17)*4.5+w*1.5)),S((r-.025)*9.));
-    vec3 c=col*dens*1.55*(1.-.82*dust)+vec3(.32,.09,.12)*dust*fall*.55;
-    float knot=S((F(q.x*36.+5.,q.y*36.+77.,4)-.63)*8.)*arm*fall*S((r-.07)*9.),young=S((F(q.x*52.+61.,q.y*52.+13.,3)-.66)*9.)*(arm*.8+.2)*fall*S((r-.1)*8.);
-    c+=vec3(1.,.38,.66)*knot*2.1*(1.-.5*dust)+vec3(.6,.8,1.)*young*1.9;
-    for(int k=0;k<2;k++){float g=k==0?150.:330.;vec2 u=p*g;ivec2 i=ivec2(floor(u))+k*517;float h=H(i.x,i.y);
-      if(h<(k==0?.86:.72))continue;vec2 o=fract(u)-.25-.5*vec2(H(i.x+1,i.y),H(i.x,i.y+1));
-      c+=mix(col,vec3(1.),.7)*exp(-dot(o,o)*22.)*(dens*2.4+fall*.35)*(k==0?1.:.6)*(1.-.6*dust)*H(i.x+3,i.y+8)*1.5;}
-    c+=vec3(1.,.9,.74)*(.75*exp(-r*r*190.)*(.85+.3*fine)+.22*exp(-r*13.));
-    o=vec4(c,clamp(dust*fall*2.6,0.,1.));return;}
-  // the sky behind: x, y in the coordinates of the landscape
+  // x, y in the coordinates of the landscape
   float y=gl_FragCoord.y/S2.y*.68,x=x0+(gl_FragCoord.x/S2.x*1.06-.03)*asp;
-  vec3 c=y<.34?mix(vec3(.012,.008,.055),vec3(.075,.04,.21),S(y/.34)):y<.52?mix(vec3(.075,.04,.21),vec3(.32,.12,.43),S((y-.34)/.18)):mix(vec3(.32,.12,.43),vec3(.72,.3,.55),S((y-.52)/.12));
-  float wx=F(x*1.7+1.,y*1.7+4.,6)-.5,wy=F(x*1.7+5.2,y*1.7+1.3,6)-.5;
-  // the band of the galaxy runs from the lower left up to the spiral
-  vec2 A=vec2(x0-.1,.56),B=vec2(x0+asp*.73,.215),e=normalize(B-A),rel=vec2(x,y)-A;
-  float across=dot(rel,vec2(-e.y,e.x))+wx*.13+wy*.05,along=dot(rel,e),band=exp(-across*across*55.)+.6*exp(-across*across*420.);
-  float n1=F(x*2.3+3.4*wx,y*2.7+3.4*wy,7),n2=F(x*3.4+9.+4.*wy,y*3.8+4.+4.*wx,7),n3=F(x*7.+2.+6.*wx,y*8.+6.*wy,7);
-  c+=vec3(.2,.1,.56)*S((n1-.43)*3.6)*.75*(1.-y*.6);
-  c+=vec3(.56,.12,.52)*S((n2-.52)*4.2)*.5*(.35+band);
-  c+=vec3(.06,.3,.52)*S((F(x*1.9+31.+3.*wx,y*2.3+8.,6)-.54)*4.5)*.55*S((.5-y)*4.);
-  c+=mix(vec3(.3,.22,.62),vec3(.78,.55,.82),S((n3-.45)*3.))*band*(.12+.55*S((n3-.38)*2.6));
-  float rid=ridged(x*5.5+5.*wx,y*8.+5.*wy+9.,7),dark=S((rid-.72)*4.5)*S((n2-.36)*4.)*exp(-across*across*90.);
-  c*=1.-.62*dark;c+=vec3(.9,.45,.7)*S((rid-.66)*6.)*S((.74-rid)*10.)*exp(-across*across*90.)*.09;
-  // thousands of faint stars, one to two pixels, thickest along the band
-  for(int k=0;k<3;k++){float cell=k==0?3.:k==1?7.:17.;vec2 u=gl_FragCoord.xy/cell;ivec2 i=ivec2(floor(u))+k*733;float h=H(i.x,i.y);
-    float need=(k==0?.985:k==1?.95:.9)-band*(k==0?.07:.1);if(h<need)continue;
-    vec2 q=(fract(u)-.25-.5*vec2(H(i.x+1,i.y),H(i.x,i.y+1)))*cell;float r=k==0?.55:k==1?.75:1.05,m=H(i.x+4,i.y+6);
-    c+=mix(vec3(.7,.8,1.),vec3(1.,.85,.7),H(i.x+9,i.y))*exp(-dot(q,q)/(r*r))*(.18+.82*m*m*m)*(1.-.7*dark)*(1.-S((y-.46)*7.));}
-  o=vec4(c+(H(int(gl_FragCoord.x),int(gl_FragCoord.y))-.5)/220.,1);}`;
+  vec3 c=y<.3?mix(vec3(.016,.021,.05),vec3(.052,.052,.128),S(y/.3)):mix(vec3(.052,.052,.128),vec3(.215,.17,.3),S((y-.3)/.26));
+  c+=vec3(.2,.115,.075)*exp(-pow((x-x0-asp*.86)*1.5,2.))*S((y-.24)/.3)*.8; // last light of a far town behind the ridge
+  // the band rises from the horizon on the right to the upper left: u along it, v across
+  vec2 A=vec2(x0+asp*.9,.5),B=vec2(x0+asp*.36,-.06),e=normalize(B-A),rel=vec2(x,y)-A;
+  float wide=mix(.62,1.,S(asp-.3)),u=dot(rel,e)/wide,v=dot(rel,vec2(-e.y,e.x))/wide;vec2 p=vec2(u,v);
+  vec2 warp=vec2(fbm(p*3.1+4.,5,.5),fbm(p*3.1+19.,5,.5));
+  float vv=v+warp.x*.045+.018*sin(u*5.),core=exp(-pow((u-.3)*3.1,2.));
+  float band=exp(-vv*vv/(.011+.012*core)),inner=exp(-vv*vv/(.0022+.0042*core)),haze=exp(-abs(vv)*6.5);
+  float cloud=1.+.75*fbm(p*vec2(5.,7.)+warp*1.3+31.,7,.55),grain=1.+.5*fbm(p*34.+warp*4.,4,.6);
+  float light=(band*(.2+.36*core)+inner*(.12+.62*core))*max(cloud,.15)*grain+haze*.07;
+  // dust: one long rift with branches that leave it at an angle. It swallows blue light first
+  float rift=exp(-pow((vv-.012-.03*fbm(vec2(u*4.+2.,3.),4,.5))/(.03+.016*core),2.));
+  float net=veins(p*vec2(5.2,8.)+warp*.7+vec2(0.,u*2.),8),fine=veins(p*vec2(15.,21.)+warp*1.4+50.,6);
+  float patchy=S(fbm(p*vec2(3.4,6.)+warp+77.,6,.55)*1.5+.5);
+  float tau=(rift*(.5+2.3*S((net-.3)*1.7))+band*2.1*S((net-.5)*2.1)*patchy+band*.75*S((fine-.52)*2.2)*patchy)*(.55+.6*core);
+  vec3 tint=mix(vec3(.6,.68,.9),vec3(1.,.83,.64),clamp(core*1.15*S(1.15-abs(vv)*6.),0.,1.));
+  vec3 through=exp(-tau*vec3(.86,1.08,1.36));
+  float air=1.-.75*S((y-.3)/.24); // near the horizon the air swallows the stars
+  c+=tint*light*through*air*.92;
+  // a few faint red clouds of hydrogen, only along the band
+  float gas=S((fbm(p*9.+warp*2.+120.,6,.55)-.42)*3.)*inner;c+=vec3(.4,.13,.17)*gas*through*air*.5;
+  // stars: very many faint ones and very few bright ones, thickest where the band is not covered by dust
+  float dens=clamp(light*through.g*1.5,0.,1.),px=max(1.,S2.y/.68/1000.);
+  for(int k=0;k<4;k++){float cell=(k==0?2.6:k==1?5.:k==2?13.:38.)*px;vec2 g=gl_FragCoord.xy/cell;ivec2 i=ivec2(floor(g))+k*733;float h=H(i.x,i.y);
+    if(h>(k==0?.05+.5*dens:k==1?.1+.4*dens:k==2?.2+.25*dens:.3))continue;
+    vec2 q=(fract(g)-.22-.56*vec2(H(i.x+1,i.y),H(i.x,i.y+1)))*cell;float m=H(i.x+4,i.y+6),r=(k==0?.55:k==1?.62:k==2?.72:.8+.35*m)*px;
+    vec3 col=mix(vec3(.72,.82,1.),vec3(1.,.84,.68),S(H(i.x+9,i.y)*.9+core*band*.3));
+    c+=col*exp(-dot(q,q)/(r*r))*(k==0?.1+.16*m:k==1?.12+.4*m*m:k==2?.2+.6*m*m*m:.35+.6*m*m)*air*mix(1.,through.g,.6);}
+  c=mix(c,1.-exp(-c*1.25),.6);
+  o=vec4(c+(H(int(gl_FragCoord.x),int(gl_FragCoord.y))-.5)/90.,1);}`;
 
   // Every landscape is a program of its own. They compile in the background, meanwhile the still picture shows
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
@@ -407,18 +369,16 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
   const atlas = makeTexture(gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); // the letters one by one, for their animations
   const ridges = NAMES.map(() => makeTexture(gl.NEAREST));
   const surfaces = [0, 1].map(() => ({ tex: makeTexture(gl.LINEAR), fb: gl.createFramebuffer() }));
-  const disk = makeTexture(gl.LINEAR), space = makeTexture(gl.LINEAR), oven = gl.createFramebuffer(); let baked = "", round = false;
-  gl.bindTexture(gl.TEXTURE_2D, disk); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-  function paintOnce(tex, w, h, what) {
+  const space = makeTexture(gl.LINEAR), oven = gl.createFramebuffer(); let baked = "";
+  function paintOnce(tex, w, h) {
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
     gl.bindFramebuffer(gl.FRAMEBUFFER, oven); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
-    gl.viewport(0, 0, w, h); gl.useProgram(bake.p); gl.uniform2f(bake.u.S2, w, h); gl.uniform1f(bake.u.x0, x0); gl.uniform1f(bake.u.asp, aspect); gl.uniform1i(bake.u.what, what);
+    gl.viewport(0, 0, w, h); gl.useProgram(bake.p); gl.uniform2f(bake.u.S2, w, h); gl.uniform1f(bake.u.x0, x0); gl.uniform1f(bake.u.asp, aspect);
     gl.bindTexture(gl.TEXTURE_2D, null); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.viewport(0, 0, B, Hh);
   }
   function galaxyTextures() {
     gl.activeTexture(gl.TEXTURE0);
-    if (!round) { const n = coarse ? 768 : 1280; paintOnce(disk, n, n, 0); gl.bindTexture(gl.TEXTURE_2D, disk); gl.generateMipmap(gl.TEXTURE_2D); round = true; }
-    const size = `${B}x${Hh}`; if (baked !== size) { baked = size; paintOnce(space, B, Math.ceil(Hh * .68), 1); }
+    const size = `${B}x${Hh}`; if (baked !== size) { baked = size; paintOnce(space, B, Math.ceil(Hh * .68)); }
   }
 
   // Mountain ridges are computed up front, which saves the graphics card most of the work
@@ -514,7 +474,7 @@ void main(){gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0,1);}
     const u = lands[k].u; gl.uniform1i(u.ridge, 0); gl.uniform1i(u.word, 1); gl.uniform1i(u.logo, logo ? 1 : 0); gl.uniform2f(u.G, B, Hh); gl.uniform2f(u.gr, ...span);
     gl.uniform1f(u.x0, x0); gl.uniform1f(u.t, time); gl.uniform1f(u.px, px); gl.uniform1f(u.ab, ab); gl.uniform1f(u.vee, logo ? 0 : 1); gl.uniform1f(u.py, py); gl.uniform1f(u.mf, mf); gl.uniform2f(u.M, mw[0], mw[1]);
     gl.uniform1i(u.luna, 5); gl.activeTexture(gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, luna); gl.activeTexture(gl.TEXTURE0);
-    if (k === 2) { gl.uniform1i(u.disk, 3); gl.uniform1i(u.space, 4); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, disk); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, space); gl.activeTexture(gl.TEXTURE0); }
+    if (k === 2) { gl.uniform1i(u.space, 4); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, space); gl.activeTexture(gl.TEXTURE0); }
     const moving = !logo && letters.moving; gl.uniform1i(u.parts, moving ? letters.count : 0); gl.uniform1i(u.atlas, 2); if (moving) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, atlas); gl.activeTexture(gl.TEXTURE0); letters.send(u); }
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
