@@ -21,7 +21,7 @@ const ENTRIES = { changed: [{ key: 200, title: 150, date: DAY, note: 80, status:
 const SHAPES = {
   about: { line: 160 }, footer: { contact: LINK }, links: [{ name: 30, url: LINK, info: 60 }, 12],
   nextVideo: { off: YES, title: 150, text: 300, date: DAY, start: (t) => /^20[\d:.TZ-]{10,22}$/.test(t) && !isNaN(new Date(t)), url: WATCH },
-  nextVitrea: VERSION, nextVaultify: VERSION, trailer: { first: 40 },
+  moreVideos: { third: YES, fourth: YES }, nextVitrea: VERSION, nextVaultify: VERSION, trailer: { first: 40 },
   "vitrea.texts": { slogan: 160, home: 400, next: 160 }, "vaultify.texts": { slogan: 160, home: 400 }, "ipad.texts": { slogan: 160, home: 400, status: 60, detail: 120 },
   songs: { list: [{ title: 120, artist: 160, length: 10, spotify: TRACK }, 4], remix: { title: 120, artist: 160, link: LINK, cover: (t) => /^\/api\/picture\/[0-9a-f]{16}$/.test(t) } },
   "history.youtube": ENTRIES, "history.vitrea": ENTRIES, "history.vaultify": ENTRIES, "history.ipad": ENTRIES,
@@ -82,7 +82,7 @@ export default {
     if (path === "/api/state" && post) return typeof body.id === "string" && STATES.includes(body.state) && (await box.move(body.id, body.state)) ? reply(200) : fail(404, "unknown");
     if (path === "/api/delete" && post) return typeof body.id === "string" && (await box.remove(body.id)) ? reply(200) : fail(404, "unknown");
     if (path === "/api/video" && post) {
-      if (![0, 1].includes(body.slot) || typeof body.id !== "string" || (body.id && !VIDEO.test(body.id))) return fail(400, "invalid");
+      if (![0, 1, 2, 3].includes(body.slot) || typeof body.id !== "string" || (body.id && !VIDEO.test(body.id))) return fail(400, "invalid");
       const error = await box.pick(body.slot, body.id, typeof body.title === "string" ? body.title.trim().slice(0, 200) : "");
       return error ? fail(error === "no-video" ? 404 : 502, error) : reply(200);
     }
@@ -233,7 +233,7 @@ export class Reports extends DurableObject {
   }
 
   #feed() { const row = this.sql.exec("SELECT * FROM feed").toArray()[0]; return { at: row?.at ?? 0, videos: row ? JSON.parse(row.list) : [] }; }
-  #picks() { const rows = this.sql.exec("SELECT * FROM picks").toArray(); return [0, 1].map((n) => { const p = rows.find((r) => r.slot === n); return p ? { id: p.id, title: p.title } : null; }); }
+  #picks() { const rows = this.sql.exec("SELECT * FROM picks").toArray(); return [0, 1, 2, 3].map((n) => { const p = rows.find((r) => r.slot === n); return p ? { id: p.id, title: p.title } : null; }); }
   /** YouTube sometimes fails for a while. The last list then stays. */
   async #read() {
     this.tried = Date.now();
