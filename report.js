@@ -1,11 +1,17 @@
-// "Report a problem" on the Vitrea and Vaultify pages, feedback for the videos on the home page.
+// Issues and feature requests on the Vitrea and Vaultify pages, feedback for the videos on the home page.
 // A section asks for it with data-report="vitrea", "vaultify" or "youtube". The colours come from report.css.
-// An app can open the form filled in: vaultify.html?version=1.1&system=Windows#report
+// An app can open the form filled in: vaultify.html?version=1.1&system=Windows#report, or with ?type=feature for a feature request
 {
   const root = document.querySelector("[data-report]"), kind = root.dataset.report, video = kind === "youtube", asked = new URLSearchParams(location.search);
-  const words = video
+  const app = root.querySelector("h2 + p").textContent.match(/Vitrea|Vaultify/)?.[0];
+  const WORDS = {
+    issue: { title: "Something doesn’t work?", lead: `Tell me what went wrong in ${app}. It goes straight to me, you don’t need an account.`, text: "What happened?", hint: "What did you do, what did you expect, and what happened instead?", send: "Send report", thanks: "Thank you! Your report has arrived." },
+    feature: { title: "Something missing?", lead: `Tell me what you would like to have in ${app}. It goes straight to me, you don’t need an account.`, text: "What would you like to have?", hint: "What should it do, and what would you use it for?", send: "Send request", thanks: "Thank you! Your request has arrived." },
+  };
+  let type = video ? "" : asked.get("type") === "feature" ? "feature" : "issue";
+  let words = video
     ? { text: "What do you want to tell me?", hint: "What was good, what was not, what should I make a video about?", send: "Send feedback", thanks: "Thank you! I read everything." }
-    : { text: "What happened?", hint: "What did you do, what did you expect, and what happened instead?", send: "Send report", thanks: "Thank you! Your report has arrived." };
+    : WORDS[type];
 
   const field = (label, control, note) => { const l = make("label", "field"), s = make("span", "", label); if (note) s.append(make("small", "", note)); l.append(s, control); return l; };
   const select = (name, options) => { const s = make("select"); s.name = name; s.append(...options.map((o) => new Option(o, o))); return s; };
@@ -33,9 +39,24 @@
     row.append(field("Version", version), field("System", system)); form.append(row);
   }
   const send = make("button", "button", words.send), note = make("p", "note"), end = make("div", "actions");
+  const say = (t) => { note.textContent = t; };
   send.type = "submit"; note.setAttribute("role", "alert");
   end.append(send, make("small", "", "Only I can read this. Please leave out passwords and other private things."));
-  form.append(field(words.text, text), field("Your contact", contact, "Optional, if you want an answer: email or Discord"), note, end);
+  const main = field(words.text, text);
+  if (!video) {
+    // The switch at the top. What is already written stays. Version and system only matter for an issue
+    const kinds = make("fieldset", "kinds"), turn = (to) => {
+      type = to; words = WORDS[to]; row.hidden = to !== "issue"; say("");
+      root.querySelector("h2").textContent = words.title; root.querySelector("h2 + p").textContent = words.lead;
+      main.firstChild.textContent = words.text; text.placeholder = words.hint; send.textContent = words.send;
+    };
+    kinds.append(make("legend", "", "What is it?"), ...[["issue", "Issue"], ["feature", "Feature request"]].map(([value, name]) => {
+      const l = make("label"), i = make("input"); i.type = "radio"; i.name = "type"; i.value = value; i.checked = value === type;
+      i.addEventListener("change", () => turn(value)); l.append(i, make("span", "", name)); return l;
+    }));
+    form.prepend(kinds); turn(type);
+  }
+  form.append(main, field("Your contact", contact, "Optional, if you want an answer: email or Discord"), note, end);
   root.append(form);
 
   // Opened from an app: stay at the form while the page above it is still filling up, until somebody scrolls or types
@@ -48,19 +69,18 @@
   // The same number for every try, so that a report never arrives twice
   const fresh = () => [...crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, "0")).join("");
   let id = fresh();
-  const say = (t) => { note.textContent = t; };
   text.addEventListener("input", () => { say(""); text.removeAttribute("aria-invalid"); });
   form.addEventListener("submit", async (e) => {
     e.preventDefault(); if (send.disabled) return;
     if (text.value.trim().length < 10) { say("Please write at least one short sentence."); text.setAttribute("aria-invalid", "true"); text.focus(); return; }
-    send.disabled = true; send.textContent = "Sending…"; say("");
+    send.disabled = true; form.querySelectorAll("[name=type]").forEach((i) => { i.disabled = true; }); send.textContent = "Sending…"; say("");
     let error = "";
     try {
       const a = await fetch("/api/report", { method: "POST", headers: { "content-type": "application/json" }, signal: AbortSignal.timeout(15000),
-        body: JSON.stringify({ id, app: kind, text: text.value, contact: contact.value, about: about?.value, version: version?.value, system: system?.value, language: navigator.language.slice(0, 10) }) });
+        body: JSON.stringify({ id, app: kind, kind: type || undefined, text: text.value, contact: contact.value, about: about?.value, version: type === "issue" ? version.value : undefined, system: type === "issue" ? system.value : undefined, language: navigator.language.slice(0, 10) }) });
       if (!a.ok) error = a.status === 429 ? "That was a lot for one day. Please try again tomorrow." : "It could not be sent. Your text is still here, please try again in a moment.";
     } catch { error = "It could not be sent. Your text is still here, please check your connection and try again."; }
-    send.disabled = false; send.textContent = words.send;
+    send.disabled = false; form.querySelectorAll("[name=type]").forEach((i) => { i.disabled = false; }); send.textContent = words.send;
     if (error) return say(error);
     const done = make("div", "sent"), again = make("button", "textlink send", "Write another one"); again.type = "button"; done.tabIndex = -1; done.setAttribute("role", "status");
     done.append(make("p", "", words.thanks), again); form.hidden = true; root.append(done); done.focus({ preventScroll: true });

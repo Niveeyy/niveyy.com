@@ -23,6 +23,11 @@ body{min-height:100vh;background:#0b0b1f url(images/still/galaxy.webp) center/co
 .column ul{display:grid;gap:14px;margin-top:18px;list-style:none}
 .column li{padding:16px 18px;border-radius:12px;background:var(--sheet)}
 .meta{display:flex;justify-content:space-between;gap:12px;font-size:16px}
+.meta{flex-wrap:wrap;align-items:center}.meta time{margin-right:auto}
+.kind{padding:2px 9px;border:1.5px solid currentColor;border-radius:7px;font-size:15px;font-weight:500}.kind.feature{border-color:var(--strong);background:var(--strong);color:var(--on)}
+.narrow{display:flex;flex-wrap:wrap;gap:4px;margin:14px -6px 0}
+.narrow button{min-height:40px;padding:0 11px;border:0;border-radius:9px;background:none;color:inherit;font:inherit;font-size:16px;font-weight:500;cursor:pointer}
+.narrow [aria-pressed=true]{background:var(--sheet)}
 .words{margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.4}
 .facts{font-size:16px;overflow-wrap:anywhere}
 .empty{margin-top:16px}

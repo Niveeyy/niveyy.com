@@ -5,7 +5,8 @@ const $ = (id) => document.getElementById(id);
 const make = (tag, className, text) => { const e = document.createElement(tag); if (className) e.className = className; if (text) e.textContent = text; return e; };
 const COLUMNS = [["vitrea", "Vitrea", "images/vitrea-icon.webp"], ["vaultify", "Vaultify", "images/vaultify-icon.svg"], ["youtube", "YouTube", ""]];
 const NEXT = { new: ["doing", "In Arbeit nehmen"], doing: ["done", "Erledigt"], done: ["new", "Wieder öffnen"] };
-let reports = [], show = "open";
+const KINDS = [["", "Alle"], ["issue", "Issues"], ["feature", "Feature requests"]];
+let reports = [], show = "open", narrowed = {}; // narrowed: what a column is narrowed to
 
 async function ask(path, body) {
   const a = await fetch("/api/" + path, body && { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -75,13 +76,13 @@ async function change(run, after) { try { await run(); after(); draw(); } catch 
 
 function card(r) {
   const li = make("li", r.state), top = make("div", "meta"), end = make("div", "does");
-  top.append(make("time", "", when(r.at))); if (r.state === "doing") top.append(make("b", "", "In Arbeit"));
+  top.append(make("time", "", when(r.at))); if (r.kind) top.append(make("span", "kind " + r.kind, r.kind === "feature" ? "Feature request" : "Issue")); if (r.state === "doing") top.append(make("b", "", "In Arbeit"));
   li.append(top, make("p", "words", r.text)); // always as plain text, never as HTML
   if (facts(r).length) li.append(make("p", "facts", facts(r).join(" · ")));
   if (r.contact) li.append(make("p", "facts", "Kontakt: " + r.contact));
   const [state, label] = NEXT[r.state], next = make("button", "main", label), copy = make("button", "", "Kopieren"), away = make("button", "", "Löschen");
   next.addEventListener("click", () => change(() => ask("state", { id: r.id, state }), () => { r.state = state; }));
-  copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText([r.text, "", ...facts(r)].join("\n")); copy.textContent = "Kopiert"; } catch { copy.textContent = "Ging nicht"; } setTimeout(() => { copy.textContent = "Kopieren"; }, 1800); });
+  copy.addEventListener("click", async () => { try { await navigator.clipboard.writeText([...(r.kind ? [r.kind === "feature" ? "Feature request" : "Issue", ""] : []), r.text, "", ...facts(r)].join("\n")); copy.textContent = "Kopiert"; } catch { copy.textContent = "Ging nicht"; } setTimeout(() => { copy.textContent = "Kopieren"; }, 1800); });
   let sure = false;
   away.addEventListener("click", () => {
     if (!sure) { sure = true; away.textContent = "Wirklich löschen?"; setTimeout(() => { sure = false; away.textContent = "Löschen"; }, 4000); return; }
@@ -92,11 +93,20 @@ function card(r) {
 
 function draw() {
   $("columns").replaceChildren(...COLUMNS.map(([kind, name, icon]) => {
-    const mine = reports.filter((r) => r.app === kind), open = mine.filter((r) => r.state !== "done"), list = show === "open" ? open : mine.filter((r) => r.state === "done");
+    const mine = reports.filter((r) => r.app === kind), open = mine.filter((r) => r.state !== "done"), all = show === "open" ? open : mine.filter((r) => r.state === "done"), list = all.filter((r) => !narrowed[kind] || r.kind === narrowed[kind]);
     const s = make("section", "column to-" + kind), h = make("h2"), ul = make("ul");
     if (icon) { const i = make("img"); i.src = icon; i.alt = ""; h.append(i); }
     h.append(name, make("span", "count", String(list.length))); h.lastChild.setAttribute("aria-label", `${list.length} Meldungen`);
-    ul.append(...list.map(card)); s.append(h, list.length ? ul : make("p", "empty", show === "open" ? "Nichts offen." : "Noch nichts erledigt.")); return s;
+    s.append(h);
+    if (kind !== "youtube") {
+      const tabs = make("div", "narrow"); tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", name + ": Art der Meldung");
+      tabs.append(...KINDS.map(([k, label]) => {
+        const b = make("button", "", `${label} ${all.filter((r) => !k || r.kind === k).length}`); b.type = "button"; b.setAttribute("aria-pressed", String((narrowed[kind] || "") === k));
+        b.addEventListener("click", () => { narrowed[kind] = k; draw(); document.querySelector(`.to-${kind} .narrow [aria-pressed=true]`).focus(); }); return b;
+      }));
+      s.append(tabs);
+    }
+    ul.append(...list.map(card)); s.append(list.length ? ul : make("p", "empty", show === "open" ? "Nichts offen." : "Noch nichts erledigt.")); return s;
   }));
 }
 

@@ -90,6 +90,7 @@ Test: `npx wrangler dev`, then `node tools/test-edits.mjs` (what `.dev.vars` nee
 ## Reports and feedback
 
 - `report.js` and `report.css` draw the form into every section with `data-report="vitrea"`, `"vaultify"` or `"youtube"`.
+- For the apps there is a switch between issue and feature request. `?type=feature` opens the form as a feature request, for example `https://niveyy.com/feedback/vitrea?type=feature`. Without it, it is an issue.
 - `dev.html` (niveyy.com/dev) shows everything that came in, one column each. It is the only developer screen, the apps have none.
 - `server/worker.js` stores the reports in a Durable Object. No GitHub key, no other service.
 - The password is the secret `DEV_PASSWORD` (at least 12 characters): Cloudflare, Workers, niveyy-website, Settings, Variables and Secrets. A new one signs everybody out.

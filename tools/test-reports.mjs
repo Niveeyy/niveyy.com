@@ -13,7 +13,7 @@ for (const [p, s] of [["/index.html", 200], ["/dev.html", 200], ["/server/worker
 for (const [p, b] of [["/api/reports"], ["/api/state", { id: "x", state: "done" }], ["/api/delete", { id: "x" }]]) assert.equal((await call(p, b)).status, 401, p);
 jar = `__Host-dev=${Date.now() + 1e9}.${"0".repeat(64)}`; assert.equal((await call("/api/reports")).status, 401); jar = "";
 // What is refused
-for (const wrong of [{ app: "other" }, { text: "short" }, { text: "x".repeat(4001) }, { id: "1" }, { version: "1".repeat(31) }, { contact: 5 }]) assert.equal((await call("/api/report", good(wrong))).status, 400, JSON.stringify(wrong).slice(0, 60));
+for (const wrong of [{ app: "other" }, { text: "short" }, { text: "x".repeat(4001) }, { id: "1" }, { version: "1".repeat(31) }, { contact: 5 }, { kind: "other" }]) assert.equal((await call("/api/report", good(wrong))).status, 400, JSON.stringify(wrong).slice(0, 60));
 assert.equal((await call("/api/report", good({ text: "x".repeat(30000) }))).status, 413);
 assert.equal((await call("/api/report", good(), { origin: "https://example.com" })).status, 403);
 assert.equal((await fetch(base + "/api/report", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(good()) })).status, 403);
@@ -22,13 +22,14 @@ for (const [p, to] of [["vitrea?version=1.5&system=Windows", /^\/vitrea\.html\?v
   const a = await fetch(`${base}/feedback/${p}`, { redirect: "manual" }); assert.equal(a.status, 302, p); assert.match(a.headers.get("location"), to);
 }
 // Sending: the same number twice is one report
-const html = good({ text: "<img src=x onerror=alert(1)> does not open", contact: "someone" }), video = good({ app: "youtube", about: "The channel" }), app = good({ app: "vaultify", language: "de" });
+const html = good({ text: "<img src=x onerror=alert(1)> does not open", contact: "someone" }), video = good({ app: "youtube", about: "The channel" }), app = good({ app: "vaultify", language: "de", kind: "feature" });
 for (const r of [html, html, video, app]) assert.equal((await call("/api/report", r)).status, 200);
 // Signing in
 assert.equal((await call("/api/login", { password: "wrong" })).status, 401);
 const login = await call("/api/login", { password }); assert.equal(login.status, 200); assert.match(login.cookie, /HttpOnly; Secure; SameSite=Strict/); jar = login.cookie.split(";")[0];
 let list = (await call("/api/reports")).reports; const mine = (r) => list.filter((x) => x.id === r.id);
 assert.equal(mine(html).length, 1); assert.equal(mine(html)[0].text, html.text); assert.equal(mine(video)[0].app, "youtube"); assert.equal(mine(app)[0].language, "de");
+assert.equal(mine(html)[0].kind, "issue"); assert.equal(mine(app)[0].kind, "feature"); assert.equal(mine(video)[0].kind, "");
 assert.equal((await call("/api/state", { id: html.id, state: "done" })).status, 200); assert.equal((await call("/api/state", { id: html.id, state: "odd" })).status, 404);
 for (const r of [html, video, app]) assert.equal((await call("/api/delete", { id: r.id })).status, 200);
 list = (await call("/api/reports")).reports; assert.equal(mine(html).length, 0);
