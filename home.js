@@ -67,10 +67,10 @@ for (const f of document.querySelectorAll("#desk .window")) {
   f.addEventListener("pointermove", (e) => { if (!f.hasPointerCapture(e.pointerId)) return; x = e.clientX - sx; y = e.clientY - sy; f.style.transform = `translate(${x}px,${y}px)`; });
 }
 
-// Just released: the newest entry of each project
+// Just released: the newest entry of each project, the latest one first. What has no date yet comes last
 function news() {
   const video = visible("youtube")[0], rows = [["", "youtube", video?.url || "history.html#youtube", video?.image], ["Vitrea", "vitrea", "vitrea.html", "images/vitrea-icon.webp"], ["Vaultify", "vaultify", "vaultify.html", "images/vaultify-icon.svg"], ["Vaultify for iPad", "ipad", "vaultify-ipad.html", "images/vaultify-ipad-icon.svg"]];
-  $("news").replaceChildren(...rows.filter(([, kind]) => visible(kind).length).map(([name, kind, target, image]) => {
+  $("news").replaceChildren(...rows.filter(([, kind]) => visible(kind).length).sort((a, b) => (visible(b[1])[0].date || "").localeCompare(visible(a[1])[0].date || "")).map(([name, kind, target, image]) => {
     const v = visible(kind)[0], li = make("li"), a = make("a", "to-" + kind), t = make("span"); a.href = target;
     if (image) { const i = make("img"); i.src = image; i.alt = ""; a.append(i); } else a.append(make("span", "slot"));
     t.append(make("b", "", [name, (v.date || !name) && v.title].filter(Boolean).join(" ")), make("small", "", v.date ? formatDate(v.date) : v.status || "In progress")); a.append(t); li.append(a); return li;
