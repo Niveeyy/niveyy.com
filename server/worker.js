@@ -7,6 +7,7 @@ import { DurableObject } from "cloudflare:workers";
 
 export const COLUMNS = ["vitrea", "vaultify", "youtube"];
 export const STATES = ["new", "doing", "done"];
+export const KINDS = ["issue", "feature"]; // only for the apps, feedback on a video has none
 export const LIMITS = { bytes: 20000, textMin: 10, textMax: 4000, perPerson: 8, perColumn: 100, logins: 10, days: 30, edit: 100000, picture: 400000 };
 
 // The long videos of the channel: its number with UULF instead of UC in front. Shorts are not in that list
@@ -193,7 +194,8 @@ export function check(x) {
   if (text.length < LIMITS.textMin || text.length > LIMITS.textMax) return null;
   let good = true;
   const line = (v, max) => { if (v === undefined || v === null || v === "") return ""; if (typeof v !== "string" || v.length > max) { good = false; return ""; } return clean(v).replace(/\s+/g, " "); };
-  const report = { id: x.id, app: x.app, text, about: line(x.about, 150), version: line(x.version, 30), system: line(x.system, 60), language: line(x.language, 10), contact: line(x.contact, 120) };
+  const kind = x.app === "youtube" ? "" : x.kind ?? "issue"; if (kind && !KINDS.includes(kind)) return null;
+  const report = { id: x.id, app: x.app, kind, text, about: line(x.about, 150), version: line(x.version, 30), system: line(x.system, 60), language: line(x.language, 10), contact: line(x.contact, 120) };
   return good ? report : null;
 }
 
@@ -229,6 +231,8 @@ export class Reports extends DurableObject {
       CREATE TABLE IF NOT EXISTS picks (slot INTEGER PRIMARY KEY, id TEXT, title TEXT);
       CREATE TABLE IF NOT EXISTS edits (key TEXT PRIMARY KEY, value TEXT);
       CREATE TABLE IF NOT EXISTS pictures (id TEXT PRIMARY KEY, at INTEGER, data BLOB);`);
+    // Came later. What was sent before counts as an issue
+    if (!this.sql.exec("PRAGMA table_info(reports)").toArray().some((c) => c.name === "kind")) { this.sql.exec("ALTER TABLE reports ADD COLUMN kind TEXT DEFAULT ''"); this.sql.exec("UPDATE reports SET kind = 'issue' WHERE app != 'youtube'"); }
     this.tried = 0; this.failed = false; this.reading = null;
   }
 
@@ -297,7 +301,7 @@ export class Reports extends DurableObject {
     if (this.#used(person) >= LIMITS.perPerson) return "too-many";
     if (this.#used(column) >= LIMITS.perColumn) return "full";
     this.#count(person); this.#count(column);
-    this.sql.exec("INSERT INTO reports (id, app, at, text, about, version, system, language, contact) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", r.id, r.app, Date.now(), r.text, r.about, r.version, r.system, r.language, r.contact);
+    this.sql.exec("INSERT INTO reports (id, app, kind, at, text, about, version, system, language, contact) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)", r.id, r.app, r.kind, Date.now(), r.text, r.about, r.version, r.system, r.language, r.contact);
     return "ok";
   }
   async mayTry(from) { const key = await this.#key("login", from); if (this.#used(key) >= LIMITS.logins) return false; this.#count(key); return true; }
