@@ -61,6 +61,6 @@ try {
 
   // The history: changed, hidden and own entries
   await save("history.vitrea", { changed: [{ key: "v1.5.0", text: "Short" }, { key: "v1.0.0", hidden: true }], added: [] }); await save("history.youtube", { changed: [], added: [{ key: "own-1", title: "S", date: "2026-12-27", url: "https://www.youtube.com/shorts/NEXTVIDEO_0" }] });
-  assert.deepEqual(await page(before, "[HISTORY.vitrea[0].text, HISTORY.vitrea.length - visible('vitrea').length, HISTORY.youtube[0].title, HISTORY.youtube.at(-1).title, HISTORY.ipad[0].title]"), ["Short", 1, "S", "Channel opened", "Version 1"]);
+  assert.deepEqual(await page(before, "[HISTORY.vitrea.find((v) => v.tag === "v1.5.0").text, HISTORY.vitrea.length - visible('vitrea').length, HISTORY.youtube[0].title, HISTORY.youtube.at(-1).title, HISTORY.ipad[0].title]"), ["Short", 1, "S", "Channel opened", "Version 1"]);
   console.log("All fine");
 } finally { for (const key of all) await call("/api/edit", { key, value: null }); fake.close(); }
